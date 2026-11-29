@@ -8,9 +8,9 @@ interface VellumVillaHeroProps {
   onAnimationComplete?: (complete: boolean) => void;
 }
 
-const TOTAL_FRAMES = 94;
+const TOTAL_FRAMES = 113;
 const SEQUENCE_PATHS = Array.from({ length: TOTAL_FRAMES }, (_, i) => {
-  const num = String(i + 1).padStart(2, "0");
+  const num = String(i + 1).padStart(3, "0");
   return `/hero-sequence/frame-${num}.jpg`;
 });
 
@@ -50,18 +50,21 @@ function drawImageCover(
  * Architectural Blueprint -> 3D Villa Construction Hero
  *
  * 1. Initial State (on load):
- *    Starts DIRECTLY on the architectural blueprint frame (Frame 01)
- *    filling the entire screen edge-to-edge. No delays, no waiting.
+ *    Starts with camera from CENTER TOP (overhead plan view), centered on the blueprint.
  *
- * 2. Scroll Scrub (0% -> 92%):
- *    As you scroll, the 3D villa builds directly out of the blueprint:
- *    - Frames 1-15: Architectural lines come alive as foundation & terrace slabs rise
- *    - Frames 15-45: Travertine walls, pillars, and room divisions assemble block-by-block
- *    - Frames 45-70: Cantilevered upper story locks into place, glass panels slide in, pool forms
- *    - Frames 70-94: Camera glides down into the low-drone hero angle, revealing full villa,
- *                    landscaped grounds, SUV, and mountain horizon
+ * 2. Camera Glide & Tilt (Frames 1 -> 20):
+ *    As you begin scrolling, the camera smoothly glides and tilts down from center top,
+ *    arriving seamlessly at the 35-degree angled perspective view of the blueprint.
  *
- * 3. Completion (>= 90% scroll):
+ * 3. 3D Construction Build (Frames 20 -> 113):
+ *    From this angle, the 3D villa constructs directly on top of the blueprint lines:
+ *    - Foundation & terrace slabs rise
+ *    - Travertine walls, pillars, and room divisions assemble block-by-block
+ *    - Cantilevered upper story locks into place, glass panels slide in, pool forms
+ *    - Camera swoops into the final low-drone hero angle, revealing full villa,
+ *      landscaped grounds, SUV, and mountain horizon
+ *
+ * 4. Completion (>= 90% scroll):
  *    Reveals the Crestion Labs navigation & "A world before it's built." headline on bottom-left.
  */
 export const VellumVillaHero: React.FC<VellumVillaHeroProps> = ({
@@ -85,11 +88,11 @@ export const VellumVillaHero: React.FC<VellumVillaHeroProps> = ({
     let canvasW = 0;
     let canvasH = 0;
 
-    // Preload all 94 frames
+    // Preload all 113 frames
     const images: HTMLImageElement[] = SEQUENCE_PATHS.map((src, index) => {
       const img = new Image();
       img.src = src;
-      // Draw first frame immediately once loaded
+      // Draw first frame (center top) immediately once loaded
       if (index === 0) {
         img.onload = () => {
           if (canvasW > 0 && canvasH > 0) {
@@ -155,7 +158,7 @@ export const VellumVillaHero: React.FC<VellumVillaHeroProps> = ({
       // Smooth scroll interpolation (responsive yet cinematic)
       smoothScroll += (targetScroll - smoothScroll) * Math.min(1, dt * 10);
 
-      // Map scroll progress (0 to 0.92) to frame indices (0 to 93)
+      // Map scroll progress (0 to 0.92) to frame indices (0 to 112)
       const seqProgress = THREE.MathUtils.clamp(smoothScroll / 0.92, 0, 1);
       const exactIdx = seqProgress * (TOTAL_FRAMES - 1);
       const idxA = Math.floor(exactIdx);
@@ -195,10 +198,10 @@ export const VellumVillaHero: React.FC<VellumVillaHeroProps> = ({
     <section
       ref={trackRef}
       aria-label="Architectural Blueprint to Luxury Villa Hero"
-      className="relative w-full h-[540vh] bg-[#c7b59e]"
+      className="relative w-full h-[580vh] bg-[#c7b59e]"
     >
       <div className="sticky top-0 w-full h-[100svh] min-h-[640px] overflow-hidden">
-        {/* Full-Screen Construction Sequence Canvas (Starts on Frame 01 immediately) */}
+        {/* Full-Screen Construction Sequence Canvas (Starts from Center-Top overhead view) */}
         <canvas
           ref={canvasRef}
           className="pointer-events-none absolute inset-0 z-10 block w-full h-full"
