@@ -1,11 +1,9 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabaseConfig";
+import { workerCanonical, workerSignatureMatches, workerTimestampFresh } from "@/lib/workerSignature";
 
 export type UserRole = "client" | "staff" | "founder" | "admin";
 const STAFF_ROLES = new Set<UserRole>(["staff", "founder", "admin"]);
-
-const SKEW_MS = 5 * 60 * 1000;
 
 export interface AuthenticatedContext {
   userId: string;
@@ -189,15 +187,19 @@ export async function requireStaff(
  * The nonce lives in the database rather than process memory, because a serverless
  * deployment spreads requests across instances that share no state.
  */
-async function claimWorkerNonce(serviceKey: string, nonce: string): Promise<boolean> {
+type NonceClaim = "claimed" | "replayed" | "unavailable";
+
+async function claimWorkerNonce(serviceKey: string, nonce: string): Promise<NonceClaim> {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/worker_nonces`, {
     method: "POST",
     headers: { ...serviceHeaders(serviceKey, true), Prefer: "return=minimal" },
     body: JSON.stringify({ nonce, seen_at: new Date().toISOString() }),
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
-  if (!response) return false;
-  if (response.status === 409) return false;
+  // Fail closed either way, but tell the operator which: a missing table or an
+  // unreachable database is a deployment problem, not a replay.
+  if (!response) return "unavailable";
+  if (response.status === 409) return "replayed";
   if (response.ok) {
     // Opportunistic cleanup keeps the table small without a scheduled job.
     const cutoff = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -206,9 +208,9 @@ async function claimWorkerNonce(serviceKey: string, nonce: string): Promise<bool
       headers: serviceHeaders(serviceKey),
       signal: AbortSignal.timeout(10_000),
     }).catch(() => undefined);
-    return true;
+    return "claimed";
   }
-  return false;
+  return "unavailable";
 }
 
 export async function verifyWorkerSignature(
@@ -246,8 +248,7 @@ export async function verifyWorkerSignature(
     };
   }
 
-  const sentAt = Number(timestamp);
-  if (!Number.isFinite(sentAt) || Math.abs(Date.now() - sentAt) > SKEW_MS) {
+  if (!workerTimestampFresh(timestamp)) {
     return {
       ok: false,
       response: jsonNoStore({ message: "Worker signature timestamp expired." }, 403),
@@ -255,24 +256,28 @@ export async function verifyWorkerSignature(
   }
 
   const url = new URL(request.url);
-  const method = request.method.toUpperCase();
-  const canonicalLines = [method, url.pathname, timestamp, nonce];
-  if (method !== "GET" && method !== "HEAD" && method !== "DELETE") {
-    const bodyHash = createHash("sha256").update(rawBody).digest("hex");
-    canonicalLines.push(bodyHash);
-  }
-  const canonical = canonicalLines.join("\n");
-
-  const expected = Buffer.from(createHmac("sha256", secret).update(canonical).digest("hex"));
-  const provided = Buffer.from(signature.slice("sha256=".length).trim().toLowerCase());
-  if (expected.length !== provided.length || !timingSafeEqual(expected, provided)) {
+  const canonical = workerCanonical(request.method, url.pathname, timestamp, nonce, rawBody);
+  if (!workerSignatureMatches(secret, canonical, signature)) {
     return {
       ok: false,
       response: jsonNoStore({ message: "Invalid worker signature." }, 403),
     };
   }
 
-  if (!(await claimWorkerNonce(serviceKey, nonce))) {
+  const claim = await claimWorkerNonce(serviceKey, nonce);
+  if (claim === "unavailable") {
+    return {
+      ok: false,
+      response: jsonNoStore(
+        {
+          message:
+            "Replay protection is unavailable on the portal: the worker_nonces table could not be written. Apply supabase/worker-nonce.sql.",
+        },
+        503,
+      ),
+    };
+  }
+  if (claim === "replayed") {
     return {
       ok: false,
       response: jsonNoStore(

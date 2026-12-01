@@ -1,63 +1,43 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabaseConfig";
 import { buildProductionPayload } from "@/lib/productionPayload";
-import { isWorkerClaimable } from "@/lib/workflow";
+import { jsonNoStore, serviceHeaders, verifyWorkerSignature } from "@/lib/serverAuth";
+import { OPS_STATE_LABELS, extractOpsMetadata, isWorkerClaimable } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;
-
-const SKEW_MS = 5 * 60 * 1000;
-
-const json = (body: unknown, status = 200) =>
-  NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 /**
  * Pull leg of the bridge. A studio machine on a laptop — behind NAT, offline at
  * the moment of submission, or simply not the one the portal was pointed at —
- * cannot be pushed to. It asks for this queue instead, over the same shared
- * secret the portal uses outbound, and the projects still waiting for
- * production come back in the exact body a push would have carried.
+ * cannot be pushed to. It asks for this queue instead, signed with the same
+ * shared secret, timestamp and single-use nonce as every other worker call.
+ *
+ * The queue carries two kinds of request, each labelled with its review state:
+ *  - submissions still waiting for the founder (review.approved = false), so
+ *    staff can read the client's drawings in the operations workspace; and
+ *  - founder-approved jobs a worker may build (review.approved = true).
+ * Only the second kind may ever be reconstructed. The engine enforces that from
+ * `review.approved`, and the worker API enforces it again on claim.
  */
-const verified = (request: Request, secret: string): boolean => {
-  const signature = request.headers.get("x-crestion-signature");
-  const timestamp = request.headers.get("x-crestion-timestamp");
-  if (!signature || !timestamp || !signature.startsWith("sha256=")) return false;
-
-  const sentAt = Number(timestamp);
-  if (!Number.isFinite(sentAt) || Math.abs(Date.now() - sentAt) > SKEW_MS) return false;
-
-  const url = new URL(request.url);
-  const canonical = `GET\n${url.pathname}\n${timestamp}`;
-  const expected = Buffer.from(createHmac("sha256", secret).update(canonical).digest("hex"));
-  const provided = Buffer.from(signature.slice("sha256=".length).trim().toLowerCase());
-  return expected.length === provided.length && timingSafeEqual(expected, provided);
-};
-
 export async function GET(request: Request) {
-  const secret = process.env.PRODUCTION_BACKEND_SECRET?.trim();
-  if (!secret) {
-    return json({ message: "Intake signing isn't configured on the portal." }, 503);
-  }
-  if (!verified(request, secret)) {
-    return json({ message: "Queue signature is not valid." }, 403);
-  }
-
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!serviceKey) {
-    return json(
-      { message: "The queue isn't configured on the portal yet: SUPABASE_SERVICE_ROLE_KEY is unset." },
+  if (!process.env.PRODUCTION_BACKEND_SECRET?.trim()) {
+    return jsonNoStore(
+      {
+        message:
+          "Intake signing isn't configured on the portal. Set PRODUCTION_BACKEND_SECRET on this deployment to the value the engine uses.",
+      },
       503,
     );
   }
+  const auth = await verifyWorkerSignature(request, Buffer.alloc(0));
+  if (!auth.ok) return auth.response;
 
-  const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
-  // Never expose unapproved SUBMITTED projects to workers; only founder-approved REVIEWING jobs.
+  const headers = serviceHeaders(auth.serviceKey);
   const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/projects?status=in.(REVIEWING,ASSETS_RECEIVED,PROCESSING)&order=updated_at.asc&select=*`,
+    `${SUPABASE_URL}/rest/v1/projects?status=in.(SUBMITTED,REVIEWING,ASSETS_RECEIVED,PROCESSING)&order=updated_at.asc&select=*`,
     { headers },
   );
   if (!response.ok) {
-    return json({ message: "The queue could not be read.", detail: await response.text() }, 502);
+    return jsonNoStore({ message: "The queue could not be read.", detail: await response.text() }, 502);
   }
   const projects = (await response.json()) as Row[];
 
@@ -65,11 +45,30 @@ export async function GET(request: Request) {
   const requests: Array<Record<string, unknown>> = [];
   const skipped: Array<{ projectId: string; message: string }> = [];
   for (const project of projects) {
-    if (!isWorkerClaimable(project.status, project.visualization_scope, nowMs)) continue;
+    const ops = extractOpsMetadata(project.visualization_scope, project.status);
+    const approved = isWorkerClaimable(project.status, project.visualization_scope, nowMs);
+    const pendingReview = project.status === "SUBMITTED" && ops.workflowState === "PENDING_REVIEW";
+    if (!approved && !pendingReview) continue;
+
     const built = await buildProductionPayload(project, headers, { allowUnmeasuredScale: true });
-    if (built.ok) requests.push(built.payload);
-    else skipped.push({ projectId: String(project.id), message: built.message });
+    if (!built.ok) {
+      skipped.push({ projectId: String(project.id), message: built.message });
+      continue;
+    }
+    requests.push({
+      ...built.payload,
+      review: {
+        workflowState: ops.workflowState,
+        label: OPS_STATE_LABELS[ops.workflowState],
+        approved,
+        reviewedAt: ops.reviewedAt ?? null,
+        reviewedByEmail: approved ? ops.reviewedByEmail ?? null : null,
+        approvedWidthMeters: approved ? ops.approvedWidthMeters ?? null : null,
+        approvedLengthMeters: approved ? ops.approvedLengthMeters ?? null : null,
+        approvedNumFloors: approved ? ops.approvedNumFloors ?? null : null,
+      },
+    });
   }
 
-  return json({ ok: true, count: requests.length, requests, skipped });
+  return jsonNoStore({ ok: true, count: requests.length, requests, skipped });
 }
