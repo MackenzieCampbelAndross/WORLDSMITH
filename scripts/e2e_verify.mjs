@@ -26,6 +26,25 @@ function loadEnv(filePath) {
 loadEnv(path.resolve(process.cwd(), ".env.local"));
 
 const PORTAL_URL = process.env.E2E_PORTAL_URL || "http://127.0.0.1:3009";
+// The studio engine whose CRESTION_PORTAL_URL points at PORTAL_URL. Set to an
+// empty string to skip the intake-pull checks.
+const ENGINE_URL = process.env.E2E_ENGINE_URL ?? "http://127.0.0.1:8002";
+
+async function enginePull() {
+  const res = await apiFetch(`${ENGINE_URL}/intake/requests/pull`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(res.status, 200, `Engine pull failed: ${await res.text()}`);
+  return res.json();
+}
+
+async function engineRequestsFor(projectId) {
+  const res = await apiFetch(`${ENGINE_URL}/intake/requests?project_id=${encodeURIComponent(projectId)}`);
+  assert.equal(res.status, 200);
+  return (await res.json()).requests;
+}
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -224,6 +243,32 @@ async function main() {
       "Submitted project MUST NOT enter worker queue before manual founder approval!",
     );
 
+    if (ENGINE_URL) {
+      console.log("[e2e] 4b. Studio pulls the queue: pending submission arrives, locked, once...");
+      await enginePull();
+      let pulled = await engineRequestsFor(projectId);
+      assert.equal(pulled.length, 1, "Pulled submission must appear exactly once in the studio");
+      assert.equal(pulled[0].review.approved, false, "A pending submission must not arrive approved");
+      assert.equal(pulled[0].status, "new");
+      assert.equal(pulled[0].plan_count, 2, "Both PDFs must be listed");
+      assert.ok(pulled[0].plans_ready, "PDFs must be stored on the studio machine");
+      const detail = await (await apiFetch(`${ENGINE_URL}/intake/requests/${pulled[0].request_id}`)).json();
+      for (const file of detail.files) {
+        const download = await apiFetch(`${ENGINE_URL}${file.url}`);
+        assert.equal(download.status, 200, `Stored file ${file.name} must download`);
+        assert.ok((await download.text()).startsWith("%PDF"), `${file.name} must be a PDF`);
+      }
+      const locked = await apiFetch(`${ENGINE_URL}/intake/requests/${pulled[0].request_id}/build`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      assert.equal(locked.status, 403, "Building an unapproved submission must be refused");
+      await enginePull();
+      pulled = await engineRequestsFor(projectId);
+      assert.equal(pulled.length, 1, "A second pull must not duplicate the submission");
+    }
+
     // Founder inspects project in /ops and approves it
     console.log("[e2e] 5. Founder inspecting in /ops and manually approving...");
     const opsQueueRes = await fetch(`${PORTAL_URL}/api/ops/projects`, {
@@ -256,6 +301,13 @@ async function main() {
       }),
     });
     assert.equal(approveRes.status, 200, `Approve failed: ${await approveRes.clone().text()}`);
+
+    if (ENGINE_URL) {
+      await enginePull();
+      const refreshed = await engineRequestsFor(projectId);
+      assert.equal(refreshed.length, 1);
+      assert.equal(refreshed[0].review.approved, true, "Approval must reach the studio on the next pull");
+    }
 
     // Execute real local PropertyAI worker against PORTAL_URL
     console.log("[e2e] 6. Running real PropertyAI worker (--once)...");
@@ -441,6 +493,16 @@ async function main() {
     assert.equal(secondCall.status, 409, "A replayed worker request must be rejected");
   } finally {
     console.log("[e2e] 10. Cleaning up temporary E2E records and storage objects...");
+    if (projectId && ENGINE_URL) {
+      const leftovers = await engineRequestsFor(projectId).catch(() => []);
+      for (const entry of leftovers) {
+        await apiFetch(`${ENGINE_URL}/intake/requests/${entry.request_id}/ignore`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        }).catch(() => {});
+      }
+    }
     if (projectId) {
       const { data: files } = await sbAdmin
         .from("project_files")
