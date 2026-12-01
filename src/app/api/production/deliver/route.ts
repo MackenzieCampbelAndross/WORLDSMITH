@@ -1,7 +1,7 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabaseConfig";
 import { STAGE_TO_STATUS, deliverWorld, recordActivity, siteBase } from "@/lib/delivery";
+import { verifyWorkerSignature } from "@/lib/serverAuth";
 
 type Row = Record<string, unknown>;
 
@@ -9,13 +9,6 @@ const TIMEOUT_MS = 20_000;
 
 const json = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-const signatureMatches = (raw: Buffer, header: string | null, secret: string): boolean => {
-  if (!header || !header.startsWith("sha256=")) return false;
-  const expected = Buffer.from(createHmac("sha256", secret).update(raw).digest("hex"));
-  const provided = Buffer.from(header.slice("sha256=".length).trim().toLowerCase());
-  return expected.length === provided.length && timingSafeEqual(expected, provided);
-};
 
 // Push delivery: the studio site tells the portal that production finished a
 // project, and the portal records it on the owner's behalf. It is authenticated
@@ -28,9 +21,10 @@ export async function POST(request: Request) {
   }
 
   const raw = Buffer.from(await request.arrayBuffer());
-  if (!signatureMatches(raw, request.headers.get("x-crestion-signature"), secret)) {
-    return json({ message: "Delivery signature is not valid." }, 403);
-  }
+  // Same signed envelope as the worker API: timestamp window, single-use nonce
+  // and a body hash, so a captured delivery cannot be replayed to rewind status.
+  const auth = await verifyWorkerSignature(request, raw);
+  if (!auth.ok) return auth.response;
 
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!serviceKey) {
