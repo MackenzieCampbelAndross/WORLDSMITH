@@ -18,6 +18,7 @@ export default function ProjectsPage() {
     if (typeof window === "undefined") return "";
     return new URLSearchParams(window.location.search).get("q") ?? "";
   });
+  const [scopeFilter, setScopeFilter] = useState<"all" | "completed" | "active">("all");
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -47,25 +48,26 @@ export default function ProjectsPage() {
     };
   }, [user, refreshKey]);
 
-  // Extract all completed/delivered projects
-  const completedProjects = useMemo(() => {
-    return projects
-      .filter((project) => isDeliveredStatus(project.status))
-      .sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0));
-  }, [projects]);
+  const visibleProjects = useMemo(() => {
+    const sorted = [...projects].sort(
+      (a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0),
+    );
+    if (scopeFilter === "completed") return sorted.filter((p) => isDeliveredStatus(p.status));
+    if (scopeFilter === "active") return sorted.filter((p) => !isDeliveredStatus(p.status));
+    return sorted;
+  }, [projects, scopeFilter]);
 
-  const covers = useSignedUrls(completedProjects.map((project) => project.coverPath));
+  const covers = useSignedUrls(visibleProjects.map((project) => project.coverPath));
 
-  // Search filter across completed projects
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return completedProjects;
-    return completedProjects.filter((project) =>
+    if (!q) return visibleProjects;
+    return visibleProjects.filter((project) =>
       `${project.name} ${project.location} ${project.type} ${project.developer}`
         .toLowerCase()
-        .includes(q)
+        .includes(q),
     );
-  }, [completedProjects, search]);
+  }, [visibleProjects, search]);
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
@@ -120,9 +122,31 @@ export default function ProjectsPage() {
           )}
         </label>
 
-        <span className="font-mono text-[11px] text-neutral-400">
-          Showing {filtered.length} of {completedProjects.length} worlds
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              ["all", "All"],
+              ["active", "In Progress"],
+              ["completed", "Published"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setScopeFilter(key)}
+              className={`rounded-full px-3 py-1.5 font-body text-[11px] font-medium transition-colors ${
+                scopeFilter === key
+                  ? "bg-[#143f2d] text-white"
+                  : "border border-black/[0.08] bg-white text-neutral-600 hover:bg-neutral-50"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          <span className="ml-2 font-mono text-[11px] text-neutral-400">
+            Showing {filtered.length} of {projects.length} projects
+          </span>
+        </div>
       </div>
 
       {/* Main Single Tab Content */}
@@ -150,7 +174,7 @@ export default function ProjectsPage() {
             Try again
           </button>
         </div>
-      ) : completedProjects.length === 0 ? (
+      ) : projects.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-[20px] border border-black/[0.08] bg-white px-6 py-16 text-center shadow-sm">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#eef5f1] text-[#1f5e44]">
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5">

@@ -26,12 +26,12 @@ export const isDeliveredStatus = (status: ProjectStatus): boolean =>
   status === "CLIENT_REVIEW" || status === "COMPLETED";
 
 export const STATUS_DESCRIPTIONS: Record<ProjectStatus, string> = {
-  DRAFT: "Submit a floor plan to start your world.",
-  SUBMITTED: "Your floor plan has been received.",
-  REVIEWING: "Creston is understanding the plan.",
-  ASSETS_RECEIVED: "The property is being reconstructed in 3D.",
-  PROCESSING: "Creston is generating your interactive world.",
-  INTERNAL_REVIEW: "The world is in quality review.",
+  DRAFT: "Submit your architectural plans or PDFs to start your world.",
+  SUBMITTED: "Your documents are in the Creston Labs internal review queue.",
+  REVIEWING: "Approved for reconstruction. The local PropertyAI worker is queued.",
+  ASSETS_RECEIVED: "Architectural documents retrieved by the reconstruction engine.",
+  PROCESSING: "PropertyAI is generating 3D geometry and interactive space.",
+  INTERNAL_REVIEW: "3D reconstruction is complete and undergoing founder quality inspection.",
   CLIENT_REVIEW: "Your world is ready to enter and share.",
-  COMPLETED: "Your world is ready to enter and share.",
+  COMPLETED: "Your world is published and ready to enter and share.",
 };

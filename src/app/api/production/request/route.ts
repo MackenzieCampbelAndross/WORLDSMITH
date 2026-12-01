@@ -1,127 +1,107 @@
-import { createHmac } from "node:crypto";
-import { NextResponse } from "next/server";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabaseConfig";
 import { buildProductionPayload } from "@/lib/productionPayload";
+import { authenticateRequest, jsonNoStore } from "@/lib/serverAuth";
+import { createServiceSupabase, recordProjectActivity, upsertProcessingJob } from "@/lib/supabaseRest";
+import { mergeOpsMetadata } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;
 
-const TIMEOUT_MS = 15_000;
-
-const json = (body: unknown, status = 200) => NextResponse.json(body, { status });
-
+/**
+ * Client submission endpoint.
+ * Stores submitted status and puts the project into the internal /ops review
+ * queue. Incoming submissions NEVER trigger automatic worker processing.
+ */
 export async function POST(request: Request) {
-  const supabaseUrl = SUPABASE_URL;
-  const publishableKey = SUPABASE_PUBLISHABLE_KEY;
-
-  const authorization = request.headers.get("authorization") ?? "";
-  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  if (!token) {
-    return json({ message: "Sign in again to submit this project." }, 401);
-  }
+  const auth = await authenticateRequest(request);
+  if (!auth.ok) return auth.response;
 
   let projectId = "";
   try {
     const body = (await request.json()) as { projectId?: unknown };
-    projectId = typeof body.projectId === "string" ? body.projectId : "";
+    projectId = typeof body.projectId === "string" ? body.projectId.trim() : "";
   } catch {
-    return json({ message: "Invalid submission request." }, 400);
+    return jsonNoStore({ message: "Invalid submission request." }, 400);
   }
   if (!projectId) {
-    return json({ message: "Invalid submission request." }, 400);
+    return jsonNoStore({ message: "Project ID is required." }, 400);
   }
 
-  const authHeaders = {
-    apikey: publishableKey,
-    Authorization: `Bearer ${token}`,
-  };
-  const jsonHeaders = { ...authHeaders, "Content-Type": "application/json" };
+  const sb = createServiceSupabase(auth.ctx.serviceKey);
+  const { data: project, error: projErr } = await sb
+    .from("projects")
+    .select("*")
+    .eq("id", projectId)
+    .maybeSingle();
 
-  const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: authHeaders });
-  if (!userResponse.ok) {
-    return json({ message: "Your session has expired. Sign in again to submit." }, 401);
+  if (projErr || !project) {
+    return jsonNoStore({ message: "You don't have access to this project." }, 404);
   }
-  const user = (await userResponse.json()) as { id?: string; email?: string };
-  if (!user.id) {
-    return json({ message: "Your session has expired. Sign in again to submit." }, 401);
-  }
-
-  const projectResponse = await fetch(
-    `${supabaseUrl}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}&select=*`,
-    { headers: authHeaders },
-  );
-  if (!projectResponse.ok) {
-    return json({ message: "This project could not be opened." }, 502);
-  }
-  const projects = (await projectResponse.json()) as Row[];
-  const project = projects[0];
-  if (!project || project.owner_id !== user.id) {
-    return json({ message: "You don't have access to this project." }, 404);
-  }
-  if (project.status !== "DRAFT") {
-    return json({ message: "This project has already been submitted." }, 409);
+  if (project.owner_id !== auth.ctx.userId && !auth.ctx.isStaff) {
+    return jsonNoStore({ message: "You don't have access to this project." }, 404);
   }
 
-  const backendUrl = process.env.PRODUCTION_BACKEND_URL;
-  const backendSecret = process.env.PRODUCTION_BACKEND_SECRET;
-  if (!backendUrl || !backendSecret) {
-    return json({ message: "Production intake isn't connected yet." }, 503);
+  const status = String(project.status ?? "");
+  if (status !== "DRAFT" && status !== "REVISION_REQUESTED") {
+    return jsonNoStore({ message: "This project has already been submitted." }, 409);
   }
 
-  const built = await buildProductionPayload(project, authHeaders);
+  const built = await buildProductionPayload(project as Row, {
+    apikey: auth.ctx.serviceKey,
+    Authorization: `Bearer ${auth.ctx.serviceKey}`,
+  });
   if (!built.ok) {
-    return json({ message: built.message }, built.status);
+    return jsonNoStore({ message: built.message }, built.status);
   }
 
-  const body = JSON.stringify(built.payload);
-  const signature = createHmac("sha256", backendSecret).update(body).digest("hex");
-
-  // A studio machine sitting behind NAT or switched off cannot be reached from
-  // a deployed portal. The submission is still accepted and left in the queue
-  // for the studio to pull, so the client is never blocked by production being
-  // offline.
-  let pushed = false;
-  try {
-    const backendResponse = await fetch(backendUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Crestion-Signature": `sha256=${signature}`,
-        "Idempotency-Key": projectId,
-      },
-      body,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    pushed = backendResponse.ok;
-  } catch {
-    pushed = false;
-  }
-
-  const updateResponse = await fetch(
-    `${supabaseUrl}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}`,
+  const now = new Date().toISOString();
+  const nextScope = mergeOpsMetadata(
+    project.visualization_scope,
     {
-      method: "PATCH",
-      headers: { ...jsonHeaders, Prefer: "return=minimal" },
-      body: JSON.stringify({ status: "SUBMITTED" }),
+      workflowState: "PENDING_REVIEW",
+      submittedAt: now,
+      rejectionReason: null,
+      workerError: null,
     },
+    "SUBMITTED",
   );
-  if (!updateResponse.ok) {
-    return json({ message: "The request was received but the project could not be updated." }, 502);
+
+  const { error: updateErr } = await sb
+    .from("projects")
+    .update({
+      status: "SUBMITTED",
+      submitted_at: now,
+      visualization_scope: nextScope,
+      updated_at: now,
+    })
+    .eq("id", projectId);
+
+  if (updateErr) {
+    return jsonNoStore(
+      { message: "The submission could not be recorded.", detail: updateErr.message },
+      502,
+    );
   }
 
-  await fetch(`${supabaseUrl}/rest/v1/activity`, {
-    method: "POST",
-    headers: { ...jsonHeaders, Prefer: "return=minimal" },
-    body: JSON.stringify({
-      owner_id: user.id,
-      project_id: projectId,
-      project_name: project.name ?? "",
-      message: pushed
-        ? "Project submitted for production"
-        : "Project submitted. It is queued and will reach production when the studio pulls it.",
-      event_type: "project_submitted",
-      actor_id: user.id,
-    }),
-  }).catch(() => undefined);
+  await upsertProcessingJob(sb, {
+    projectId,
+    status: "queued",
+    currentStageKey: "PENDING_INTERNAL_REVIEW",
+    progress: 0,
+    errorMessage: null,
+  });
 
-  return json({ ok: true, pushed });
+  await recordProjectActivity(sb, {
+    ownerId: String(project.owner_id),
+    actorId: auth.ctx.userId,
+    projectId,
+    projectName: String(project.name ?? ""),
+    message: "Project documents submitted for internal Crestion Labs review.",
+    eventType: "project_submitted",
+  });
+
+  return jsonNoStore({
+    ok: true,
+    projectId,
+    status: "SUBMITTED",
+    workflowState: "PENDING_REVIEW",
+  });
 }

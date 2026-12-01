@@ -1,0 +1,233 @@
+import { buildProductionPayload } from "@/lib/productionPayload";
+import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
+import {
+  createServiceSupabase,
+  recordProjectActivity,
+  upsertProcessingJob,
+} from "@/lib/supabaseRest";
+import { extractOpsMetadata, mergeOpsMetadata } from "@/lib/workflow";
+
+type Row = Record<string, unknown>;
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const auth = await requireStaff(request);
+  if (!auth.ok) return auth.response;
+
+  const { id: projectId } = await context.params;
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return jsonNoStore({ message: "Invalid JSON body." }, 400);
+  }
+
+  const action = String(body.action ?? "").trim().toLowerCase();
+  if (!["approve", "reject", "request_changes"].includes(action)) {
+    return jsonNoStore(
+      { message: "Action must be 'approve', 'request_changes', or 'reject'." },
+      400,
+    );
+  }
+
+  const sb = createServiceSupabase(auth.ctx.serviceKey);
+  const { data: project, error: projErr } = await sb
+    .from("projects")
+    .select("*")
+    .eq("id", projectId)
+    .maybeSingle();
+
+  if (projErr || !project) {
+    return jsonNoStore({ message: "Project not found." }, 404);
+  }
+
+  const currentOps = extractOpsMetadata(project.visualization_scope, project.status);
+  const now = new Date().toISOString();
+
+  if (action === "approve") {
+    if (
+      (currentOps.workflowState === "WORKER_CLAIMED" || currentOps.workflowState === "PROCESSING") &&
+      body.forceRequeue !== true
+    ) {
+      return jsonNoStore(
+        { message: "A worker is currently processing this project." },
+        409,
+      );
+    }
+
+    const widthOverride =
+      typeof body.planWidthMeters === "number" &&
+      Number.isFinite(body.planWidthMeters) &&
+      body.planWidthMeters >= 2 &&
+      body.planWidthMeters <= 100
+        ? body.planWidthMeters
+        : null;
+    const lengthOverride =
+      typeof body.planLengthMeters === "number" &&
+      Number.isFinite(body.planLengthMeters) &&
+      body.planLengthMeters >= 2 &&
+      body.planLengthMeters <= 100
+        ? body.planLengthMeters
+        : null;
+    const styleOverride =
+      typeof body.furnishingStyle === "string" && body.furnishingStyle.trim()
+        ? body.furnishingStyle.trim().toLowerCase()
+        : null;
+    const floorsOverride =
+      typeof body.floors === "number" && Number.isFinite(body.floors) && body.floors >= 1 && body.floors <= 5
+        ? Math.round(body.floors)
+        : null;
+    const notes = typeof body.notes === "string" ? body.notes.trim() : null;
+
+    const checkProject: Row = {
+      ...(project as Row),
+      plan_width_meters: widthOverride ?? project.plan_width_meters,
+      plan_length_meters: lengthOverride ?? project.plan_length_meters,
+    };
+
+    const built = await buildProductionPayload(
+      checkProject,
+      {
+        apikey: auth.ctx.serviceKey,
+        Authorization: `Bearer ${auth.ctx.serviceKey}`,
+      },
+      { allowUnmeasuredScale: true },
+    );
+    if (!built.ok) {
+      return jsonNoStore({ message: built.message }, built.status);
+    }
+
+    const nextScope = mergeOpsMetadata(
+      project.visualization_scope,
+      {
+        workflowState: "APPROVED_FOR_PROCESSING",
+        reviewedBy: auth.ctx.userId,
+        reviewedByEmail: auth.ctx.email,
+        reviewedAt: now,
+        decisionNotes: notes,
+        rejectionReason: null,
+        approvedWidthMeters: widthOverride ?? (project.plan_width_meters as number | null),
+        approvedLengthMeters: lengthOverride ?? (project.plan_length_meters as number | null),
+        approvedFurnishingStyle: styleOverride ?? String(project.furnishing_style ?? "modern"),
+        approvedNumFloors: floorsOverride ?? Math.max(1, Number(project.floors ?? 1) || 1),
+        workerId: null,
+        runId: null,
+        leaseExpiresAt: null,
+        workerStage: "APPROVED_FOR_WORKER",
+        workerStageLabel: "Approved for local PropertyAI worker",
+        workerProgress: 5,
+        workerError: null,
+      },
+      "REVIEWING",
+    );
+
+    const patch: Record<string, unknown> = {
+      status: "REVIEWING",
+      visualization_scope: nextScope,
+      updated_at: now,
+    };
+    if (widthOverride !== null) patch.plan_width_meters = widthOverride;
+    if (lengthOverride !== null) patch.plan_length_meters = lengthOverride;
+    if (styleOverride !== null) patch.furnishing_style = styleOverride;
+    if (floorsOverride !== null) patch.floors = floorsOverride;
+
+    const { error: updErr } = await sb.from("projects").update(patch).eq("id", projectId);
+    if (updErr) {
+      return jsonNoStore({ message: "Could not approve project.", detail: updErr.message }, 502);
+    }
+
+    await upsertProcessingJob(sb, {
+      projectId,
+      status: "queued",
+      currentStageKey: "APPROVED_FOR_WORKER",
+      progress: 5,
+      errorMessage: null,
+    });
+
+    await recordProjectActivity(sb, {
+      ownerId: String(project.owner_id),
+      actorId: auth.ctx.userId,
+      projectId,
+      projectName: String(project.name ?? ""),
+      message: "Project approved by operations team and queued for 3D reconstruction.",
+      eventType: "ops_approved",
+    });
+
+    return jsonNoStore({
+      ok: true,
+      projectId,
+      status: "REVIEWING",
+      workflowState: "APPROVED_FOR_PROCESSING",
+    });
+  }
+
+  // reject or request_changes
+  const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+  if (!reason) {
+    return jsonNoStore(
+      { message: "Provide a clear reason or correction note for the client." },
+      400,
+    );
+  }
+
+  const workflowState = action === "reject" ? "REJECTED" : "CHANGES_REQUESTED";
+  const nextScope = mergeOpsMetadata(
+    project.visualization_scope,
+    {
+      workflowState,
+      reviewedBy: auth.ctx.userId,
+      reviewedByEmail: auth.ctx.email,
+      reviewedAt: now,
+      rejectionReason: reason,
+      decisionNotes: reason,
+      workerError: null,
+      leaseExpiresAt: null,
+    },
+    "DRAFT",
+  );
+
+  // Returning status to 'DRAFT' allows the client to upload revised PDFs cleanly
+  // both before and after ops-worker-lifecycle.sql is executed.
+  const { error: updErr } = await sb
+    .from("projects")
+    .update({
+      status: "DRAFT",
+      visualization_scope: nextScope,
+      updated_at: now,
+    })
+    .eq("id", projectId);
+
+  if (updErr) {
+    return jsonNoStore({ message: "Could not update project.", detail: updErr.message }, 502);
+  }
+
+  await upsertProcessingJob(sb, {
+    projectId,
+    status: "failed",
+    currentStageKey: workflowState,
+    progress: 0,
+    errorMessage: reason,
+  });
+
+  await recordProjectActivity(sb, {
+    ownerId: String(project.owner_id),
+    actorId: auth.ctx.userId,
+    projectId,
+    projectName: String(project.name ?? ""),
+    message:
+      action === "reject"
+        ? `Submission rejected: ${reason}`
+        : `Revision requested: ${reason}`,
+    eventType: action === "reject" ? "ops_rejected" : "ops_changes_requested",
+  });
+
+  return jsonNoStore({
+    ok: true,
+    projectId,
+    status: "DRAFT",
+    workflowState,
+    reason,
+  });
+}

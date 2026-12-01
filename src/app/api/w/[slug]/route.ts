@@ -32,12 +32,12 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   }
 
   const projectResponse = await fetch(
-    `${SUPABASE_URL}/rest/v1/projects?id=eq.${encodeURIComponent(String(world.project_id))}&select=id,name,type,location,developer`,
+    `${SUPABASE_URL}/rest/v1/projects?id=eq.${encodeURIComponent(String(world.project_id))}&select=id,name,type,location,developer,status`,
     { headers, signal: AbortSignal.timeout(TIMEOUT_MS) },
   );
   const project = ((await projectResponse.json()) as Row[])[0];
-  if (!project) {
-    return json({ message: "That walkthrough isn't available." }, 404);
+  if (!project || project.status !== "COMPLETED") {
+    return json({ message: "That walkthrough isn't published yet." }, 404);
   }
 
   const signed = await signPaths(headers, [

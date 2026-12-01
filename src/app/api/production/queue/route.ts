@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabaseConfig";
 import { buildProductionPayload } from "@/lib/productionPayload";
+import { isWorkerClaimable } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;
 
@@ -50,8 +51,9 @@ export async function GET(request: Request) {
   }
 
   const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
+  // Never expose unapproved SUBMITTED projects to workers; only founder-approved REVIEWING jobs.
   const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/projects?status=eq.SUBMITTED&order=created_at.asc&select=*`,
+    `${SUPABASE_URL}/rest/v1/projects?status=in.(REVIEWING,ASSETS_RECEIVED,PROCESSING)&order=updated_at.asc&select=*`,
     { headers },
   );
   if (!response.ok) {
@@ -59,10 +61,12 @@ export async function GET(request: Request) {
   }
   const projects = (await response.json()) as Row[];
 
+  const nowMs = Date.now();
   const requests: Array<Record<string, unknown>> = [];
   const skipped: Array<{ projectId: string; message: string }> = [];
   for (const project of projects) {
-    const built = await buildProductionPayload(project, headers);
+    if (!isWorkerClaimable(project.status, project.visualization_scope, nowMs)) continue;
+    const built = await buildProductionPayload(project, headers, { allowUnmeasuredScale: true });
     if (built.ok) requests.push(built.payload);
     else skipped.push({ projectId: String(project.id), message: built.message });
   }

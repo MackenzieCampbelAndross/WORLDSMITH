@@ -7,22 +7,26 @@ export type PayloadResult =
   | { ok: false; message: string; status: number };
 
 const numericOrNull = (value: unknown): number | null => {
+  if (value === null || value === undefined || value === "") return null;
   const parsed = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
-// Without both spans the engine has to estimate real-world size from room areas.
 const isMeasured = (value: number | null): value is number =>
   value !== null && value >= 2 && value <= 100;
 
 const PLAN_EXTENSIONS = [".png", ".jpg", ".jpeg", ".pdf"];
-const MAX_PLAN_BYTES = 15 * 1024 * 1024;
+const MAX_PLAN_BYTES = 25 * 1024 * 1024;
 
 const isReadablePlan = (file: Row): boolean => {
   const name = String(file.name ?? "").toLowerCase();
   const size = Number(file.size_bytes ?? 0);
+  const category = String(file.category ?? "");
+  const isSourceDrawing =
+    file.kind === "plan" ||
+    ["floor_plans", "elevations", "site_plans", "documents"].includes(category);
   return (
-    file.kind === "plan" &&
+    isSourceDrawing &&
     PLAN_EXTENSIONS.some((extension) => name.endsWith(extension)) &&
     size > 0 &&
     size <= MAX_PLAN_BYTES
@@ -33,50 +37,61 @@ const rest = (table: string, filter: string) =>
   `${SUPABASE_URL}/rest/v1/${table}?${filter}&select=*`;
 
 /**
- * Assembles the exact body the reconstruction engine expects for one project.
- * Both legs of the bridge use it: the submit route pushes it straight away, and
- * the queue route hands it to a studio machine that could not be reached at
- * submission time. `headers` is either the owner's session or the service role.
+ * Packages a project's metadata and short-lived signed download URLs for all
+ * uploaded architectural documents (floor plans, elevations, site plans, PDFs).
  */
 export async function buildProductionPayload(
   project: Row,
   headers: Record<string, string>,
+  options?: { allowUnmeasuredScale?: boolean },
 ): Promise<PayloadResult> {
   const projectId = String(project.id ?? "");
   const jsonHeaders = { ...headers, "Content-Type": "application/json" };
 
-  const planWidthMeters = numericOrNull(project.plan_width_meters);
-  const planLengthMeters = numericOrNull(project.plan_length_meters);
-  if (!isMeasured(planWidthMeters) || !isMeasured(planLengthMeters)) {
-    return {
-      ok: false,
-      status: 422,
-      message:
-        "Enter the floor plan's overall width and length in metres (2 to 100) so the world is built at true scale.",
-    };
+  const rawWidth = numericOrNull(project.plan_width_meters);
+  const rawLength = numericOrNull(project.plan_length_meters);
+  const planWidthMeters = isMeasured(rawWidth) ? rawWidth : null;
+  const planLengthMeters = isMeasured(rawLength) ? rawLength : null;
+
+  if (!options?.allowUnmeasuredScale && (rawWidth !== null || rawLength !== null)) {
+    if (!isMeasured(rawWidth) || !isMeasured(rawLength)) {
+      return {
+        ok: false,
+        status: 422,
+        message:
+          "Floor plan width and length must both be between 2 and 100 metres when provided.",
+      };
+    }
   }
 
   const [profileResponse, filesResponse] = await Promise.all([
     fetch(rest("profiles", `id=eq.${encodeURIComponent(String(project.owner_id ?? ""))}`), {
       headers,
     }),
-    fetch(rest("project_files", `project_id=eq.${encodeURIComponent(projectId)}`), { headers }),
+    fetch(rest("project_files", `project_id=eq.${encodeURIComponent(projectId)}&order=created_at.asc`), {
+      headers,
+    }),
   ]);
   const profile = ((await profileResponse.json().catch(() => [])) as Row[])[0] ?? {};
   const files = (await filesResponse.json()) as Row[];
 
   if (!Array.isArray(files) || files.length === 0) {
-    return { ok: false, status: 422, message: "Upload at least one project file before submitting." };
+    return { ok: false, status: 422, message: "Upload at least one architectural PDF or floor plan before submitting." };
   }
-  if (!files.some((file) => file.kind === "plan")) {
-    return { ok: false, status: 422, message: "Upload at least one architectural plan before submitting." };
-  }
-  if (!files.some(isReadablePlan)) {
+
+  // Exclude generated worker/output files when packaging input source documents
+  const sourceFiles = files.filter((file) => {
+    const p = String(file.storage_path ?? "");
+    const cat = String(file.category ?? "");
+    return !p.includes("/worker/") && !p.includes("/world/") && cat !== "models" && cat !== "exports";
+  });
+
+  if (sourceFiles.length === 0 || !sourceFiles.some(isReadablePlan)) {
     return {
       ok: false,
       status: 422,
       message:
-        "Plans are read from PNG, JPG or PDF files up to 15 MB. CAD and Revit exports are not readable yet, so re-upload the floor plan as an image or PDF.",
+        "Upload at least one architectural drawing or document as PDF, PNG or JPG (up to 25 MB).",
     };
   }
 
@@ -91,7 +106,7 @@ export async function buildProductionPayload(
   }
 
   const packagedFiles: Array<Record<string, unknown>> = [];
-  for (const file of files) {
+  for (const file of sourceFiles) {
     const path = typeof file.storage_path === "string" ? file.storage_path : "";
     if (!path) continue;
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
@@ -107,7 +122,7 @@ export async function buildProductionPayload(
       return {
         ok: false,
         status: 502,
-        message: "Project files could not be packaged. Check the storage policy and try again.",
+        message: "Project files could not be packaged. Check storage permissions and try again.",
       };
     }
     const signed = (await signResponse.json()) as { signedURL?: string };
@@ -115,11 +130,13 @@ export async function buildProductionPayload(
       return { ok: false, status: 502, message: "Project files could not be packaged." };
     }
     packagedFiles.push({
+      id: file.id,
       name: file.name,
       category: file.category,
       kind: file.kind,
       mimeType: file.mime_type,
       sizeBytes: file.size_bytes,
+      storagePath: path,
       signedUrl: `${SUPABASE_URL}/storage/v1${signed.signedURL}`,
       expiresIn: 3600,
     });
@@ -128,9 +145,10 @@ export async function buildProductionPayload(
   return {
     ok: true,
     payload: {
-      version: 1,
+      version: 2,
       requestId: projectId,
-      submittedAt: new Date().toISOString(),
+      projectId,
+      submittedAt: project.submitted_at ?? new Date().toISOString(),
       portal: "crestionlabs",
       client: {
         id: String(project.owner_id ?? ""),

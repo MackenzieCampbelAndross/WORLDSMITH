@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "@/lib/supabase";
 import { createFileSignedUrls, deleteProjectObject, uploadProjectCover, uploadProjectObject } from "@/lib/storage";
+import { extractOpsMetadata, type OpsMetadata } from "@/lib/workflow";
 
 export const PROJECT_TYPES = [
   "Residential",
@@ -248,6 +249,7 @@ export interface Project {
   lighting: string;
   referenceProjects: string;
   visualizationScope: Record<string, unknown>;
+  ops: OpsMetadata;
   coverPath: string | null;
   submittedAt: Date | null;
   createdAt: Date | null;
@@ -384,6 +386,7 @@ const mapProject = (row: Row): Project => ({
   lighting: String(row.lighting ?? ""),
   referenceProjects: String(row.reference_projects ?? ""),
   visualizationScope: toRecord(row.visualization_scope),
+  ops: extractOpsMetadata(row.visualization_scope, row.status),
   coverPath: typeof row.cover_path === "string" ? row.cover_path : null,
   submittedAt: toDate(row.submitted_at),
   createdAt: toDate(row.created_at),

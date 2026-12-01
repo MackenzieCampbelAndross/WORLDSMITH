@@ -70,9 +70,14 @@ export async function POST(request: Request) {
   let deliveryError: string | null = null;
 
   if (engineStatus === "completed" && jobId) {
+    // Legacy endpoint never auto-publishes to COMPLETED without founder QA approval.
+    // Workers on NAT must use POST /api/worker/jobs/:id/upload-urls + complete.
     const base = process.env.PRODUCTION_BACKEND_URL?.replace(/\/intake\/requests\/?$/, "").replace(/\/$/, "");
     if (!base) {
-      return json({ message: "The portal has no production backend configured." }, 503);
+      return json({
+        message:
+          "Direct worker uploads must use /api/worker/jobs/:projectId/upload-urls and /api/worker/jobs/:projectId/complete.",
+      }, 422);
     }
     const result = await deliverWorld({
       projectId,
@@ -84,7 +89,7 @@ export async function POST(request: Request) {
     });
     delivered = result.delivered;
     deliveryError = result.error;
-    if (delivered) nextStatus = "COMPLETED";
+    if (delivered) nextStatus = "INTERNAL_REVIEW";
   }
 
   if (String(project.status) !== nextStatus) {

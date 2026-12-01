@@ -10,6 +10,7 @@ type NavIconName =
   | "home"
   | "projects"
   | "deliverables"
+  | "ops"
   | "settings"
   | "support";
 
@@ -51,6 +52,13 @@ const Icon = ({ name, className = "h-[18px] w-[18px]" }: { name: NavIconName; cl
           <rect x="3" y="3.6" width="14" height="12.8" rx="2.2" stroke="currentColor" strokeWidth="1.2" />
           <circle cx="7.3" cy="8" r="1.3" stroke="currentColor" strokeWidth="1.1" />
           <path d="m4 14.2 3.8-3.6 2.9 2.6 2.5-2.3 2.8 2.9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "ops":
+      return (
+        <svg viewBox="0 0 20 20" className={className} fill="none" aria-hidden="true">
+          <path d="M10 2.5 16.5 5.2v4.6c0 4-2.7 6.8-6.5 7.9C6.2 16.6 3.5 13.8 3.5 9.8V5.2L10 2.5Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="m7.5 10 1.8 1.8 3.4-3.6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "settings":
@@ -153,7 +161,10 @@ const NotificationsMenu = () => (
 
 export const PortalShell = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, isStaff } = useAuth();
+  const primaryNav: NavItem[] = isStaff
+    ? [...NAV_PRIMARY, { href: "/ops", label: "Operations", icon: "ops" }]
+    : NAV_PRIMARY;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(true);
   const [scrolled, setScrolled] = useState(false);
@@ -380,7 +391,7 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
           </p>
         )}
 
-        {renderNav(NAV_PRIMARY, collapsed)}
+        {renderNav(primaryNav, collapsed)}
 
         <div className={`mt-auto w-full border-t border-white/10 ${collapsed ? "pt-2 flex flex-col items-center" : "pt-3"}`}>
           {renderNav(NAV_BOTTOM, collapsed)}
@@ -465,7 +476,7 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
             <p className="mb-1.5 mt-7 px-3 font-body text-[8.5px] font-semibold uppercase tracking-[0.2em] text-neutral-500">
               Portal
             </p>
-            {renderNav(NAV_PRIMARY, false, () => setDrawerOpen(false))}
+            {renderNav(primaryNav, false, () => setDrawerOpen(false))}
 
             <div className="mt-auto border-t border-white/10 pt-3">
               {renderNav(NAV_BOTTOM, false, () => setDrawerOpen(false))}

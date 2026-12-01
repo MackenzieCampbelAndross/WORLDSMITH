@@ -5,7 +5,7 @@ export interface PlanCheckResult {
 }
 
 export const PLAN_EXTENSIONS = [".png", ".jpg", ".jpeg", ".pdf"]
-export const MAX_PLAN_BYTES = 15 * 1024 * 1024
+export const MAX_PLAN_BYTES = 25 * 1024 * 1024
 
 // Mirrors the reconstruction engine's own pre-flight gates so an unusable plan
 // is rejected before it burns a production slot.
@@ -23,7 +23,7 @@ export function planFormatError(file: File): string | null {
     return "The plan must be a PNG, JPG or PDF. CAD and Revit exports can't be read."
   }
   if (file.size === 0) return "That file is empty."
-  if (file.size > MAX_PLAN_BYTES) return "The plan must stay under 15 MB."
+  if (file.size > MAX_PLAN_BYTES) return "Each file must stay under 25 MB."
   return null
 }
 

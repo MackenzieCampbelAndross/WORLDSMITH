@@ -1,4 +1,5 @@
 import { STATUS_LABELS, type ProjectStatus } from "@/lib/portal";
+import { OPS_STATE_LABELS, type OpsWorkflowState } from "@/lib/workflow";
 
 const tones: Record<ProjectStatus, { bg: string; text: string; dot: string }> = {
   DRAFT: { bg: "bg-[#eee9dc]", text: "text-[#6f6249]", dot: "bg-[#a08a5c]" },
@@ -11,14 +12,31 @@ const tones: Record<ProjectStatus, { bg: string; text: string; dot: string }> = 
   COMPLETED: { bg: "bg-[#e3efe4]", text: "text-[#2d5c3a]", dot: "bg-[#4e8a5c]" },
 };
 
-export const StatusPill = ({ status }: { status: ProjectStatus }) => {
-  const tone = tones[status] ?? tones.DRAFT;
+const opsTones: Partial<Record<OpsWorkflowState, { bg: string; text: string; dot: string }>> = {
+  CHANGES_REQUESTED: { bg: "bg-amber-50", text: "text-amber-800", dot: "bg-amber-500" },
+  REJECTED: { bg: "bg-red-50", text: "text-red-800", dot: "bg-red-500" },
+  QA_FAILED: { bg: "bg-red-50", text: "text-red-800", dot: "bg-red-500" },
+  FAILED: { bg: "bg-red-50", text: "text-red-800", dot: "bg-red-500" },
+};
+
+export const StatusPill = ({
+  status,
+  workflowState,
+}: {
+  status: ProjectStatus;
+  workflowState?: OpsWorkflowState;
+}) => {
+  const tone = (workflowState && opsTones[workflowState]) ?? tones[status] ?? tones.DRAFT;
+  const label =
+    workflowState && ["CHANGES_REQUESTED", "REJECTED", "QA_FAILED", "FAILED"].includes(workflowState)
+      ? OPS_STATE_LABELS[workflowState]
+      : (STATUS_LABELS[status] ?? status);
   return (
     <span
       className={`inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-body text-[10.5px] font-medium tracking-[0.01em] ${tone.bg} ${tone.text}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
-      {STATUS_LABELS[status] ?? status}
+      {label}
     </span>
   );
 };

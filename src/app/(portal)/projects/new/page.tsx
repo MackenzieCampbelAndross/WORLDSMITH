@@ -9,20 +9,42 @@ import { inspectPlanFile, PLAN_EXTENSIONS, planFormatError } from "@/lib/planChe
 import { submitProductionRequest } from "@/lib/production";
 import {
   createDraftProject,
+  deleteProjectFile,
   fetchProject,
   fetchProjectFiles,
+  FILE_CATEGORY_LABELS,
   FURNISHING_STYLES,
   FURNISHING_STYLE_LABELS,
   PROJECT_TYPES,
   updateDraftProject,
   uploadProjectFile,
+  type FileCategory,
   type FurnishingStyle,
   type Project,
+  type ProjectFile,
 } from "@/lib/portal";
 
 const ACCEPTED = PLAN_EXTENSIONS.join(",");
+const UPLOAD_DOC_CATEGORIES: FileCategory[] = [
+  "floor_plans",
+  "elevations",
+  "site_plans",
+  "documents",
+];
 
-const isSpan = (value: number): boolean => Number.isFinite(value) && value >= 2 && value <= 100;
+const isOptionalSpan = (raw: string): boolean => {
+  if (!raw.trim()) return true;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 2 && value <= 100;
+};
+
+interface QueuedDoc {
+  localId: string;
+  file: File;
+  category: FileCategory;
+  errors: string[];
+  checking: boolean;
+}
 
 interface Requirement {
   label: string;
@@ -38,12 +60,10 @@ export default function NewProjectPage() {
   const [width, setWidth] = useState("");
   const [length, setLength] = useState("");
   const [style, setStyle] = useState<FurnishingStyle>("modern");
-  const [file, setFile] = useState<File | null>(null);
+  const [queuedDocs, setQueuedDocs] = useState<QueuedDoc[]>([]);
+  const [existingFiles, setExistingFiles] = useState<ProjectFile[]>([]);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [draftProject, setDraftProject] = useState<Project | null>(null);
-  const [uploaded, setUploaded] = useState(false);
-  const [existingPlan, setExistingPlan] = useState<string | null>(null);
-  const [planProblems, setPlanProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState<"saving" | "uploading" | "submitting" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,7 +86,6 @@ export default function NewProjectPage() {
           return;
         }
         const files = await fetchProjectFiles(existing.id);
-        const plan = files.find((item) => item.kind === "plan");
         if (!active) return;
         setDraftId(existing.id);
         setDraftProject(existing);
@@ -76,17 +95,12 @@ export default function NewProjectPage() {
             ? (existing.type as (typeof PROJECT_TYPES)[number])
             : PROJECT_TYPES[0],
         );
-        if (
-          FURNISHING_STYLES.includes(existing.furnishingStyle as FurnishingStyle)
-        ) {
+        if (FURNISHING_STYLES.includes(existing.furnishingStyle as FurnishingStyle)) {
           setStyle(existing.furnishingStyle as FurnishingStyle);
         }
         if (existing.planWidthMeters) setWidth(String(existing.planWidthMeters));
         if (existing.planLengthMeters) setLength(String(existing.planLengthMeters));
-        if (plan) {
-          setUploaded(true);
-          setExistingPlan(plan.name);
-        }
+        setExistingFiles(files);
       } catch {
         if (active) setError("We couldn't open that draft. Please try again.");
       }
@@ -97,12 +111,51 @@ export default function NewProjectPage() {
     };
   }, [user, router]);
 
+  const addFiles = (files: FileList | null, defaultCategory: FileCategory = "floor_plans") => {
+    if (!files || files.length === 0) return;
+    setError(null);
+    const additions: QueuedDoc[] = [];
+    for (const next of Array.from(files)) {
+      const localId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const lower = next.name.toLowerCase();
+      const guessedCategory: FileCategory = lower.includes("elev")
+        ? "elevations"
+        : lower.includes("site")
+          ? "site_plans"
+          : lower.includes("section") || lower.includes("schedule")
+            ? "documents"
+            : defaultCategory;
+      const format = planFormatError(next);
+      additions.push({
+        localId,
+        file: next,
+        category: guessedCategory,
+        errors: format ? [format] : [],
+        checking: !format,
+      });
+    }
+    setQueuedDocs((prev) => [...prev, ...additions]);
+
+    for (const item of additions) {
+      if (item.errors.length > 0) continue;
+      void inspectPlanFile(item.file).then((result) => {
+        setQueuedDocs((prev) =>
+          prev.map((doc) =>
+            doc.localId === item.localId
+              ? { ...doc, errors: result.errors, checking: false }
+              : doc,
+          ),
+        );
+      });
+    }
+  };
+
   const requirements: Requirement[] = useMemo(() => {
-    const widthMeters = Number(width);
-    const lengthMeters = Number(length);
-    const stored = uploaded || Boolean(existingPlan);
-    const formatProblem = file ? planFormatError(file) : null;
-    const readable = file ? planProblems.length === 0 : stored;
+    const totalDocs = existingFiles.length + queuedDocs.length;
+    const anyChecking = queuedDocs.some((doc) => doc.checking);
+    const firstDocError = queuedDocs.find((doc) => doc.errors.length > 0)?.errors[0] ?? null;
+    const spansMatched = Boolean(width.trim()) === Boolean(length.trim());
+    const validSpans = isOptionalSpan(width) && isOptionalSpan(length) && spansMatched;
 
     return [
       {
@@ -111,28 +164,16 @@ export default function NewProjectPage() {
         passed: name.trim().length > 0,
       },
       {
-        label: "Floor plan",
-        hint: formatProblem ?? "PNG, JPG or PDF, 15 MB or smaller.",
-        passed: file ? formatProblem === null : stored,
-      },
-      {
-        label: "Plan quality",
+        label: "Architectural files",
         hint:
-          planProblems[0] ??
-          (stored && !file
-            ? "Checked when the plan was uploaded."
-            : "250px on both axes, with wall lines the reader can follow."),
-        passed: readable,
+          firstDocError ??
+          "Upload at least one PDF, PNG or JPG (floor plans, elevations or sections up to 25 MB each).",
+        passed: totalDocs > 0 && !firstDocError && !anyChecking,
       },
       {
-        label: "Plan width",
-        hint: "Outer width in metres, between 2 and 100.",
-        passed: isSpan(widthMeters),
-      },
-      {
-        label: "Plan length",
-        hint: "Outer length in metres, between 2 and 100.",
-        passed: isSpan(lengthMeters),
+        label: "Dimensions (optional)",
+        hint: "Provide both outer width and length (2–100 m), or leave both blank for PDF/Ops calibration.",
+        passed: validSpans,
       },
       {
         label: "Furnishing style",
@@ -140,7 +181,7 @@ export default function NewProjectPage() {
         passed: (FURNISHING_STYLES as readonly string[]).includes(style),
       },
     ];
-  }, [name, width, length, style, file, uploaded, existingPlan, planProblems]);
+  }, [name, width, length, style, queuedDocs, existingFiles]);
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -153,8 +194,8 @@ export default function NewProjectPage() {
       return;
     }
 
-    const widthMeters = Number(width);
-    const lengthMeters = Number(length);
+    const widthMeters = width.trim() ? Number(width) : 0;
+    const lengthMeters = length.trim() ? Number(length) : 0;
 
     let id = draftId;
     let project = draftProject;
@@ -177,23 +218,26 @@ export default function NewProjectPage() {
         setDraftId(id);
         setDraftProject(project);
         window.history.replaceState({}, "", `/projects/new?draft=${id}`);
-      }
-
-      if (file && !uploaded) {
-        setBusy("uploading");
-        await uploadProjectFile(user.id, project!, file, "floor_plans");
-        setUploaded(true);
-        setExistingPlan(file.name);
-      }
-
-      // A new draft already carries the measurements; only a resumed one needs them rewritten.
-      if (draftId) {
+      } else {
         setBusy("saving");
         await updateDraftProject(id, {
+          name: name.trim(),
+          type,
           planWidthMeters: widthMeters,
           planLengthMeters: lengthMeters,
           furnishingStyle: style,
         });
+      }
+
+      if (queuedDocs.length > 0) {
+        setBusy("uploading");
+        const uploadedRecords: ProjectFile[] = [];
+        for (const doc of queuedDocs) {
+          const saved = await uploadProjectFile(user.id, project!, doc.file, doc.category);
+          uploadedRecords.push(saved);
+        }
+        setExistingFiles((prev) => [...prev, ...uploadedRecords]);
+        setQueuedDocs([]);
       }
 
       setBusy("submitting");
@@ -205,28 +249,50 @@ export default function NewProjectPage() {
     }
   };
 
+  const removeExisting = async (file: ProjectFile) => {
+    if (!user || !draftProject || busy) return;
+    try {
+      await deleteProjectFile(user.id, draftProject, file);
+      setExistingFiles((prev) => prev.filter((item) => item.id !== file.id));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not remove file.");
+    }
+  };
+
   const busyLabel =
     busy === "saving"
       ? "Saving project…"
       : busy === "uploading"
-        ? "Uploading floor plan…"
+        ? "Uploading architectural PDFs…"
         : busy === "submitting"
-          ? "Sending to Creston…"
-          : "Submit to Creston";
+          ? "Submitting for review…"
+          : "Submit for Review";
 
   return (
-    <div className="mx-auto max-w-[760px]">
+    <div className="mx-auto max-w-[780px]">
       <Link href="/projects" className="font-body text-[10px] uppercase tracking-[0.16em] text-[#8a8374] transition-colors hover:text-[#1f5e44]">
         ← Projects
       </Link>
 
       <h1 className="mt-5 font-accent text-[42px] leading-none tracking-[-0.02em] text-[#171713] sm:text-[50px]">
-        Submit a floor plan.
+        Submit architectural package.
       </h1>
-      <p className="mt-3 max-w-[560px] font-body text-[12.5px] leading-6 text-[#716b5d]">
-        Send Creston the plan. We handle the architectural interpretation, spatial reconstruction and
-        world generation. No room dimensions or material schedules required.
+      <p className="mt-3 max-w-[580px] font-body text-[12.5px] leading-6 text-[#716b5d]">
+        Upload your floor plans, elevations, sections or CAD-exported PDFs. Our operations team
+        reviews every package manually before reconstruction begins.
       </p>
+
+      {draftProject?.ops?.workflowState &&
+        ["CHANGES_REQUESTED", "REJECTED", "QA_FAILED"].includes(draftProject.ops.workflowState) && (
+          <div className="mt-5 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3.5">
+            <p className="font-body text-[11.5px] font-semibold text-red-900">
+              Operations feedback
+            </p>
+            <p className="mt-1 font-body text-[12px] text-red-800">
+              {draftProject.ops.rejectionReason || "Please update your architectural package and re-submit."}
+            </p>
+          </div>
+        )}
 
       <form onSubmit={onSubmit} className="mt-8 rounded-[16px] border border-black/[0.08] bg-white px-6 py-7 shadow-sm sm:px-8">
         <div>
@@ -263,7 +329,7 @@ export default function NewProjectPage() {
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="submission-width" className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-              Plan width (m)
+              Plan width (m, optional)
             </label>
             <input
               id="submission-width"
@@ -280,7 +346,7 @@ export default function NewProjectPage() {
           </div>
           <div>
             <label htmlFor="submission-length" className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-              Plan length (m)
+              Plan length (m, optional)
             </label>
             <input
               id="submission-length"
@@ -297,8 +363,7 @@ export default function NewProjectPage() {
           </div>
         </div>
         <p className="mt-2 font-body text-[10.5px] leading-5 text-neutral-500">
-          Measure the outer edge of the plan on both axes. With both numbers Creston builds your world
-          at true scale; without them room sizes are estimated.
+          Optional if dimensions are printed inside your PDFs. Our team verifies scale prior to reconstruction.
         </p>
 
         <div className="mt-5">
@@ -320,55 +385,116 @@ export default function NewProjectPage() {
         </div>
 
         <div className="mt-5">
-          <p className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">Floor plan</p>
-          {uploaded ? (
-            <div className="mt-2 flex items-center justify-between gap-4 rounded-[7px] border border-black/[0.08] bg-[#f7f7f7] px-3 py-3">
-              <div className="min-w-0">
-                <p className="truncate font-body text-[12px] text-[#171713]">{existingPlan ?? "Floor plan uploaded"}</p>
-                <p className="mt-0.5 font-body text-[10px] text-neutral-500">Source plan ready for Creston.</p>
-              </div>
-              <span className="font-body text-[10px] text-[#1f5e44] font-medium">Uploaded</span>
+          <p className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
+            Architectural PDFs &amp; Drawings (multi-file supported)
+          </p>
+
+          <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-[10px] border border-dashed border-neutral-300 bg-neutral-50 px-5 py-7 text-center transition-colors hover:border-[#1f5e44]">
+            <span className="font-body text-[12px] font-medium text-neutral-800">
+              Add architectural PDFs, floor plans, elevations or sections
+            </span>
+            <span className="mt-1 font-body text-[10px] text-neutral-500">
+              PDF, PNG or JPG · up to 25 MB per file · select one or multiple files
+            </span>
+            <span className="mt-3 rounded-[6px] border border-black/[0.1] bg-white px-3 py-1.5 font-body text-[9px] uppercase tracking-[0.12em] text-neutral-800">
+              Browse files
+            </span>
+            <input
+              type="file"
+              multiple
+              accept={ACCEPTED}
+              className="sr-only"
+              onChange={(event) => {
+                addFiles(event.target.files);
+                event.target.value = "";
+              }}
+            />
+          </label>
+
+          {existingFiles.length > 0 && (
+            <div className="mt-3 space-y-2">
+              {existingFiles.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 rounded-[8px] border border-black/[0.08] bg-[#f7f7f7] px-3 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-body text-[12px] text-[#171713]">{item.name}</p>
+                    <p className="font-body text-[10px] text-neutral-500">
+                      {FILE_CATEGORY_LABELS[item.category]} · {formatBytes(item.size)} · Uploaded
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void removeExisting(item)}
+                    className="font-body text-[10px] text-red-700 hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
             </div>
-          ) : (
-            <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-[10px] border border-dashed border-neutral-300 bg-neutral-50 px-5 py-8 text-center transition-colors hover:border-[#1f5e44]">
-              <span className="font-body text-[12px] text-neutral-800">Choose the floor plan</span>
-              <span className="mt-1 font-body text-[10px] text-neutral-500">PNG, JPG or PDF · up to 15 MB</span>
-              <span className="mt-1 font-body text-[10px] text-neutral-500">
-                Use the line drawing of the plan, not a 3D view or a furnished render.
-              </span>
-              <span className="mt-3 rounded-[6px] border border-black/[0.1] bg-white px-3 py-1.5 font-body text-[9px] uppercase tracking-[0.12em] text-neutral-800">
-                Browse
-              </span>
-              <input
-                type="file"
-                accept={ACCEPTED}
-                className="sr-only"
-                onChange={(event) => {
-                  const next = event.target.files?.[0] ?? null;
-                  setFile(next);
-                  setPlanProblems([]);
-                  setError(null);
-                  if (!next) return;
-                  const format = planFormatError(next);
-                  if (format) {
-                    setPlanProblems([format]);
-                    return;
-                  }
-                  void inspectPlanFile(next).then((result) => setPlanProblems(result.errors));
-                }}
-              />
-            </label>
           )}
-          {file && !uploaded && (
-            <p className="mt-2 font-body text-[10.5px] text-neutral-600">
-              {file.name} · {formatBytes(file.size)}
-            </p>
+
+          {queuedDocs.length > 0 && (
+            <div className="mt-3 space-y-2">
+              {queuedDocs.map((doc) => (
+                <div
+                  key={doc.localId}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-[8px] border px-3 py-2.5 ${
+                    doc.errors.length > 0
+                      ? "border-red-200 bg-red-50/70"
+                      : "border-black/[0.08] bg-white"
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-body text-[12px] font-medium text-[#171713]">
+                      {doc.file.name}
+                    </p>
+                    <p className="font-body text-[10px] text-neutral-500">
+                      {formatBytes(doc.file.size)} · {doc.checking ? "Checking…" : "Ready to upload"}
+                    </p>
+                    {doc.errors[0] && (
+                      <p className="mt-1 font-body text-[10.5px] text-red-700">{doc.errors[0]}</p>
+                    )}
+                  </div>
+                  <select
+                    value={doc.category}
+                    aria-label={`Category for ${doc.file.name}`}
+                    onChange={(event) => {
+                      const nextCat = event.target.value as FileCategory;
+                      setQueuedDocs((prev) =>
+                        prev.map((item) =>
+                          item.localId === doc.localId ? { ...item, category: nextCat } : item,
+                        ),
+                      );
+                    }}
+                    className="h-8 rounded-[6px] border border-black/[0.1] bg-white px-2 font-body text-[11px] text-[#171713]"
+                  >
+                    {UPLOAD_DOC_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {FILE_CATEGORY_LABELS[cat]}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setQueuedDocs((prev) => prev.filter((item) => item.localId !== doc.localId))
+                    }
+                    className="font-body text-[10px] text-neutral-600 hover:text-red-700"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
         <div className="mt-6 rounded-[12px] border border-black/[0.06] bg-neutral-50 px-4 py-3.5">
           <p className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-            What Creston needs
+            Submission Checklist
           </p>
           <ul className="mt-2.5 space-y-1.5">
             {requirements.map((item) => (
@@ -393,7 +519,7 @@ export default function NewProjectPage() {
         </div>
 
         {error && (
-          <p role="alert" className="mt-5 rounded-[8px] bg-red-50 px-3.5 py-2.5 font-body text-[11.5px] leading-5 text-red-800 border border-red-200">
+          <p role="alert" className="mt-5 rounded-[8px] border border-red-200 bg-red-50 px-3.5 py-2.5 font-body text-[11.5px] leading-5 text-red-800">
             {error}
           </p>
         )}
@@ -407,7 +533,7 @@ export default function NewProjectPage() {
         </button>
 
         <p className="mt-4 font-body text-[10.5px] leading-5 text-[#8a8374]">
-          Creston reads the plan directly. You&apos;ll see a simple status as the world is built.
+          Creston Operations inspects every package manually before reconstruction begins.
         </p>
       </form>
     </div>

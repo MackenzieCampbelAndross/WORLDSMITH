@@ -1,149 +1,61 @@
-import { NextResponse } from "next/server";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabaseConfig";
-import { STAGE_TO_STATUS, deliverWorld, recordActivity, siteBase } from "@/lib/delivery";
+import { authenticateRequest, jsonNoStore } from "@/lib/serverAuth";
+import { createServiceSupabase } from "@/lib/supabaseRest";
+import { extractOpsMetadata, OPS_STATE_LABELS } from "@/lib/workflow";
 
-type Row = Record<string, unknown>;
-
-const TIMEOUT_MS = 20_000;
-
-const json = (body: unknown, status = 200) =>
-  NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-export function engineBase(): string | null {
-  const url = process.env.PRODUCTION_BACKEND_URL?.trim();
-  if (!url) return null;
-  return url.replace(/\/intake\/requests\/?$/, "").replace(/\/$/, "");
-}
-
+/**
+ * Polls authoritative production state directly from Supabase (shared database),
+ * never attempting inbound connections to the founder's laptop behind NAT.
+ */
 export async function POST(request: Request) {
-  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (!token) {
-    return json({ message: "Sign in to check this project." }, 401);
-  }
+  const auth = await authenticateRequest(request);
+  if (!auth.ok) return auth.response;
 
   let projectId = "";
   try {
     const body = (await request.json()) as { projectId?: unknown };
-    projectId = typeof body.projectId === "string" ? body.projectId : "";
+    projectId = typeof body.projectId === "string" ? body.projectId.trim() : "";
   } catch {
-    return json({ message: "Invalid sync request." }, 400);
+    return jsonNoStore({ message: "Invalid sync request." }, 400);
   }
   if (!projectId) {
-    return json({ message: "Invalid sync request." }, 400);
+    return jsonNoStore({ message: "Project ID is required." }, 400);
   }
 
-  const base = engineBase();
-  if (!base) {
-    return json({ message: "Production updates aren't connected yet." }, 503);
+  const sb = createServiceSupabase(auth.ctx.serviceKey);
+  const { data: project, error } = await sb
+    .from("projects")
+    .select("id, owner_id, status, visualization_scope, updated_at")
+    .eq("id", projectId)
+    .maybeSingle();
+
+  if (error || !project) {
+    return jsonNoStore({ message: "You don't have access to this project." }, 404);
+  }
+  if (project.owner_id !== auth.ctx.userId && !auth.ctx.isStaff) {
+    return jsonNoStore({ message: "You don't have access to this project." }, 404);
   }
 
-  const authHeaders = { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` };
-  const jsonHeaders = { ...authHeaders, "Content-Type": "application/json" };
+  const [{ data: job }, { data: world }] = await Promise.all([
+    sb.from("processing_jobs").select("*").eq("project_id", projectId).maybeSingle(),
+    sb.from("worlds").select("status").eq("project_id", projectId).maybeSingle(),
+  ]);
 
-  const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: authHeaders });
-  if (!userResponse.ok) {
-    return json({ message: "Your session has expired. Sign in again." }, 401);
-  }
-  const user = (await userResponse.json()) as { id?: string };
-  if (!user.id) {
-    return json({ message: "Your session has expired. Sign in again." }, 401);
-  }
+  const ops = extractOpsMetadata(project.visualization_scope, project.status);
+  const stage =
+    ops.workerStageLabel ||
+    (job?.current_stage_key ? String(job.current_stage_key).replaceAll("_", " ") : null) ||
+    OPS_STATE_LABELS[ops.workflowState];
 
-  const projectResponse = await fetch(
-    `${SUPABASE_URL}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}&select=id,name,status,owner_id`,
-    { headers: authHeaders },
-  );
-  const project = ((await projectResponse.json()) as Row[])[0];
-  if (!project || project.owner_id !== user.id) {
-    return json({ message: "You don't have access to this project." }, 404);
-  }
+  const published = project.status === "COMPLETED" && world?.status === "ready";
 
-  const intakeResponse = await fetch(
-    `${base}/intake/requests?project_id=${encodeURIComponent(projectId)}`,
-    { signal: AbortSignal.timeout(TIMEOUT_MS) },
-  );
-  if (!intakeResponse.ok) {
-    return json({ message: "Production status is unreachable right now." }, 502);
-  }
-  const intake = (await intakeResponse.json()) as { requests?: Row[] };
-  const productionRequest = intake.requests?.[0];
-  if (!productionRequest) {
-    return json({ ok: true, synced: false, status: project.status, stage: null });
-  }
-
-  const build = (productionRequest.build ?? null) as Row | null;
-  const jobId = typeof build?.job_id === "string" ? build.job_id : null;
-
-  let nextStatus = "REVIEWING";
-  let stageLabel = "Crestion has your plan and hasn't started building yet.";
-  let job: Row | null = null;
-
-  if (jobId) {
-    const jobResponse = await fetch(`${base}/reconstructions/${encodeURIComponent(jobId)}`, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!jobResponse.ok) {
-      return json({ message: "Production status is unreachable right now." }, 502);
-    }
-    job = (await jobResponse.json()) as Row;
-    const engineStatus = String(job.status ?? "");
-    nextStatus = STAGE_TO_STATUS[engineStatus] ?? "REVIEWING";
-    stageLabel = String(job.stage_label ?? engineStatus);
-  }
-
-  let delivered = false;
-  let deliveryError: string | null = null;
-
-  if (jobId && job?.status === "completed") {
-    const delivery = await deliverWorld({
-            projectId,
-            jobId,
-            ownerId: user.id,
-            engineBase: base,
-            siteBase: siteBase(request),
-            authHeaders,
-          });
-    delivered = delivery.delivered;
-    deliveryError = delivery.error;
-    if (delivered) nextStatus = "COMPLETED";
-  }
-
-  if (job?.status === "failed") {
-    deliveryError = typeof job.error === "string" ? job.error : "Production could not finish.";
-  }
-
-  const changed = String(project.status) !== nextStatus;
-  if (changed) {
-    const updateResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}`,
-      {
-        method: "PATCH",
-        headers: { ...jsonHeaders, Prefer: "return=minimal" },
-        body: JSON.stringify({ status: nextStatus, updated_at: new Date().toISOString() }),
-      },
-    );
-    if (!updateResponse.ok) {
-      return json(
-        { message: "Status could not be recorded.", detail: await updateResponse.text() },
-        502,
-      );
-    }
-    await recordActivity(jsonHeaders, {
-      ownerId: user.id,
-      projectId,
-      projectName: String(project.name ?? ""),
-      message: delivered ? "Your world is ready to enter." : `Production update: ${stageLabel}`,
-      eventType: delivered ? "world_ready" : "production_update",
-    });
-  }
-
-  return json({
+  return jsonNoStore({
     ok: true,
     synced: true,
-    status: nextStatus,
-    stage: stageLabel,
-    progress: job?.progress ?? null,
-    delivered,
-    error: deliveryError,
+    status: project.status,
+    workflowState: ops.workflowState,
+    stage,
+    progress: typeof ops.workerProgress === "number" ? ops.workerProgress : (job?.progress ?? 0),
+    delivered: published,
+    error: ops.rejectionReason || ops.workerError || job?.error_message || null,
   });
 }

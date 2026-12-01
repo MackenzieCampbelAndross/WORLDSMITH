@@ -107,7 +107,7 @@ export default function ProjectWorldPage() {
     );
   }
 
-  if (!world || world.status !== "ready") {
+  if (!world || world.status !== "ready" || project.status !== "COMPLETED") {
     const waiting = ["SUBMITTED", "REVIEWING", "ASSETS_RECEIVED"].includes(project.status);
     const inProduction = ["PROCESSING", "INTERNAL_REVIEW"].includes(project.status);
     return (

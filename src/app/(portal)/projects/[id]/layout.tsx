@@ -112,7 +112,7 @@ export default function ProjectWorkspaceLayout({ children }: { children: React.R
           </p>
         </div>
         <div className="flex items-center gap-3 pt-2">
-          <StatusPill status={project.status} />
+          <StatusPill status={project.status} workflowState={project.ops?.workflowState} />
           <button
             type="button"
             onClick={() => void load()}
@@ -123,7 +123,34 @@ export default function ProjectWorkspaceLayout({ children }: { children: React.R
         </div>
       </div>
 
-      {project.status === "DRAFT" && (
+      {project.status === "DRAFT" &&
+        (project.ops?.workflowState === "CHANGES_REQUESTED" ||
+          project.ops?.workflowState === "REJECTED" ||
+          project.ops?.workflowState === "QA_FAILED") && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border-l-2 border-red-500 bg-red-50 px-4 py-3">
+            <div>
+              <p className="font-body text-[11.5px] font-semibold text-red-900">
+                {project.ops.workflowState === "REJECTED"
+                  ? "Submission rejected by Crestion Labs"
+                  : "Revision requested by Crestion Labs"}
+              </p>
+              {project.ops.rejectionReason && (
+                <p className="mt-1 font-body text-[11.5px] text-red-800">
+                  {project.ops.rejectionReason}
+                </p>
+              )}
+            </div>
+            <Link
+              href={`/projects/new?draft=${project.id}`}
+              className="font-body text-[9.5px] uppercase tracking-[0.12em] text-red-900 underline decoration-red-500/50 underline-offset-4"
+            >
+              Update &amp; resubmit
+            </Link>
+          </div>
+        )}
+
+      {project.status === "DRAFT" &&
+        !["CHANGES_REQUESTED", "REJECTED", "QA_FAILED"].includes(project.ops?.workflowState ?? "") && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border-l-2 border-amber-500 bg-amber-50 px-4 py-3">
           <p className="font-body text-[11.5px] text-amber-900">
             This project is a draft. Finish the brief and submit it to production.

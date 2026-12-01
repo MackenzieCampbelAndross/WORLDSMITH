@@ -9,6 +9,8 @@ import { ensureProfile, fetchProfile, type UserProfile } from "@/lib/portal";
 interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
+  role: "client" | "staff" | "founder" | "admin";
+  isStaff: boolean;
   loading: boolean;
   authOpen: boolean;
   openAuth: () => void;
@@ -42,6 +44,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [role, setRole] = useState<"client" | "staff" | "founder" | "admin">("client");
+  const [isStaff, setIsStaff] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -49,15 +53,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const supabase = getSupabaseClient();
     let active = true;
 
+    const syncRoleFromSession = async (token?: string) => {
+      if (!token) {
+        if (active) {
+          setRole("client");
+          setIsStaff(false);
+        }
+        return;
+      }
+      try {
+        const res = await fetch("/api/ops/session", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          role?: "client" | "staff" | "founder" | "admin";
+          isStaff?: boolean;
+        };
+        if (active) {
+          setRole(data.role ?? "client");
+          setIsStaff(data.isStaff === true);
+        }
+      } catch {
+        // Keep conservative default on transient network error
+      }
+    };
+
     void supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
       setUser(data.session?.user ?? null);
+      void syncRoleFromSession(data.session?.access_token);
       setLoading(false);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       setUser(session?.user ?? null);
+      void syncRoleFromSession(session?.access_token);
       setLoading(false);
     });
 
@@ -113,6 +145,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     () => ({
       user,
       profile: user ? profile : null,
+      role: user ? role : "client",
+      isStaff: Boolean(user && isStaff),
       loading,
       authOpen,
       openAuth,
@@ -120,7 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       refreshProfile,
       logout,
     }),
-    [user, profile, loading, authOpen, openAuth, closeAuth, refreshProfile, logout],
+    [user, profile, role, isStaff, loading, authOpen, openAuth, closeAuth, refreshProfile, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
