@@ -12,6 +12,9 @@ interface Collider {
   min: [number, number];
   max: [number, number];
   height?: number;
+  floor?: number;
+  min_y?: number;
+  max_y?: number;
 }
 
 interface RoomArea {
@@ -19,21 +22,52 @@ interface RoomArea {
   name?: string;
   center: [number, number];
   area_m2?: number;
+  floor?: number;
+  elevation_m?: number;
+  room_type?: string | null;
+}
+
+interface FloorInfo {
+  index: number;
+  name: string;
+  elevation_m: number;
+  height_m: number;
+  rooms: number;
 }
 
 interface CollisionFile {
   walls?: Collider[];
   furniture?: Collider[];
   rooms?: RoomArea[];
-  spawn?: { position: [number, number, number]; yaw?: number };
+  spawn?: { position: [number, number, number]; yaw?: number; floor?: number };
   wall_height?: number;
+  floors?: FloorInfo[];
+  vertical_circulation?: { mode?: string; stairs_reconstructed?: boolean };
+}
+
+/** A client-placed product, rendered at its real catalogue dimensions. */
+export interface LivePlacement {
+  id: string;
+  floor: number;
+  roomId: number;
+  label: string;
+  x: number;
+  z: number;
+  rotationDeg: number;
+  /** [width, height, depth] in metres. */
+  size: [number, number, number];
+  color?: string | null;
+  selected?: boolean;
 }
 
 interface Runtime {
+  setPlacements: (items: LivePlacement[]) => void;
   setLighting: (preset: LightingPreset) => void;
   setFurnitureVisible: (visible: boolean) => void;
   setCeilingVisible: (visible: boolean) => void;
   setQuality: (quality: Quality) => void;
+  setFloor: (floor: number) => void;
+  setDollhouse: (on: boolean) => void;
   teleportToRoom: (roomId: number) => void;
   reset: () => void;
 }
@@ -43,6 +77,8 @@ interface DeliveredWorldProps {
   collisionUrl: string | null;
   className?: string;
   onStill?: (blob: Blob) => void;
+  /** Client-placed furniture, drawn from the saved configuration. */
+  livePlacements?: LivePlacement[];
 }
 
 const EYE_HEIGHT = 1.6;
@@ -171,14 +207,24 @@ const skyFragmentShader = `
   }
 `;
 
-export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }: DeliveredWorldProps) {
+export function DeliveredWorld({
+  glbUrl,
+  collisionUrl,
+  className = "",
+  onStill,
+  livePlacements,
+}: DeliveredWorldProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const runtimeRef = useRef<Runtime | null>(null);
   const stillRef = useRef<DeliveredWorldProps["onStill"]>(onStill);
+  const placementsRef = useRef<LivePlacement[]>(livePlacements ?? []);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [message, setMessage] = useState<string | null>(null);
   const [rooms, setRooms] = useState<RoomArea[]>([]);
+  const [floors, setFloors] = useState<FloorInfo[]>([]);
+  const [activeFloor, setActiveFloor] = useState(0);
+  const [dollhouse, setDollhouse] = useState(false);
   const [locked, setLocked] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -224,8 +270,19 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
     const view = { yaw: 0, pitch: -0.05 };
     let spawn: { position: [number, number, number]; yaw: number } = { position: [0, EYE_HEIGHT, 0], yaw: 0 };
     let roomAreas: RoomArea[] = [];
+    let floorInfo: FloorInfo[] = [];
+    let floorIndex = 0;
+    const floorElevation = () => floorInfo[floorIndex]?.elevation_m ?? 0;
     let dragging = false;
     let lastPointer: { x: number; y: number } | null = null;
+    let dollhouseOn = false;
+    const orbitView = { theta: 0.85, phi: 0.95, radius: 24, target: new THREE.Vector3() };
+    const orbitPoint = () =>
+      new THREE.Vector3(
+        orbitView.target.x + orbitView.radius * Math.sin(orbitView.phi) * Math.cos(orbitView.theta),
+        orbitView.target.y + orbitView.radius * Math.cos(orbitView.phi),
+        orbitView.target.z + orbitView.radius * Math.sin(orbitView.phi) * Math.sin(orbitView.theta),
+      );
 
     const resize = () => {
       const width = mount.clientWidth;
@@ -239,9 +296,10 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
     observer.observe(mount);
 
     const blocked = (position: THREE.Vector3) => {
+      const base = floorElevation();
       const probe = new THREE.Box3(
-        new THREE.Vector3(position.x - PLAYER_RADIUS, 0.2, position.z - PLAYER_RADIUS),
-        new THREE.Vector3(position.x + PLAYER_RADIUS, EYE_HEIGHT, position.z + PLAYER_RADIUS),
+        new THREE.Vector3(position.x - PLAYER_RADIUS, base + 0.2, position.z - PLAYER_RADIUS),
+        new THREE.Vector3(position.x + PLAYER_RADIUS, base + EYE_HEIGHT, position.z + PLAYER_RADIUS),
       );
       return colliders.some((box) => box.intersectsBox(probe));
     };
@@ -253,8 +311,16 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
         view.yaw -= event.movementX * 0.0022;
         view.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, view.pitch - event.movementY * 0.0022));
       } else if (dragging && lastPointer) {
-        view.yaw -= (event.clientX - lastPointer.x) * 0.0035;
-        view.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, view.pitch - (event.clientY - lastPointer.y) * 0.0035));
+        if (dollhouseOn) {
+          orbitView.theta -= (event.clientX - lastPointer.x) * 0.005;
+          orbitView.phi = Math.max(
+            0.18,
+            Math.min(1.35, orbitView.phi - (event.clientY - lastPointer.y) * 0.004),
+          );
+        } else {
+          view.yaw -= (event.clientX - lastPointer.x) * 0.0035;
+          view.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, view.pitch - (event.clientY - lastPointer.y) * 0.0035));
+        }
         lastPointer = { x: event.clientX, y: event.clientY };
       }
     };
@@ -279,6 +345,16 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+
+    const onWheel = (event: WheelEvent) => {
+      if (!dollhouseOn) return;
+      event.preventDefault();
+      orbitView.radius = Math.max(
+        6,
+        Math.min(160, orbitView.radius * (1 + Math.sign(event.deltaY) * 0.1)),
+      );
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
 
     const clock = new THREE.Clock();
     let stillAt = 0;
@@ -316,6 +392,17 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
       const speed = keys.has("ShiftLeft") || keys.has("ShiftRight") ? RUN_SPEED : WALK_SPEED;
       const forward = new THREE.Vector3(-Math.sin(view.yaw), 0, -Math.cos(view.yaw));
       const right = new THREE.Vector3(Math.cos(view.yaw), 0, -Math.sin(view.yaw));
+      if (dollhouseOn) {
+        const point = orbitPoint();
+        camera.position.lerp(point, 1);
+        camera.lookAt(orbitView.target);
+        renderer.render(scene, camera);
+        if (stillAt && performance.now() >= stillAt) {
+          stillAt = 0;
+          captureStill();
+        }
+        return;
+      }
       const step = new THREE.Vector3();
       if (keys.has("KeyW") || keys.has("ArrowUp")) step.add(forward);
       if (keys.has("KeyS") || keys.has("ArrowDown")) step.sub(forward);
@@ -334,6 +421,9 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
           if (!blocked(alongZ)) camera.position.z = alongZ.z;
         }
       }
+      // The visitor stays on the storey they selected; the floor switch is the
+      // only way to change level until a stair is reconstructed from a drawing.
+      camera.position.y = floorElevation() + EYE_HEIGHT;
       camera.rotation.y = view.yaw;
       camera.rotation.x = view.pitch;
       renderer.render(scene, camera);
@@ -387,21 +477,66 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
         if (disposed) return;
 
         const wallHeight = collision.wall_height ?? 2.8;
-        const addBox = (min: [number, number], max: [number, number], height: number) =>
+        const addBox = (
+          min: [number, number],
+          max: [number, number],
+          height: number,
+          baseY = 0,
+        ) =>
           colliders.push(
             new THREE.Box3(
-              new THREE.Vector3(Math.min(min[0], max[0]), 0, Math.min(min[1], max[1])),
-              new THREE.Vector3(Math.max(min[0], max[0]), height, Math.max(min[1], max[1])),
+              new THREE.Vector3(Math.min(min[0], max[0]), baseY, Math.min(min[1], max[1])),
+              new THREE.Vector3(
+                Math.max(min[0], max[0]),
+                baseY + height,
+                Math.max(min[1], max[1]),
+              ),
             ),
           );
-        for (const wall of collision.walls ?? []) addBox(wall.min, wall.max, wallHeight);
-        for (const item of collision.furniture ?? []) addBox(item.min, item.max, item.height ?? 0.9);
+        for (const wall of collision.walls ?? []) {
+          const base =
+            typeof wall.min_y === "number" ? wall.min_y : (wall.floor ?? 0) * wallHeight;
+          addBox(
+            wall.min,
+            wall.max,
+            typeof wall.max_y === "number" ? wall.max_y - base : wallHeight,
+            base,
+          );
+        }
+        for (const item of collision.furniture ?? []) {
+          const base = typeof item.min_y === "number" ? item.min_y : 0;
+          addBox(item.min, item.max, item.height ?? 0.9, base);
+        }
         roomAreas = collision.rooms ?? [];
         setRooms(roomAreas);
+        floorInfo =
+          collision.floors && collision.floors.length > 0
+            ? collision.floors
+            : [
+                {
+                  index: 0,
+                  name: "Ground Floor",
+                  elevation_m: 0,
+                  height_m: wallHeight,
+                  rooms: roomAreas.length,
+                },
+              ];
+        setFloors(floorInfo);
+        floorIndex = collision.spawn?.floor ?? 0;
+        setActiveFloor(floorIndex);
 
         scene.add(model);
         const bounds = new THREE.Box3().setFromObject(model);
         const center = bounds.getCenter(new THREE.Vector3());
+        const spanX = bounds.max.x - bounds.min.x;
+        const spanZ = bounds.max.z - bounds.min.z;
+        const spanY = bounds.max.y - bounds.min.y;
+        orbitView.target.set(
+          center.x,
+          bounds.min.y + Math.max(1.5, spanY * 0.45),
+          center.z,
+        );
+        orbitView.radius = Math.max(12, Math.max(spanX, spanZ) * 1.75);
 
         const skyUniforms = {
           topColor: { value: new THREE.Color(0x9abfe2) },
@@ -442,29 +577,85 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
         scene.add(sun.target);
 
         const lamps: THREE.SpotLight[] = [];
-        for (const room of roomAreas) {
-          const lamp = new THREE.SpotLight(
-            0xffefd7,
-            12,
-            Math.max(9, wallHeight * 3.6),
-            Math.PI / 2.7,
-            0.85,
-            2,
-          );
-          lamp.position.set(room.center[0], Math.max(2.1, wallHeight - 0.12), room.center[1]);
-          lamp.target.position.set(room.center[0], 0, room.center[1]);
-          scene.add(lamp);
-          scene.add(lamp.target);
-          lamps.push(lamp);
+        // Three lights per storey keeps a multi-storey building within the
+        // browser's practical light budget.
+        for (const floor of floorInfo) {
+          const onFloor = roomAreas
+            .filter((room) => (room.floor ?? 0) === floor.index)
+            .sort((a, b) => (b.area_m2 ?? 0) - (a.area_m2 ?? 0))
+            .slice(0, 3);
+          const base = floor.elevation_m;
+          for (const room of onFloor) {
+            const lamp = new THREE.SpotLight(
+              0xffefd7,
+              12,
+              Math.max(9, wallHeight * 3.6),
+              Math.PI / 2.7,
+              0.85,
+              2,
+            );
+            lamp.position.set(
+              room.center[0],
+              base + Math.max(2.1, wallHeight - 0.12),
+              room.center[1],
+            );
+            lamp.target.position.set(room.center[0], base, room.center[1]);
+            scene.add(lamp);
+            scene.add(lamp.target);
+            lamps.push(lamp);
+          }
         }
 
         const furnitureRoots = rootsMatching(model, (name) => name.startsWith("Furniture_"));
         const ceilingRoots = rootsMatching(model, (name) => /ceiling/i.test(name));
 
+        // Client-placed furniture is drawn as a solid volume at the product's
+        // real catalogue dimensions, so an arrangement reads correctly even
+        // before the studio rebuilds the world with those pieces.
+        const lives = new THREE.Group();
+        lives.name = "LivePlacements";
+        scene.add(lives);
+        const renderPlacements = (items: LivePlacement[]) => {
+          for (const child of [...lives.children]) {
+            lives.remove(child);
+            const mesh = child as THREE.Mesh;
+            mesh.geometry?.dispose();
+            const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+            materials.forEach((material) => material?.dispose());
+          }
+          const baseFor = (floor: number) =>
+            floorInfo.find((entry) => entry.index === floor)?.elevation_m ?? 0;
+          for (const item of items) {
+            const [width, height, depth] = item.size;
+            const geometry = new THREE.BoxGeometry(
+              Math.max(0.02, width),
+              Math.max(0.02, height),
+              Math.max(0.02, depth),
+            );
+            const color = new THREE.Color(item.color ?? "#b8a992");
+            const material = new THREE.MeshStandardMaterial({
+              color,
+              roughness: 0.72,
+              metalness: 0.04,
+              emissive: item.selected ? new THREE.Color("#1f5e44") : new THREE.Color("#000000"),
+              emissiveIntensity: item.selected ? 0.28 : 0,
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(item.x, baseFor(item.floor) + height / 2, item.z);
+            mesh.rotation.y = (-item.rotationDeg * Math.PI) / 180;
+            mesh.name = `Placed_${item.id}`;
+            lives.add(mesh);
+          }
+        };
+
         if (collision.spawn?.position) {
           spawn = { position: collision.spawn.position, yaw: collision.spawn.yaw ?? 0 };
         }
-        camera.position.set(spawn.position[0], EYE_HEIGHT, spawn.position[2]);
+        camera.position.set(
+          spawn.position[0],
+          floorElevation() + EYE_HEIGHT,
+          spawn.position[2],
+        );
         view.yaw = spawn.yaw;
 
         const apply = (preset: LightingPreset) =>
@@ -474,21 +665,67 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
         if (ceilingVisible === false) ceilingRoots.forEach((root) => (root.visible = false));
         if (quality !== "medium") renderer.setPixelRatio(qualityPixelRatio(quality));
 
+        renderPlacements(placementsRef.current);
+
         runtimeRef.current = {
+          setPlacements: renderPlacements,
           setLighting: apply,
           setFurnitureVisible: (visible) => furnitureRoots.forEach((root) => (root.visible = visible)),
           setCeilingVisible: (visible) => ceilingRoots.forEach((root) => (root.visible = visible)),
           setQuality: (next) => renderer.setPixelRatio(qualityPixelRatio(next)),
+          setDollhouse: (on) => {
+            dollhouseOn = on;
+            if (on && document.pointerLockElement === canvas) document.exitPointerLock();
+            // A dollhouse view is only useful with the ceilings cut away.
+            ceilingRoots.forEach((root) => (root.visible = on ? false : ceilingVisible));
+            setDollhouse(on);
+          },
+          setFloor: (next) => {
+            if (floorInfo.length === 0) return;
+            const clamped = Math.max(0, Math.min(floorInfo.length - 1, next));
+            floorIndex = clamped;
+            setActiveFloor(clamped);
+            const base = floorInfo[clamped].elevation_m;
+            const target = roomAreas
+              .filter((room) => (room.floor ?? 0) === clamped)
+              .sort((a, b) => (b.area_m2 ?? 0) - (a.area_m2 ?? 0))[0];
+            if (!target) {
+              camera.position.y = base + EYE_HEIGHT;
+              return;
+            }
+            // Place the visitor in that storey's largest room, nudged outwards
+            // until the spot is clear of walls and furniture.
+            for (const radius of [0, 0.6, 1.2, 1.8]) {
+              for (const angle of [0, 1, 2, 3, 4, 5]) {
+                const probe = new THREE.Vector3(
+                  target.center[0] + Math.cos(angle) * radius,
+                  base + EYE_HEIGHT,
+                  target.center[1] + Math.sin(angle) * radius,
+                );
+                if (!blocked(probe)) {
+                  camera.position.copy(probe);
+                  return;
+                }
+              }
+            }
+            camera.position.set(target.center[0], base + EYE_HEIGHT, target.center[1]);
+          },
           teleportToRoom: (roomId) => {
             const room = roomAreas.find((entry) => entry.id === roomId);
             if (!room) return;
+            const roomFloor = room.floor ?? 0;
+            if (roomFloor !== floorIndex) {
+              floorIndex = roomFloor;
+              setActiveFloor(roomFloor);
+            }
+            const base = room.elevation_m ?? floorElevation();
             // The plan's second axis is the world's z; walk outward from the centre
             // until the spot isn't inside a wall.
             for (const radius of [0, 0.4, 0.8, 1.2]) {
               for (const angle of [0, 1, 2, 3, 4, 5]) {
                 const probe = new THREE.Vector3(
                   room.center[0] + Math.cos(angle) * radius,
-                  EYE_HEIGHT,
+                  base + EYE_HEIGHT,
                   room.center[1] + Math.sin(angle) * radius,
                 );
                 if (!blocked(probe)) {
@@ -501,7 +738,15 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
             }
           },
           reset: () => {
-            camera.position.set(spawn.position[0], EYE_HEIGHT, spawn.position[2]);
+            dollhouseOn = false;
+            setDollhouse(false);
+            floorIndex = collision.spawn?.floor ?? 0;
+            setActiveFloor(floorIndex);
+            camera.position.set(
+              spawn.position[0],
+              floorElevation() + EYE_HEIGHT,
+              spawn.position[2],
+            );
             view.yaw = spawn.yaw;
             view.pitch = -0.05;
           },
@@ -529,6 +774,7 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      canvas.removeEventListener("wheel", onWheel);
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       runtimeRef.current = null;
       scene.traverse((object) => {
@@ -547,6 +793,11 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
     // setters apply them instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [glbUrl, collisionUrl]);
+
+  useEffect(() => {
+    placementsRef.current = livePlacements ?? [];
+    runtimeRef.current?.setPlacements(placementsRef.current);
+  }, [livePlacements]);
 
   useEffect(() => {
     runtimeRef.current?.setLighting(lighting);
@@ -612,6 +863,14 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
           <div className="absolute right-3 top-3 z-20 flex items-center gap-2">
             <button
               type="button"
+              className={hudPill}
+              aria-pressed={dollhouse}
+              onClick={() => runtimeRef.current?.setDollhouse(!dollhouse)}
+            >
+              {dollhouse ? "Walk through" : "Dollhouse"}
+            </button>
+            <button
+              type="button"
               className={hudIcon}
               aria-label="Walkthrough settings"
               aria-pressed={menuOpen}
@@ -655,7 +914,26 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
             </button>
           </div>
 
-          <div className="absolute bottom-3 left-3 z-20 flex items-center gap-2">
+          <div className="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2">
+            {floors.length > 1 && (
+              <div className="flex overflow-hidden rounded-full border border-white/12 bg-[#111713]/80 backdrop-blur">
+                {floors.map((floor) => (
+                  <button
+                    key={floor.index}
+                    type="button"
+                    onClick={() => runtimeRef.current?.setFloor(floor.index)}
+                    aria-pressed={activeFloor === floor.index}
+                    className={`px-3 py-1.5 font-body text-[10.5px] transition-colors ${
+                      activeFloor === floor.index
+                        ? "bg-[#b3914e]/30 text-[#f0f1e6]"
+                        : "text-[#f0f1e6]/55 hover:text-[#f0f1e6]/90"
+                    }`}
+                  >
+                    {floor.name}
+                  </button>
+                ))}
+              </div>
+            )}
             {rooms.length > 0 && (
               <select
                 value=""
@@ -668,12 +946,14 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
                 className="max-w-[13rem] rounded-full border border-white/12 bg-[#111713]/80 px-3 py-1.5 font-body text-[11px] text-[#f0f1e6]/85 outline-none backdrop-blur transition hover:border-white/25"
               >
                 <option value="">Go to room</option>
-                {rooms.map((room) => (
-                  <option key={room.id} value={room.id}>
-                    {room.name || `Room ${room.id + 1}`}
-                    {room.area_m2 != null ? ` · ${Number(room.area_m2).toFixed(0)} m²` : ""}
-                  </option>
-                ))}
+                {rooms
+                  .filter((room) => (room.floor ?? 0) === activeFloor)
+                  .map((room) => (
+                    <option key={room.id} value={room.id}>
+                      {room.name || `Room ${room.id + 1}`}
+                      {room.area_m2 != null ? ` · ${Number(room.area_m2).toFixed(0)} m²` : ""}
+                    </option>
+                  ))}
               </select>
             )}
             <button type="button" className={hudIcon} aria-label="Reset view" onClick={() => runtimeRef.current?.reset()}>
@@ -734,6 +1014,7 @@ export function DeliveredWorld({ glbUrl, collisionUrl, className = "", onStill }
             {locked
               ? "Move the mouse to look · WASD to walk · Esc to release"
               : "Click the scene to look around · WASD to walk"}
+            {floors.length > 1 ? " · switch storey below" : ""}
           </p>
         </>
       )}

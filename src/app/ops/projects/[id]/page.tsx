@@ -4,8 +4,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import DeliveredWorld from "@/components/portal/DeliveredWorld";
+import { OpsCommercial } from "@/components/ops/OpsCommercial";
 import { formatBytes, formatDate } from "@/lib/format";
-import { FURNISHING_STYLES, FURNISHING_STYLE_LABELS } from "@/lib/portal";
+import { FINISH_PRESETS, finishPreset } from "@/lib/catalogue";
 import { getSupabaseClient } from "@/lib/supabase";
 import { OPS_STATE_LABELS, type OpsMetadata } from "@/lib/workflow";
 
@@ -98,7 +99,9 @@ export default function OpsProjectDetailPage() {
   const [widthInput, setWidthInput] = useState("");
   const [lengthInput, setLengthInput] = useState("");
   const [floorsInput, setFloorsInput] = useState("1");
+  const [floorHeightInput, setFloorHeightInput] = useState("");
   const [styleInput, setStyleInput] = useState("modern");
+  const [finishInput, setFinishInput] = useState<string>(FINISH_PRESETS[0]?.id ?? "");
   const [decisionNotes, setDecisionNotes] = useState("");
   const [rejectionReason, setRejectionReason] = useState("");
   const [qaNotes, setQaNotes] = useState("");
@@ -138,8 +141,30 @@ export default function OpsProjectDetailPage() {
               : "",
         );
         setFloorsInput(String(body.project.ops.approvedNumFloors || body.project.floors || 1));
+        setFloorHeightInput(
+          body.project.ops.approvedFloorToFloorMeters
+            ? String(body.project.ops.approvedFloorToFloorMeters)
+            : "",
+        );
         setStyleInput(
           body.project.ops.approvedFurnishingStyle || body.project.furnishing_style || "modern",
+        );
+        const approvedFinishId =
+          body.project.ops.approvedFinishPreset &&
+          typeof body.project.ops.approvedFinishPreset.id === "string"
+            ? String(body.project.ops.approvedFinishPreset.id)
+            : null;
+        setFinishInput(
+          approvedFinishId ??
+            FINISH_PRESETS.find(
+              (preset) =>
+                preset.style ===
+                (body.project.ops.approvedFurnishingStyle ||
+                  body.project.furnishing_style ||
+                  "modern"),
+            )?.id ??
+            FINISH_PRESETS[0]?.id ??
+            "",
         );
         setInitializedInputs(true);
       }
@@ -310,6 +335,43 @@ export default function OpsProjectDetailPage() {
             Submissions never process automatically. Verify scale parameters and explicitly approve for the local PropertyAI worker.
           </p>
 
+          {ops.scaleProposal && (
+            <div className="mt-4 rounded-[10px] border border-amber-300 bg-amber-50 p-3.5">
+              <p className="font-body text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-900">
+                Reconstruction paused — scale confirmation required
+              </p>
+              <p className="mt-1.5 font-body text-[11.5px] leading-5 text-amber-900">
+                {ops.scaleProposal.message ||
+                  "The drawings did not state a verifiable scale, so no geometry was built."}
+              </p>
+              <p className="mt-1 font-mono text-[10.5px] text-amber-800">
+                {ops.scaleProposal.file ? `Sheet: ${ops.scaleProposal.file}` : "No source sheet"}
+                {ops.scaleProposal.storey !== null && ops.scaleProposal.storey !== undefined
+                  ? ` · storey ${Number(ops.scaleProposal.storey) + 1}`
+                  : ""}
+                {ops.scaleProposal.reason ? ` · ${ops.scaleProposal.reason}` : ""}
+              </p>
+              {ops.scaleProposal.widthMeters && ops.scaleProposal.lengthMeters ? (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWidthInput(String(ops.scaleProposal?.widthMeters ?? ""));
+                      setLengthInput(String(ops.scaleProposal?.lengthMeters ?? ""));
+                    }}
+                    className="rounded-[7px] border border-amber-400 bg-white px-3 py-1.5 font-body text-[11px] font-medium text-amber-900 hover:bg-amber-100"
+                  >
+                    Use drawing dimensions ({ops.scaleProposal.widthMeters} m ×{" "}
+                    {ops.scaleProposal.lengthMeters} m)
+                  </button>
+                  <span className="font-body text-[10.5px] text-amber-800">
+                    Proposed by the drawing, not yet verified.
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          )}
+
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div>
               <label className="block font-body text-[10px] uppercase tracking-[0.12em] text-neutral-500">
@@ -344,7 +406,7 @@ export default function OpsProjectDetailPage() {
               <input
                 type="number"
                 min={1}
-                max={5}
+                max={8}
                 value={floorsInput}
                 onChange={(e) => setFloorsInput(e.target.value)}
                 className="mt-1 h-9 w-full rounded-[7px] border border-black/[0.12] px-2.5 font-body text-[12.5px]"
@@ -352,19 +414,42 @@ export default function OpsProjectDetailPage() {
             </div>
             <div>
               <label className="block font-body text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                Furnishing Style
+                Storey Height (m)
+              </label>
+              <input
+                type="number"
+                step="0.05"
+                min={2.2}
+                max={6}
+                value={floorHeightInput}
+                onChange={(e) => setFloorHeightInput(e.target.value)}
+                placeholder="2.8"
+                className="mt-1 h-9 w-full rounded-[7px] border border-black/[0.12] px-2.5 font-body text-[12.5px]"
+              />
+            </div>
+            <div className="col-span-2">
+              <label className="block font-body text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                Finish &amp; furnishing package
               </label>
               <select
-                value={styleInput}
-                onChange={(e) => setStyleInput(e.target.value)}
+                value={finishInput}
+                onChange={(e) => {
+                  setFinishInput(e.target.value);
+                  const preset = finishPreset(e.target.value);
+                  if (preset) setStyleInput(preset.style);
+                }}
                 className="mt-1 h-9 w-full rounded-[7px] border border-black/[0.12] bg-white px-2.5 font-body text-[12.5px]"
               >
-                {FURNISHING_STYLES.map((s) => (
-                  <option key={s} value={s}>
-                    {FURNISHING_STYLE_LABELS[s]}
+                {FINISH_PRESETS.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label} · {preset.style_label}
                   </option>
                 ))}
               </select>
+              <p className="mt-1 font-body text-[10.5px] text-neutral-500">
+                {finishPreset(finishInput)?.description ??
+                  "Every option is rendered by the reconstruction engine."}
+              </p>
             </div>
           </div>
 
@@ -391,7 +476,11 @@ export default function OpsProjectDetailPage() {
                   planWidthMeters: widthInput.trim() ? Number(widthInput) : null,
                   planLengthMeters: lengthInput.trim() ? Number(lengthInput) : null,
                   floors: Number(floorsInput) || 1,
-                  furnishingStyle: styleInput,
+                  floorToFloorMeters: floorHeightInput.trim()
+                    ? Number(floorHeightInput)
+                    : null,
+                  furnishingStyle: finishPreset(finishInput)?.style ?? styleInput,
+                  finishPreset: finishInput ? { id: finishInput } : null,
                   notes: decisionNotes,
                   forceRequeue: ops.workflowState === "FAILED",
                 },
@@ -451,6 +540,8 @@ export default function OpsProjectDetailPage() {
           </div>
         </section>
       </div>
+
+      <OpsCommercial projectId={projectId} />
 
       {/* Row 2: Worker Telemetry & Logs */}
       <section className="rounded-[14px] border border-black/[0.08] bg-white p-5 shadow-sm">

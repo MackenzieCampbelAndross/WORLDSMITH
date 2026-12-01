@@ -64,12 +64,14 @@ async function createTempUser(email, password, role = "client") {
   };
 }
 
-function workerGetHeaders(pathname) {
+function workerGetHeaders(pathname, nonce = globalThis.crypto.randomUUID().replace(/-/g, "")) {
   const ts = String(Date.now());
-  const canonical = `GET\n${pathname}\n${ts}`;
+  // The gateway rejects a replayed nonce, so every call needs a fresh one.
+  const canonical = `GET\n${pathname}\n${ts}\n${nonce}`;
   const sig = createHmac("sha256", BACKEND_SECRET).update(canonical).digest("hex");
   return {
     "X-Crestion-Timestamp": ts,
+    "X-Crestion-Nonce": nonce,
     "X-Crestion-Signature": `sha256=${sig}`,
     Connection: "close",
   };
@@ -327,6 +329,116 @@ async function main() {
     const glbBuf = Buffer.from(await glbFetch.arrayBuffer());
     assert.equal(glbBuf.subarray(0, 4).toString("ascii"), "glTF", "Downloaded asset must have glTF magic header");
     console.log(`[e2e]    SUCCESS! Downloaded valid GLB (${glbBuf.byteLength} bytes) for project ${projectId}.`);
+
+    // Interior configuration: real geometry, real collision rules, real persistence.
+    console.log("[e2e] 10. Configuring the delivered interior (room finishes & furniture)...");
+    const interiorGet = await apiFetch(`${PORTAL_URL}/api/portal/projects/${projectId}/interior`, {
+      headers: { Authorization: `Bearer ${clientCtx.token}` },
+    });
+    assert.equal(interiorGet.status, 200, "Interior GET must succeed for the owner");
+    const interior = await interiorGet.json();
+    assert.ok(interior.rooms.length > 0, "Published world must expose room geometry");
+    const room = interior.rooms[0];
+    const centre = room.polygon.reduce(
+      (acc, point) => [acc[0] + point[0] / room.polygon.length, acc[1] + point[1] / room.polygon.length],
+      [0, 0],
+    );
+    const asset = interior.catalogue.assets.find((entry) => entry.assetId === "sofa") ||
+      interior.catalogue.assets[0];
+    assert.ok(asset, "Catalogue must contain products");
+
+    const placeRes = await apiFetch(`${PORTAL_URL}/api/portal/projects/${projectId}/interior`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${clientCtx.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: "placement.add",
+        floor: room.floor,
+        roomId: room.id,
+        assetId: asset.assetId,
+        x: centre[0],
+        z: centre[1],
+        rotationDeg: 0,
+      }),
+    });
+    assert.equal(placeRes.status, 200, `Placement rejected: ${await placeRes.clone().text()}`);
+    const placed = await placeRes.json();
+
+    const overlapRes = await apiFetch(`${PORTAL_URL}/api/portal/projects/${projectId}/interior`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${clientCtx.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: "placement.add",
+        floor: room.floor,
+        roomId: room.id,
+        assetId: asset.assetId,
+        x: centre[0],
+        z: centre[1],
+        rotationDeg: 0,
+      }),
+    });
+    assert.equal(overlapRes.status, 422, "A second item on the same spot must be refused");
+
+    const finishRes = await apiFetch(`${PORTAL_URL}/api/portal/projects/${projectId}/interior`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${clientCtx.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: "room.finish",
+        floor: room.floor,
+        roomId: room.id,
+        roomName: room.name,
+        wallFinishId: "signature-oak",
+        floorFinishId: "cool-stone",
+      }),
+    });
+    assert.equal(finishRes.status, 200, `Room finish rejected: ${await finishRes.clone().text()}`);
+
+    const reloadRes = await apiFetch(`${PORTAL_URL}/api/portal/projects/${projectId}/interior`, {
+      headers: { Authorization: `Bearer ${clientCtx.token}` },
+    });
+    const reloaded = await reloadRes.json();
+    assert.equal(reloaded.placements.length, 1, "Placement must survive a reload");
+    assert.equal(reloaded.placements[0].sku, asset.sku, "Placement must keep its catalogue SKU");
+    assert.equal(reloaded.configs[0].wall_finish_id, "signature-oak");
+    console.log(`[e2e]    Placed ${placed.placement.label} in ${room.name} and saved finishes.`);
+
+    // Commercial governance: unapproved rates must never become payable.
+    console.log("[e2e] 11. Verifying billing cannot charge from unapproved prices...");
+    const quoteRes = await apiFetch(`${PORTAL_URL}/api/ops/projects/${projectId}/quote`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${founderCtx.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ addOns: [] }),
+    });
+    assert.equal(quoteRes.status, 200, `Quote failed: ${await quoteRes.clone().text()}`);
+    const quoteJson = await quoteRes.json();
+    assert.equal(quoteJson.quote.status, "draft", "Unapproved rates must stay draft");
+    assert.equal(quoteJson.quote.basis.payable, false);
+
+    const checkoutRes = await apiFetch(`${PORTAL_URL}/api/portal/projects/${projectId}/checkout`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${clientCtx.token}` },
+    });
+    assert.equal(checkoutRes.status, 409, "Checkout must refuse a non-payable quotation");
+
+    // Replay protection: the same signed request must only work once.
+    console.log("[e2e] 12. Verifying worker request replay protection...");
+    const replayNonce = globalThis.crypto.randomUUID().replace(/-/g, "");
+    const firstHeaders = workerGetHeaders("/api/worker/jobs", replayNonce);
+    const firstCall = await apiFetch(`${PORTAL_URL}/api/worker/jobs`, { headers: firstHeaders });
+    assert.ok([200, 204].includes(firstCall.status), `First signed call failed: ${firstCall.status}`);
+    const secondCall = await apiFetch(`${PORTAL_URL}/api/worker/jobs`, { headers: firstHeaders });
+    assert.equal(secondCall.status, 409, "A replayed worker request must be rejected");
   } finally {
     console.log("[e2e] 10. Cleaning up temporary E2E records and storage objects...");
     if (projectId) {
@@ -350,6 +462,10 @@ async function main() {
       if (storagePaths.length > 0) {
         await sbAdmin.storage.from("project-files").remove([...new Set(storagePaths)]).catch(() => {});
       }
+      await sbAdmin.from("furniture_placements").delete().eq("project_id", projectId);
+      await sbAdmin.from("room_configs").delete().eq("project_id", projectId);
+      await sbAdmin.from("invoices").delete().eq("project_id", projectId);
+      await sbAdmin.from("quotes").delete().eq("project_id", projectId);
       await sbAdmin.from("activity").delete().eq("project_id", projectId);
       await sbAdmin.from("processing_jobs").delete().eq("project_id", projectId);
       await sbAdmin.from("worlds").delete().eq("project_id", projectId);

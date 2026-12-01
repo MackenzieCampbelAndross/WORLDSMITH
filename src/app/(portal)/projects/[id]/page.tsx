@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { DimensionConfirmation } from "@/components/portal/DimensionConfirmation";
 import { LoadingBlock } from "@/components/portal/EmptyState";
+import { ProjectBilling } from "@/components/portal/ProjectBilling";
 import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
 import { StatusPill } from "@/components/portal/StatusPill";
 import { formatDate, formatRelative } from "@/lib/format";
@@ -45,6 +47,9 @@ export default function ProjectOverviewPage() {
 
   return (
     <div>
+      {project.ops.workflowState === "NEEDS_SCALE_CONFIRMATION" && <DimensionConfirmation />}
+      <ProjectBilling />
+
       <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <section className="rounded-[12px] border border-black/[0.08] bg-white shadow-sm overflow-hidden">
           <div className="border-b border-black/[0.06] px-5 py-4">

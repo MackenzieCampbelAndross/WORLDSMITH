@@ -14,6 +14,7 @@ const TABS = [
   { href: "", label: "Overview", exact: true },
   { href: "/source", label: "Source" },
   { href: "/world", label: "World" },
+  { href: "/design", label: "Design" },
   { href: "/presentation", label: "Presentation" },
   { href: "/activity", label: "Activity" },
 ];

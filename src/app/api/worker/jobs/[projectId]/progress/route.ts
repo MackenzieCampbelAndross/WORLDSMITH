@@ -11,7 +11,7 @@ export async function POST(
   context: { params: Promise<{ projectId: string }> },
 ) {
   const raw = Buffer.from(await request.arrayBuffer());
-  const auth = verifyWorkerSignature(request, raw);
+  const auth = await verifyWorkerSignature(request, raw);
   if (!auth.ok) return auth.response;
 
   const { projectId } = await context.params;
@@ -59,6 +59,76 @@ export async function POST(
   }
   if (message && appendLogs.length === 0) {
     logs.push(`[${nowIso}] ${stageLabel}: ${message}`);
+  }
+
+  if (status === "needs_scale_confirmation" || stage === "NEEDS_SCALE_CONFIRMATION") {
+    const reason =
+      errorText || message || "The building dimensions could not be verified from the drawings.";
+    const rawProposal =
+      body.proposal && typeof body.proposal === "object"
+        ? (body.proposal as Record<string, unknown>)
+        : {};
+    const proposal = {
+      ...rawProposal,
+      message: reason,
+      receivedAt: nowIso,
+    };
+
+    const nextScope = mergeOpsMetadata(
+      project.visualization_scope,
+      {
+        workflowState: "NEEDS_SCALE_CONFIRMATION",
+        workerId: workerId || ops.workerId,
+        runId: runId || ops.runId,
+        leaseExpiresAt: null,
+        lastHeartbeatAt: nowIso,
+        workerStage: "NEEDS_SCALE_CONFIRMATION",
+        workerStageLabel: "Awaiting verified building dimensions",
+        workerProgress: 40,
+        workerError: null,
+        workerMessage: reason,
+        scaleProposal: proposal,
+        workerLogs: [
+          ...logs,
+          `[${nowIso}] Paused: ${reason}`,
+        ],
+      },
+      "REVIEWING",
+    );
+
+    await sb
+      .from("projects")
+      .update({
+        status: "REVIEWING",
+        visualization_scope: nextScope,
+        updated_at: nowIso,
+      })
+      .eq("id", projectId);
+
+    await upsertProcessingJob(sb, {
+      projectId,
+      status: "review",
+      currentStageKey: "NEEDS_SCALE_CONFIRMATION",
+      progress: 40,
+      errorMessage: null,
+    });
+
+    await recordProjectActivity(sb, {
+      ownerId: String(project.owner_id),
+      actorId: String(project.owner_id),
+      projectId,
+      projectName: String(project.name ?? ""),
+      message: `Reconstruction paused so the building dimensions can be confirmed: ${reason}`,
+      eventType: "scale_confirmation_required",
+    });
+
+    return jsonNoStore({
+      ok: true,
+      projectId,
+      status: "REVIEWING",
+      workflowState: "NEEDS_SCALE_CONFIRMATION",
+      proposal,
+    });
   }
 
   if (status === "failed") {

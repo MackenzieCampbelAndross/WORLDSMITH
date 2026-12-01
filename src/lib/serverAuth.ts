@@ -134,7 +134,12 @@ export async function authenticateRequest(
     }
   }
 
-  if (role === "client" && isEmailAllowlisted(user.email)) {
+  // The email allowlist is a convenience for the founder's own deployments. It
+  // is deliberately inert on preview deployments and when explicitly disabled,
+  // so an unverified preview host cannot mint founder access from an env var.
+  const previewDeployment = (process.env.VERCEL_ENV ?? "").trim() === "preview";
+  const allowlistEnabled = (process.env.OPS_EMAIL_ALLOWLIST_DISABLED ?? "").trim() !== "true";
+  if (role === "client" && allowlistEnabled && !previewDeployment && isEmailAllowlisted(user.email)) {
     role = "founder";
   }
 
@@ -172,15 +177,44 @@ export async function requireStaff(
  * Verifies signed HMAC requests from the local PropertyAI worker.
  * Signature format:
  *   X-Crestion-Timestamp: <unix_ms>
+ *   X-Crestion-Nonce: <unique per request>
  *   X-Crestion-Signature: sha256=<hex(HMAC_SHA256(secret, canonical))>
  * Canonical string:
- *   GET/DELETE: "<METHOD>\n<pathname>\n<timestamp>"
- *   POST/PUT/PATCH: "<METHOD>\n<pathname>\n<timestamp>\n<sha256_hex(rawBody)>"
+ *   GET/DELETE: "<METHOD>\n<pathname>\n<timestamp>\n<nonce>"
+ *   POST/PUT/PATCH: "<METHOD>\n<pathname>\n<timestamp>\n<nonce>\n<sha256_hex(rawBody)>"
  */
-export function verifyWorkerSignature(
+/**
+ * Records a worker request nonce so the same signed request cannot be used twice.
+ *
+ * The nonce lives in the database rather than process memory, because a serverless
+ * deployment spreads requests across instances that share no state.
+ */
+async function claimWorkerNonce(serviceKey: string, nonce: string): Promise<boolean> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/worker_nonces`, {
+    method: "POST",
+    headers: { ...serviceHeaders(serviceKey, true), Prefer: "return=minimal" },
+    body: JSON.stringify({ nonce, seen_at: new Date().toISOString() }),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  if (!response) return false;
+  if (response.status === 409) return false;
+  if (response.ok) {
+    // Opportunistic cleanup keeps the table small without a scheduled job.
+    const cutoff = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    void fetch(`${SUPABASE_URL}/rest/v1/worker_nonces?seen_at=lt.${cutoff}`, {
+      method: "DELETE",
+      headers: serviceHeaders(serviceKey),
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => undefined);
+    return true;
+  }
+  return false;
+}
+
+export async function verifyWorkerSignature(
   request: Request,
   rawBody: Buffer,
-): { ok: true; serviceKey: string } | { ok: false; response: NextResponse } {
+): Promise<{ ok: true; serviceKey: string } | { ok: false; response: NextResponse }> {
   const secret = process.env.PRODUCTION_BACKEND_SECRET?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!secret || !serviceKey) {
@@ -195,10 +229,20 @@ export function verifyWorkerSignature(
 
   const signature = request.headers.get("x-crestion-signature");
   const timestamp = request.headers.get("x-crestion-timestamp");
+  const nonce = request.headers.get("x-crestion-nonce") ?? "";
   if (!signature || !timestamp || !signature.startsWith("sha256=")) {
     return {
       ok: false,
       response: jsonNoStore({ message: "Missing worker signature or timestamp." }, 401),
+    };
+  }
+  if (nonce.length < 8 || nonce.length > 128) {
+    return {
+      ok: false,
+      response: jsonNoStore(
+        { message: "Missing or malformed worker nonce (8-128 characters required)." },
+        401,
+      ),
     };
   }
 
@@ -212,7 +256,7 @@ export function verifyWorkerSignature(
 
   const url = new URL(request.url);
   const method = request.method.toUpperCase();
-  const canonicalLines = [method, url.pathname, timestamp];
+  const canonicalLines = [method, url.pathname, timestamp, nonce];
   if (method !== "GET" && method !== "HEAD" && method !== "DELETE") {
     const bodyHash = createHash("sha256").update(rawBody).digest("hex");
     canonicalLines.push(bodyHash);
@@ -225,6 +269,16 @@ export function verifyWorkerSignature(
     return {
       ok: false,
       response: jsonNoStore({ message: "Invalid worker signature." }, 403),
+    };
+  }
+
+  if (!(await claimWorkerNonce(serviceKey, nonce))) {
+    return {
+      ok: false,
+      response: jsonNoStore(
+        { message: "This signed request has already been used (nonce replayed)." },
+        409,
+      ),
     };
   }
 

@@ -6,7 +6,7 @@ import { extractOpsMetadata, isWorkerClaimable } from "@/lib/workflow";
 type Row = Record<string, unknown>;
 
 export async function GET(request: Request) {
-  const auth = verifyWorkerSignature(request, Buffer.alloc(0));
+  const auth = await verifyWorkerSignature(request, Buffer.alloc(0));
   if (!auth.ok) return auth.response;
 
   const sb = createServiceSupabase(auth.serviceKey);
@@ -65,6 +65,9 @@ export async function GET(request: Request) {
         approvedFurnishingStyle:
           ops.approvedFurnishingStyle ?? project.furnishing_style ?? "modern",
         approvedNumFloors: ops.approvedNumFloors ?? Math.max(1, Number(project.floors ?? 1) || 1),
+        approvedFloorToFloorMeters: ops.approvedFloorToFloorMeters ?? null,
+        approvedFinishPreset: ops.approvedFinishPreset ?? null,
+        furnishingVariant: ops.furnishingVariant ?? 0,
       },
     });
   }

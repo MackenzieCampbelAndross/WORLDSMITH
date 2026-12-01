@@ -79,6 +79,24 @@ export async function POST(
       typeof body.floors === "number" && Number.isFinite(body.floors) && body.floors >= 1 && body.floors <= 5
         ? Math.round(body.floors)
         : null;
+    const floorToFloorOverride =
+      typeof body.floorToFloorMeters === "number" &&
+      Number.isFinite(body.floorToFloorMeters) &&
+      body.floorToFloorMeters >= 2.2 &&
+      body.floorToFloorMeters <= 6.0
+        ? body.floorToFloorMeters
+        : null;
+    const finishPreset =
+      body.finishPreset && typeof body.finishPreset === "object"
+        ? (body.finishPreset as Record<string, unknown>)
+        : null;
+    const variantOverride =
+      typeof body.furnishingVariant === "number" &&
+      Number.isFinite(body.furnishingVariant) &&
+      body.furnishingVariant >= 0 &&
+      body.furnishingVariant <= 3
+        ? Math.round(body.furnishingVariant)
+        : null;
     const notes = typeof body.notes === "string" ? body.notes.trim() : null;
 
     const checkProject: Row = {
@@ -112,6 +130,22 @@ export async function POST(
         approvedLengthMeters: lengthOverride ?? (project.plan_length_meters as number | null),
         approvedFurnishingStyle: styleOverride ?? String(project.furnishing_style ?? "modern"),
         approvedNumFloors: floorsOverride ?? Math.max(1, Number(project.floors ?? 1) || 1),
+        approvedFloorToFloorMeters:
+          floorToFloorOverride ?? currentOps.approvedFloorToFloorMeters ?? null,
+        approvedFinishPreset: finishPreset ?? currentOps.approvedFinishPreset ?? null,
+        furnishingVariant: variantOverride ?? currentOps.furnishingVariant ?? 0,
+        // The proposal has now been replaced by an explicitly confirmed value.
+        scaleProposal: null,
+        scaleConfirmation: {
+          source: "operations",
+          by: auth.ctx.userId,
+          email: auth.ctx.email,
+          at: now,
+          widthMeters: widthOverride ?? (project.plan_width_meters as number | null),
+          lengthMeters: lengthOverride ?? (project.plan_length_meters as number | null),
+          floorToFloorMeters: floorToFloorOverride ?? null,
+          numFloors: floorsOverride ?? Math.max(1, Number(project.floors ?? 1) || 1),
+        },
         workerId: null,
         runId: null,
         leaseExpiresAt: null,
