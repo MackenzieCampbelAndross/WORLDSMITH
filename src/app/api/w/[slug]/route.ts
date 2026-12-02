@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { resolveReadyScenes } from "@/lib/sceneDelivery";
 import { SUPABASE_URL } from "@/lib/supabaseConfig";
+import { createServiceSupabase } from "@/lib/supabaseRest";
 
 type Row = Record<string, unknown>;
 
@@ -27,7 +29,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
     { headers, signal: AbortSignal.timeout(TIMEOUT_MS) },
   );
   const world = ((await worldResponse.json()) as Row[])[0];
-  if (!world || world.status !== "ready" || typeof world.glb_path !== "string") {
+  if (!world || world.status !== "ready") {
     return json({ message: "That walkthrough isn't available." }, 404);
   }
 
@@ -40,6 +42,33 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
     return json({ message: "That walkthrough isn't published yet." }, 404);
   }
 
+  const projectInfo = {
+    id: project.id,
+    name: project.name ?? "Walkthrough",
+    type: project.type ?? "",
+    location: project.location ?? "",
+    developer: project.developer ?? "",
+  };
+
+  // Published scene_versions (scenes bucket) take precedence over the legacy
+  // worlds.glb_path in project-files; publishing a scene_version clears it.
+  const scenes = await resolveReadyScenes(createServiceSupabase(serviceKey), String(world.project_id));
+  if (scenes.primary) {
+    return json({
+      project: projectInfo,
+      renderer: scenes.primary.renderer,
+      sceneVersion: scenes.primary.version,
+      glbUrl: scenes.primary.glbUrl,
+      collisionUrl: scenes.primary.collisionUrl ?? "",
+      thumbnailUrl: scenes.primary.thumbnailUrl,
+      ue5: scenes.primary.ue5,
+      expiresIn: scenes.primary.expiresIn,
+    });
+  }
+  if (typeof world.glb_path !== "string" || !world.glb_path) {
+    return json({ message: "That walkthrough isn't available." }, 404);
+  }
+
   const signed = await signPaths(headers, [
     world.glb_path,
     world.glb_path.replace(/scene\.glb$/, "collision.json"),
@@ -49,13 +78,8 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   }
 
   return json({
-    project: {
-      id: project.id,
-      name: project.name ?? "Walkthrough",
-      type: project.type ?? "",
-      location: project.location ?? "",
-      developer: project.developer ?? "",
-    },
+    project: projectInfo,
+    renderer: "threejs",
     glbUrl: signed[0],
     collisionUrl: signed[1],
     expiresIn: 3600,

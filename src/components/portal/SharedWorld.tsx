@@ -2,11 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import DeliveredWorld from "@/components/portal/DeliveredWorld";
+import Ue5Delivery from "@/components/portal/Ue5Delivery";
+import type { DeliveredScene } from "@/lib/sceneDelivery";
 
 interface SharedData {
   project: { name: string; type: string; location: string; developer: string };
-  glbUrl: string;
+  renderer?: "threejs" | "ue5";
+  glbUrl: string | null;
   collisionUrl: string;
+  thumbnailUrl?: string | null;
+  ue5?: DeliveredScene["ue5"];
 }
 
 export function SharedWorld({ slug, chrome }: { slug: string; chrome: boolean }) {
@@ -21,7 +26,7 @@ export function SharedWorld({ slug, chrome }: { slug: string; chrome: boolean })
         const response = await fetch(`/api/w/${encodeURIComponent(slug)}`);
         const body = (await response.json()) as Partial<SharedData> & { message?: string };
         if (!active) return;
-        if (!response.ok || !body.glbUrl) {
+        if (!response.ok || (!body.glbUrl && !body.ue5)) {
           setError(body.message ?? "That walkthrough isn't available.");
           return;
         }
@@ -56,10 +61,20 @@ export function SharedWorld({ slug, chrome }: { slug: string; chrome: boolean })
     );
   }
 
+  const viewer =
+    data.renderer === "ue5" || !data.glbUrl ? (
+      <Ue5Delivery
+        scene={{ sceneVersionId: "", version: 0, renderer: "ue5", publishedAt: null, glbUrl: null, thumbnailUrl: data.thumbnailUrl ?? null, collisionUrl: null, ue5: data.ue5 ?? null, expiresIn: 0 }}
+        title={data.project.name}
+      />
+    ) : (
+      <DeliveredWorld glbUrl={data.glbUrl} collisionUrl={data.collisionUrl || null} className="h-full w-full" />
+    );
+
   if (!chrome) {
     return (
       <div className="h-dvh w-full bg-[#0e1310]">
-        <DeliveredWorld glbUrl={data.glbUrl} collisionUrl={data.collisionUrl || null} className="h-full w-full" />
+        {viewer}
       </div>
     );
   }
@@ -85,7 +100,7 @@ export function SharedWorld({ slug, chrome }: { slug: string; chrome: boolean })
         </header>
 
         <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-[18px] border border-[#f0f1e6]/12 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.75)]">
-          <DeliveredWorld glbUrl={data.glbUrl} collisionUrl={data.collisionUrl || null} className="h-full w-full" />
+          {viewer}
         </div>
 
         <p className="mt-4 font-body text-[10.5px] text-[#f0f1e6]/45">

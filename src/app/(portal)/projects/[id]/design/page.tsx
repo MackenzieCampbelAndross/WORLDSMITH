@@ -8,6 +8,7 @@ import { LoadingBlock } from "@/components/portal/EmptyState";
 import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
 import { fetchWorld, type World } from "@/lib/portal";
 import { useSignedUrls } from "@/lib/use-signed-urls";
+import { usePublishedScene } from "@/lib/use-published-scene";
 
 /**
  * Design studio: the client's property and catalogue side by side.
@@ -43,12 +44,16 @@ export default function ProjectDesignPage() {
     ? `${world.glbPath.slice(0, world.glbPath.lastIndexOf("/"))}/collision.json`
     : null;
   const urls = useSignedUrls([world?.glbPath, collisionPath]);
+  // A published threejs scene_version wins over the legacy world GLB. Catalogue
+  // swaps stay client-side on top of whichever GLB is delivered.
+  const published = usePublishedScene(project.id, world?.status === "ready");
+  const scene = published.scene?.renderer === "threejs" ? published.scene : null;
 
   const handlePlacements = useCallback((next: LivePlacement[]) => {
     setPlacements(next);
   }, []);
 
-  if (loading) {
+  if (loading || published.loading) {
     return (
       <div>
         <LoadingBlock className="h-7 w-48" />
@@ -57,7 +62,7 @@ export default function ProjectDesignPage() {
     );
   }
 
-  const ready = world?.status === "ready" && world.glbPath && project.status === "COMPLETED";
+  const ready = world?.status === "ready" && (scene || world.glbPath) && project.status === "COMPLETED";
 
   if (!ready) {
     return (
@@ -77,7 +82,8 @@ export default function ProjectDesignPage() {
     );
   }
 
-  const glbUrl = world.glbPath ? urls[world.glbPath] : null;
+  const glbUrl = scene?.glbUrl ?? (world?.glbPath ? urls[world.glbPath] : null);
+  const collisionUrl = scene ? scene.collisionUrl : collisionPath ? urls[collisionPath] ?? null : null;
 
   return (
     <div>
@@ -100,7 +106,7 @@ export default function ProjectDesignPage() {
         {glbUrl ? (
           <DeliveredWorld
             glbUrl={glbUrl}
-            collisionUrl={collisionPath ? urls[collisionPath] ?? null : null}
+            collisionUrl={collisionUrl}
             livePlacements={placements}
             className="h-full w-full rounded-[16px]"
           />

@@ -10,6 +10,8 @@ import { fetchWorld, saveProjectCover, type World } from "@/lib/portal";
 import { syncProductionStatus } from "@/lib/production";
 import { STATUS_DESCRIPTIONS } from "@/lib/productionStatus";
 import { useSignedUrls } from "@/lib/use-signed-urls";
+import { usePublishedScene } from "@/lib/use-published-scene";
+import Ue5Delivery from "@/components/portal/Ue5Delivery";
 
 export default function ProjectWorldPage() {
   const { project, refresh } = useProjectWorkspace();
@@ -71,6 +73,11 @@ export default function ProjectWorldPage() {
     ? `${world.glbPath.slice(0, world.glbPath.lastIndexOf("/"))}/collision.json`
     : null;
   const previews = useSignedUrls([world?.previewPath, world?.glbPath, collisionPath]);
+  // A published scene_version (scenes bucket) wins over the legacy world GLB.
+  const published = usePublishedScene(project.id, world?.status === "ready");
+  const scene = published.scene;
+  const glbUrl = scene?.glbUrl ?? (world?.glbPath ? previews[world.glbPath] ?? null : null);
+  const collisionUrl = scene ? scene.collisionUrl : collisionPath ? previews[collisionPath] ?? null : null;
 
   const handleStill = useCallback(
     async (blob: Blob) => {
@@ -95,7 +102,7 @@ export default function ProjectWorldPage() {
     }
   };
 
-  if (loading) {
+  if (loading || published.loading) {
     return (
       <div>
         <LoadingBlock className="h-7 w-48" />
@@ -205,10 +212,12 @@ export default function ProjectWorldPage() {
       </div>
 
       <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-[16px] border border-black/[0.08] bg-black">
-        {readyWorld.glbPath && previews[readyWorld.glbPath] ? (
+        {scene?.renderer === "ue5" ? (
+          <Ue5Delivery scene={scene} title={project.name} />
+        ) : glbUrl ? (
           <DeliveredWorld
-            glbUrl={previews[readyWorld.glbPath]}
-            collisionUrl={collisionPath ? previews[collisionPath] ?? null : null}
+            glbUrl={glbUrl}
+            collisionUrl={collisionUrl}
             onStill={project.coverPath ? undefined : handleStill}
             className="h-full w-full rounded-[16px]"
           />

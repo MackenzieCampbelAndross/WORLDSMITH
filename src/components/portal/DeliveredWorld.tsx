@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -79,6 +80,23 @@ interface LightmapInfo {
 interface BakedLightmap {
   texture: THREE.Texture;
   intensity: number;
+  /** Lightmap pages by index (Creston Blender builds may have several). */
+  pages?: Map<number, { texture: THREE.Texture; intensity: number }>;
+  /** Render settings of a Creston-built scene (extras.crestionRender). */
+  creston?: CrestonRender | null;
+}
+
+/**
+ * Written by the Creston Blender pipeline (blender/build_scene.py). A scene
+ * that carries it was built with authored PBR materials, ACES filmic tone
+ * mapping and a calibrated exposure; the desktop app's reference harness
+ * renders it the same way (desktop/src/harness/sceneSetup.ts).
+ */
+interface CrestonRender {
+  version: number;
+  toneMapping?: "ACESFilmic" | "Neutral" | "AgX";
+  exposure?: number;
+  environmentIntensity?: number;
 }
 
 /** Overall brightness of baked light relative to the real-time presets. */
@@ -261,6 +279,25 @@ function toPhysical(source: THREE.MeshStandardMaterial): THREE.MeshPhysicalMater
   THREE.MeshStandardMaterial.prototype.copy.call(physical, source);
   physical.defines = { STANDARD: "", PHYSICAL: "" };
   return physical;
+}
+
+const CRESTON_TONE_MAPPING: Record<string, THREE.ToneMapping> = {
+  ACESFilmic: THREE.ACESFilmicToneMapping,
+  Neutral: THREE.NeutralToneMapping,
+  AgX: THREE.AgXToneMapping,
+};
+
+/** Creston-built materials are authored in Blender: only sharpen their textures. */
+function keepAuthored(material: THREE.Material, anisotropy: number): THREE.Material {
+  const record = material as unknown as Record<string, unknown>;
+  for (const key of TEXTURE_SLOTS) {
+    const texture = record[key];
+    if (texture instanceof THREE.Texture) {
+      texture.anisotropy = anisotropy;
+      texture.needsUpdate = true;
+    }
+  }
+  return material;
 }
 
 /**
@@ -726,13 +763,41 @@ export function DeliveredWorld({
 
     Promise.all([
       new Promise<{ model: THREE.Group; lightmap: BakedLightmap | null }>((resolve, reject) => {
-        new GLTFLoader().load(
+        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
           glbUrl,
           (gltf) => {
             // A world that went through the lighting bake carries a lightmap
             // (bounce light, soft room shadows) on its second UV set.
-            const info = (gltf.parser.json as { extras?: { crestionLightmap?: LightmapInfo } }).extras
-              ?.crestionLightmap;
+            const extras = (gltf.parser.json as {
+              extras?: { crestionLightmap?: LightmapInfo; crestionLightmaps?: (LightmapInfo & { page?: number })[]; crestionRender?: CrestonRender };
+            }).extras;
+            const info = extras?.crestionLightmap;
+            const creston = extras?.crestionRender ?? null;
+            if (creston) {
+              // Creston Blender build: one or more lightmap pages, chosen per
+              // material by userData.crestionLightmapPage.
+              const infos = extras?.crestionLightmaps ?? (info ? [{ ...info, page: 0 }] : []);
+              Promise.all(
+                infos.map(async (entry) => {
+                  const texture = (await gltf.parser.getDependency("texture", entry.texture)) as THREE.Texture;
+                  texture.channel = entry.texCoord ?? 1;
+                  texture.colorSpace = THREE.SRGBColorSpace;
+                  texture.flipY = false;
+                  texture.needsUpdate = true;
+                  return [entry.page ?? 0, { texture, intensity: entry.intensity }] as const;
+                }),
+              )
+                .then((entries) => {
+                  const pages = new Map(entries);
+                  const first = pages.get(0) ?? entries[0]?.[1];
+                  resolve({
+                    model: gltf.scene,
+                    lightmap: first ? { ...first, pages, creston } : null,
+                  });
+                })
+                .catch(() => resolve({ model: gltf.scene, lightmap: null }));
+              return;
+            }
             if (!info || info.version !== 1) {
               resolve({ model: gltf.scene, lightmap: null });
               return;
@@ -940,6 +1005,8 @@ export function DeliveredWorld({
         // positions are untouched, so dimensions stay exactly as exported.
         const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         const refined = new Map<THREE.Material, THREE.Material>();
+        // Creston Blender builds carry authored PBR materials; leave them as built.
+        const crestonBuilt = Boolean(lightmap?.creston);
         const creased = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
         const ceilingMeshes = new Set<THREE.Object3D>();
         rootsMatching(model, (name) => /ceiling/i.test(name)).forEach((root) =>
@@ -961,7 +1028,7 @@ export function DeliveredWorld({
           const upgraded = list.map((material) => {
             let next = refined.get(material);
             if (!next) {
-              next = refineMaterial(material, anisotropy);
+              next = crestonBuilt ? keepAuthored(material, anisotropy) : refineMaterial(material, anisotropy);
               refined.set(material, next);
             }
             return next;
@@ -1049,12 +1116,14 @@ export function DeliveredWorld({
           ? [...new Set(refined.values())].filter(
               // Trim sits flush inside the walls, so its lightmap texels see
               // the inside of the wall; it keeps real-time light instead.
+              // Creston builds unwrap trim into its own lightmap islands.
               (material) =>
                 (material as THREE.MeshStandardMaterial).isMeshStandardMaterial &&
                 !material.transparent &&
-                !/trim/i.test(material.name),
+                (crestonBuilt || !/trim/i.test(material.name)),
             )
           : [];
+        if (lightmap?.pages) lightmap.pages.forEach((page) => page.texture !== lightmap.texture && disposables.push(page.texture));
         if (lightmap) disposables.push(lightmap.texture);
         // The lightmap holds the Daylight bake. With it on, the real-time
         // sun, room lights and sky fill switch off (they're in the bake) and
@@ -1065,9 +1134,19 @@ export function DeliveredWorld({
             const standard = material as THREE.MeshStandardMaterial;
             const had = standard.lightMap !== null;
             if (standard.userData.envBase === undefined) standard.userData.envBase = standard.envMapIntensity;
-            standard.lightMap = on && lightmap ? lightmap.texture : null;
-            standard.lightMapIntensity = (lightmap?.intensity ?? 1) * BAKED_GAIN;
-            standard.envMapIntensity = (standard.userData.envBase as number) * (on ? 0.3 : 1);
+            if (crestonBuilt && lightmap) {
+              // Baked light is the primary light at the build's calibrated
+              // exposure; scene.environmentIntensity is already scaled to it.
+              const page =
+                lightmap.pages?.get(Number(standard.userData.crestionLightmapPage ?? 0)) ?? lightmap;
+              standard.lightMap = on ? page.texture : null;
+              standard.lightMapIntensity = page.intensity;
+              standard.envMapIntensity = on ? 1 : (standard.userData.envBase as number);
+            } else {
+              standard.lightMap = on && lightmap ? lightmap.texture : null;
+              standard.lightMapIntensity = (lightmap?.intensity ?? 1) * BAKED_GAIN;
+              standard.envMapIntensity = (standard.userData.envBase as number) * (on ? 0.3 : 1);
+            }
             if (had !== on) standard.needsUpdate = true;
           }
         };
@@ -1094,6 +1173,15 @@ export function DeliveredWorld({
           for (const lamp of lamps) lamp.light.color.setHex(config.lampColor);
           const baked = Boolean(lightmap) && bakedWanted && next !== "evening";
           applyBaked(baked);
+          // A Creston build is shown exactly as built while its bake is on.
+          const crestonView = baked && lightmap?.creston ? lightmap.creston : null;
+          renderer.toneMapping = crestonView
+            ? CRESTON_TONE_MAPPING[crestonView.toneMapping ?? "ACESFilmic"] ?? THREE.ACESFilmicToneMapping
+            : THREE.NeutralToneMapping;
+          if (crestonView) {
+            renderer.toneMappingExposure = crestonView.exposure ?? 1;
+            scene.environmentIntensity = crestonView.environmentIntensity ?? 1;
+          }
           sun.visible = !baked;
           fill.visible = !baked;
           if (baked) hemi.intensity = config.hemiIntensity * 0.25;
@@ -1106,7 +1194,7 @@ export function DeliveredWorld({
           // self-light keeps it from going grey beside the baked walls.
           for (const material of refined.values()) {
             const standard = material as THREE.MeshStandardMaterial;
-            if (!standard.isMeshStandardMaterial || !/trim/i.test(standard.name)) continue;
+            if (crestonBuilt || !standard.isMeshStandardMaterial || !/trim/i.test(standard.name)) continue;
             standard.emissive.copy(standard.color);
             standard.emissiveIntensity = baked ? 0.45 : 0;
           }
