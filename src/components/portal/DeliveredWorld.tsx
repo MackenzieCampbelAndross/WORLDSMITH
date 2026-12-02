@@ -537,6 +537,19 @@ export function DeliveredWorld({
           center.z,
         );
         orbitView.radius = Math.max(12, Math.max(spanX, spanZ) * 1.75);
+        const orbitLift = orbitView.target.y - bounds.min.y;
+
+        // In the dollhouse, everything above the selected storey is cut away so
+        // that storey's rooms can be seen from above. Walking keeps the full
+        // building, so the ceiling and the storey above stay in place.
+        const storeyCut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+        const applyStoreyCut = () => {
+          const next = floorInfo.find((entry) => entry.index === floorIndex + 1);
+          renderer.clippingPlanes = dollhouseOn && next ? [storeyCut] : [];
+          if (next) storeyCut.constant = next.elevation_m - 0.08;
+          const base = floorInfo.find((entry) => entry.index === floorIndex)?.elevation_m ?? 0;
+          orbitView.target.y = Math.max(bounds.min.y, base) + orbitLift;
+        };
 
         const skyUniforms = {
           topColor: { value: new THREE.Color(0x9abfe2) },
@@ -606,7 +619,8 @@ export function DeliveredWorld({
           }
         }
 
-        const furnitureRoots = rootsMatching(model, (name) => name.startsWith("Furniture_"));
+        // A multi-storey export prefixes every node with its storey ("L1_Furniture_...").
+        const furnitureRoots = rootsMatching(model, (name) => /^(L\d+_)?Furniture_/.test(name));
         const ceilingRoots = rootsMatching(model, (name) => /ceiling/i.test(name));
 
         // Client-placed furniture is drawn as a solid volume at the product's
@@ -678,6 +692,7 @@ export function DeliveredWorld({
             if (on && document.pointerLockElement === canvas) document.exitPointerLock();
             // A dollhouse view is only useful with the ceilings cut away.
             ceilingRoots.forEach((root) => (root.visible = on ? false : ceilingVisible));
+            applyStoreyCut();
             setDollhouse(on);
           },
           setFloor: (next) => {
@@ -685,6 +700,7 @@ export function DeliveredWorld({
             const clamped = Math.max(0, Math.min(floorInfo.length - 1, next));
             floorIndex = clamped;
             setActiveFloor(clamped);
+            applyStoreyCut();
             const base = floorInfo[clamped].elevation_m;
             const target = roomAreas
               .filter((room) => (room.floor ?? 0) === clamped)
@@ -717,6 +733,7 @@ export function DeliveredWorld({
             if (roomFloor !== floorIndex) {
               floorIndex = roomFloor;
               setActiveFloor(roomFloor);
+              applyStoreyCut();
             }
             const base = room.elevation_m ?? floorElevation();
             // The plan's second axis is the world's z; walk outward from the centre
@@ -742,6 +759,7 @@ export function DeliveredWorld({
             setDollhouse(false);
             floorIndex = collision.spawn?.floor ?? 0;
             setActiveFloor(floorIndex);
+            applyStoreyCut();
             camera.position.set(
               spawn.position[0],
               floorElevation() + EYE_HEIGHT,
