@@ -181,6 +181,13 @@ export default function ProjectWorldPage() {
             Your interactive architectural environment.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href={`/projects/${project.id}/design`}
+          className="inline-flex items-center rounded-[8px] border border-black/[0.12] px-5 py-2.5 font-body text-[10px] font-semibold uppercase tracking-[0.13em] text-[#3f3b33] transition-colors hover:bg-black/[0.04]"
+        >
+          Furnish from the catalogue
+        </Link>
         {readyWorld.worldUrl ? (
           <a
             href={readyWorld.worldUrl}
@@ -194,6 +201,7 @@ export default function ProjectWorldPage() {
         ) : (
           <span className="font-body text-[10px] text-neutral-500">Delivery details pending</span>
         )}
+        </div>
       </div>
 
       <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-[16px] border border-black/[0.08] bg-black">
