@@ -1,22 +1,30 @@
 <#
 .SYNOPSIS
-  Starts the Creston Labs stack locally, in order, and waits until each part answers.
+  Starts Creston Labs as two sides, in order, and waits until each part answers.
 
-    1. Reconstruction engine (PropertyAI, FastAPI)   http://127.0.0.1:8002
-    2. Client portal + founder ops (WorldSmith)      http://127.0.0.1:3100   (/ops for founders)
-    3. Operations workspace (studio)                 http://localhost:3000
-    4. Processing worker (optional, -Worker)         polls the portal for approved jobs
+  WEBSITE (client side)
+    Client website: homepage, client sign-in, client dashboard   http://127.0.0.1:3100
+    Skipped with -WebsiteUrl when the website is already deployed.
+
+  BACKEND (this machine)
+    Admin dashboard: every founder step in one place             http://localhost:3000
+    Engine (PropertyAI): builds the 3D models, internal          http://127.0.0.1:8002
+      It also fetches new submissions and approvals from the website by itself every 20 s.
+    Worker: picks up approved projects and builds them, internal (skip with -NoWorker)
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File scripts\start-creston.ps1
-  powershell -ExecutionPolicy Bypass -File scripts\start-creston.ps1 -Worker
-  powershell -ExecutionPolicy Bypass -File scripts\start-creston.ps1 -Stop
+  npm run up                                   # everything, website included (local testing)
+  npm run down                                 # stop everything
+  powershell -ExecutionPolicy Bypass -File scripts\start-creston.ps1 -WebsiteUrl https://crestionlabs.example
+  powershell -ExecutionPolicy Bypass -File scripts\start-creston.ps1 -NoWorker
 
-  Logs go to logs\engine-8002.log, logs\portal-3100.log, logs\studio-3000.log, logs\worker.log.
+  Logs go to logs\engine-8002.log, logs\website-3100.log, logs\admin-3000.log, logs\worker.log.
   No secret is printed: the script only reports whether required variables are set.
 #>
 param(
-  [switch]$Worker,
+  [string]$WebsiteUrl = '',
+  [switch]$NoWorker,
+  [switch]$Worker,   # kept for old instructions; the worker now starts by default
   [switch]$Stop,
   [int]$TimeoutSeconds = 120
 )
@@ -24,14 +32,17 @@ param(
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 $Engine = Join-Path $Root 'propertyai\floor_plan_reconstruction'
-$Studio = Join-Path $Root 'propertyai\frontend'
+$Admin = Join-Path $Root 'propertyai\frontend'
+$LocalWebsite = -not $WebsiteUrl
+$Website = if ($LocalWebsite) { 'http://127.0.0.1:3100' } else { $WebsiteUrl.TrimEnd('/') }
+$AdminUrl = 'http://localhost:3000'
 $Logs = Join-Path $Root 'logs'
 New-Item -ItemType Directory -Force $Logs | Out-Null
 
 $Services = @(
   @{ Name = 'engine'; Port = 8002; Url = 'http://127.0.0.1:8002/health' },
-  @{ Name = 'portal'; Port = 3100; Url = 'http://127.0.0.1:3100/login' },
-  @{ Name = 'studio'; Port = 3000; Url = 'http://localhost:3000/' }
+  @{ Name = 'website'; Port = 3100; Url = 'http://127.0.0.1:3100/login' },
+  @{ Name = 'admin'; Port = 3000; Url = 'http://localhost:3000/ops' }
 )
 
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
@@ -97,26 +108,33 @@ Write-Step 'Checking configuration (values are never printed)'
 $problems = @()
 $portalEnv = Read-EnvKeys (Join-Path $Root '.env.local')
 $engineEnv = Read-EnvKeys (Join-Path $Engine '.env')
-$studioEnv = Read-EnvKeys (Join-Path $Studio '.env.local')
+$adminEnv = Read-EnvKeys (Join-Path $Admin '.env.local')
 
 foreach ($k in 'NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'PRODUCTION_BACKEND_SECRET') {
-  if (-not $portalEnv[$k]) { $problems += "Portal .env.local is missing $k" }
+  if ($LocalWebsite -and -not $portalEnv[$k]) { $problems += "Website .env.local is missing $k" }
 }
 if (-not $engineEnv['PRODUCTION_BACKEND_SECRET']) { $problems += 'Engine .env is missing PRODUCTION_BACKEND_SECRET' }
 elseif ($portalEnv['PRODUCTION_BACKEND_SECRET'] -and $engineEnv['PRODUCTION_BACKEND_SECRET'] -ne $portalEnv['PRODUCTION_BACKEND_SECRET']) {
-  $problems += 'PRODUCTION_BACKEND_SECRET differs between the portal .env.local and the engine .env: pulls and deliveries will be refused (403)'
+  $problems += 'PRODUCTION_BACKEND_SECRET differs between the website .env.local and the engine .env: the automatic sync and the worker will be refused (403)'
 }
-if ($engineEnv['CRESTION_PORTAL_URL'] -and $engineEnv['CRESTION_PORTAL_URL'] -notmatch '127\.0\.0\.1:3100|localhost:3100') {
-  Write-Host "    note: engine CRESTION_PORTAL_URL points at $($engineEnv['CRESTION_PORTAL_URL']), not the local portal" -ForegroundColor Yellow
+if (-not $engineEnv['CRESTION_PORTAL_URL']) {
+  Write-Host "    note: engine .env has no CRESTION_PORTAL_URL, so new submissions are not copied to this machine. Set it to $Website" -ForegroundColor Yellow
+} elseif ($engineEnv['CRESTION_PORTAL_URL'].TrimEnd('/') -ne $Website -and -not ($LocalWebsite -and $engineEnv['CRESTION_PORTAL_URL'] -match 'localhost:3100')) {
+  Write-Host "    note: engine CRESTION_PORTAL_URL points at $($engineEnv['CRESTION_PORTAL_URL']), not $Website" -ForegroundColor Yellow
 }
-if ($studioEnv['NEXT_PUBLIC_RECONSTRUCTION_URL'] -and $studioEnv['NEXT_PUBLIC_RECONSTRUCTION_URL'] -notmatch ':8002') {
-  Write-Host "    note: studio NEXT_PUBLIC_RECONSTRUCTION_URL is $($studioEnv['NEXT_PUBLIC_RECONSTRUCTION_URL'])" -ForegroundColor Yellow
+if ($adminEnv['NEXT_PUBLIC_RECONSTRUCTION_URL'] -and $adminEnv['NEXT_PUBLIC_RECONSTRUCTION_URL'] -notmatch ':8002') {
+  Write-Host "    note: admin NEXT_PUBLIC_RECONSTRUCTION_URL is $($adminEnv['NEXT_PUBLIC_RECONSTRUCTION_URL'])" -ForegroundColor Yellow
 }
+# The admin dashboard signs the founder in with the website's public Supabase
+# values (URL and publishable key; both are meant for browsers, neither is a secret).
+$publicUrl = if ($portalEnv['NEXT_PUBLIC_SUPABASE_URL']) { $portalEnv['NEXT_PUBLIC_SUPABASE_URL'] } else { $adminEnv['NEXT_PUBLIC_SUPABASE_URL'] }
+$publicKey = if ($portalEnv['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY']) { $portalEnv['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'] } else { $adminEnv['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'] }
+if (-not $publicUrl -or -not $publicKey) { $problems += 'Admin sign-in needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in the website .env.local' }
 $python = (Get-Command python -ErrorAction SilentlyContinue).Source
 if (-not $python) { $problems += 'python is not on PATH (needed for the engine)' }
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $problems += 'node is not on PATH (needed for the portal and studio)' }
-if (-not (Test-Path (Join-Path $Root 'node_modules\next'))) { $problems += 'Portal dependencies missing: run npm install in the repository root' }
-if (-not (Test-Path (Join-Path $Studio 'node_modules\next'))) { $problems += 'Studio dependencies missing: run npm install in propertyai\frontend' }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $problems += 'node is not on PATH (needed for the website and the admin dashboard)' }
+if ($LocalWebsite -and -not (Test-Path (Join-Path $Root 'node_modules\next'))) { $problems += 'Website dependencies missing: run npm install in the repository root' }
+if (-not (Test-Path (Join-Path $Admin 'node_modules\next'))) { $problems += 'Admin dashboard dependencies missing: run npm install in propertyai\frontend' }
 if ($problems.Count) { $problems | ForEach-Object { Write-Bad $_ }; exit 1 }
 Write-Ok 'configuration looks complete; signing secret matches on both sides'
 
@@ -148,26 +166,48 @@ function Start-CrestonService([hashtable]$S, [string]$File, [string[]]$ArgList, 
 $ok = Start-CrestonService $Services[0] $python @('-m', 'uvicorn', 'main:app', '--host', '127.0.0.1', '--port', '8002') $Engine
 if (-not $ok) { Write-Bad 'Engine failed. Check python packages (pip install -r propertyai\floor_plan_reconstruction\requirements.txt).'; exit 1 }
 
-$ok = Start-CrestonService $Services[1] 'node' @('node_modules\next\dist\bin\next', 'dev', '-p', '3100', '-H', '127.0.0.1') $Root
-if (-not $ok) { Write-Bad 'Portal failed.'; exit 1 }
+if ($LocalWebsite) {
+  # Old /ops links on the website forward to the admin dashboard.
+  $env:CRESTION_ADMIN_URL = $AdminUrl
+  $ok = Start-CrestonService $Services[1] 'node' @('node_modules\next\dist\bin\next', 'dev', '-p', '3100', '-H', '127.0.0.1') $Root
+  if (-not $ok) { Write-Bad 'Website failed.'; exit 1 }
+} else {
+  Write-Step "Using the deployed website at $Website (not starting a local one)"
+}
 
-$ok = Start-CrestonService $Services[2] 'node' @('node_modules\next\dist\bin\next', 'dev', '-p', '3000') $Studio
-if (-not $ok) { Write-Bad 'Studio failed.'; exit 1 }
+# Settings for the admin dashboard process only. These are public values.
+$env:NEXT_PUBLIC_SUPABASE_URL = $publicUrl
+$env:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = $publicKey
+$env:NEXT_PUBLIC_WEBSITE_URL = $Website
+$env:CRESTION_WEBSITE_URL = $Website
+if (-not $adminEnv['NEXT_PUBLIC_RECONSTRUCTION_URL']) { $env:NEXT_PUBLIC_RECONSTRUCTION_URL = 'http://127.0.0.1:8002' }
+$ok = Start-CrestonService $Services[2] 'node' @('node_modules\next\dist\bin\next', 'dev', '-p', '3000') $Admin
+if (-not $ok) { Write-Bad 'Admin dashboard failed.'; exit 1 }
 
 # --- Cross-checks ----------------------------------------------------------
-Write-Step 'Checking the studio can reach the engine (CORS)'
+Write-Step 'Checking the admin dashboard can reach the engine (CORS)'
 try {
   $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8002/health' -Headers @{ Origin = 'http://localhost:3000' } -UseBasicParsing -TimeoutSec 5
   if ($r.Headers['Access-Control-Allow-Origin']) { Write-Ok 'engine allows http://localhost:3000' }
   else { Write-Bad 'engine does not allow http://localhost:3000: add it to FRONTEND_URLS in the engine .env' }
 } catch { Write-Bad "engine health check failed: $($_.Exception.Message)" }
 
-if ($Worker) {
-  Write-Step 'Starting processing worker (polls the portal every 10 s)'
+Write-Step 'Checking the automatic drawings sync from the website'
+Start-Sleep -Seconds 3
+try {
+  $sync = Invoke-RestMethod -Uri 'http://127.0.0.1:8002/intake/sync' -TimeoutSec 5
+  if (-not $sync.auto) { Write-Bad 'automatic sync is off: set CRESTION_PORTAL_URL and PRODUCTION_BACKEND_SECRET in the engine .env' }
+  elseif ($sync.last_error) { Write-Bad "sync reached the website but failed: $($sync.last_error)" }
+  elseif ($sync.last_success_at) { Write-Ok "submissions and approvals are fetched every $($sync.interval_seconds) s" }
+  else { Write-Ok "sync is on (every $($sync.interval_seconds) s); first fetch still running" }
+} catch { Write-Bad "could not read the sync status: $($_.Exception.Message)" }
+
+if (-not $NoWorker) {
+  Write-Step 'Starting the worker (builds approved projects; checks every 10 s)'
   $venvPy = Join-Path $Engine 'gpu_venv\Scripts\python.exe'
   $wpy = if (Test-Path $venvPy) { $venvPy } else { $python }
   $wlog = Join-Path $Logs 'worker.log'
-  $wp = Start-Process -FilePath $wpy -ArgumentList @('worker.py', '--poll', '--portal-url', 'http://127.0.0.1:3100') `
+  $wp = Start-Process -FilePath $wpy -ArgumentList @('worker.py', '--poll', '--portal-url', $Website) `
     -WorkingDirectory $Engine -WindowStyle Hidden -RedirectStandardOutput $wlog -RedirectStandardError "$wlog.err" -PassThru
   Start-Sleep -Seconds 4
   if (Get-Process -Id $wp.Id -ErrorAction SilentlyContinue) { Write-Ok "worker running (process $($wp.Id), log $wlog)" }
@@ -175,9 +215,8 @@ if ($Worker) {
 }
 
 Write-Host ''
-Write-Host 'Creston Labs is up:' -ForegroundColor Green
-Write-Host '  Client portal         http://127.0.0.1:3100'
-Write-Host '  Founder ops           http://127.0.0.1:3100/ops'
-Write-Host '  Operations workspace  http://localhost:3000/requests'
-Write-Host '  Engine health         http://127.0.0.1:8002/health'
-Write-Host '  Stop everything       powershell -ExecutionPolicy Bypass -File scripts\start-creston.ps1 -Stop'
+Write-Host 'Creston Labs is up. Two addresses to use:' -ForegroundColor Green
+Write-Host "  Website (clients)     $Website"
+Write-Host "  Admin dashboard (you) $AdminUrl"
+Write-Host '  Stop everything       npm run down'
+Write-Host '  (internal: engine http://127.0.0.1:8002/health, logs in the logs folder)'

@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
+    "up": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-creston.ps1",
+    "down": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-creston.ps1 -Stop"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

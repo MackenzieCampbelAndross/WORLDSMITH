@@ -163,7 +163,7 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const { user, isStaff } = useAuth();
   const primaryNav: NavItem[] = isStaff
-    ? [...NAV_PRIMARY, { href: "/ops", label: "Operations", icon: "ops" }]
+    ? [...NAV_PRIMARY, { href: "/ops", label: "Admin dashboard", icon: "ops" }]
     : NAV_PRIMARY;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(true);
