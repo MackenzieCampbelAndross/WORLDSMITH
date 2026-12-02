@@ -39,7 +39,12 @@ export default function ProjectWorldPage() {
   }, [project.id]);
 
 
+  // Once the world is published there is nothing left to sync. Polling on
+  // regardless re-rendered the page under the walkthrough every six seconds.
+  const settled = world?.status === "ready" && project.status === "COMPLETED";
+
   useEffect(() => {
+    if (settled) return;
     let active = true;
     const poll = async () => {
       try {
@@ -60,7 +65,7 @@ export default function ProjectWorldPage() {
       active = false;
       window.clearInterval(timer);
     };
-  }, [project.id, refresh]);
+  }, [project.id, refresh, settled]);
 
   const collisionPath = world?.glbPath
     ? `${world.glbPath.slice(0, world.glbPath.lastIndexOf("/"))}/collision.json`

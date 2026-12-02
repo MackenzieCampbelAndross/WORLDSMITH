@@ -4,6 +4,13 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 type LightingPreset = "daylight" | "evening" | "neutral";
 type Quality = "low" | "medium" | "high";
@@ -68,6 +75,7 @@ interface Runtime {
   setQuality: (quality: Quality) => void;
   setFloor: (floor: number) => void;
   setDollhouse: (on: boolean) => void;
+  setExterior: (on: boolean) => void;
   teleportToRoom: (roomId: number) => void;
   reset: () => void;
 }
@@ -79,6 +87,8 @@ interface DeliveredWorldProps {
   onStill?: (blob: Blob) => void;
   /** Client-placed furniture, drawn from the saved configuration. */
   livePlacements?: LivePlacement[];
+  /** Drop to the Performance setting when the device can't hold a steady frame rate. */
+  autoQuality?: boolean;
 }
 
 const EYE_HEIGHT = 1.6;
@@ -95,9 +105,14 @@ interface LightingConfig {
   hemiSky: number;
   hemiGround: number;
   hemiIntensity: number;
+  fillColor: number;
+  fillIntensity: number;
   lampColor: number;
   lampIntensity: number;
   envIntensity: number;
+  /** Image-based lighting: a CC0 Poly Haven sky served from /hdri. */
+  hdri: string;
+  backgroundIntensity: number;
   skyTop: number;
   skyHorizon: number;
   groundColor: number;
@@ -105,51 +120,68 @@ interface LightingConfig {
 
 const LIGHTING_PRESETS: Record<LightingPreset, LightingConfig> = {
   daylight: {
-    exposure: 0.86,
-    sunColor: 0xfff2df,
-    sunIntensity: 2.05,
-    sunDirection: [0.42, 0.86, 0.3],
-    hemiSky: 0xe9f1fb,
-    hemiGround: 0xa79b87,
-    hemiIntensity: 0.54,
-    lampColor: 0xffefd7,
-    lampIntensity: 12,
-    envIntensity: 0.52,
+    exposure: 1.0,
+    sunColor: 0xfff1dc,
+    sunIntensity: 3.2,
+    sunDirection: [0.5, 0.78, 0.38],
+    hemiSky: 0xeaf1fa,
+    // A warm, bright ground colour stands in for light bouncing off the
+    // floor onto ceilings, which a real-time renderer doesn't trace.
+    hemiGround: 0xe3d9c9,
+    hemiIntensity: 0.32,
+    fillColor: 0xdfe8f5,
+    fillIntensity: 0.3,
+    lampColor: 0xffe2bd,
+    lampIntensity: 16,
+    envIntensity: 0.42,
+    hdri: "park",
+    backgroundIntensity: 0.9,
     skyTop: 0x9abfe2,
     skyHorizon: 0xf0e6d4,
-    groundColor: 0x9a9180,
+    groundColor: 0x6d7356,
   },
   evening: {
-    exposure: 0.84,
-    sunColor: 0xffb377,
-    sunIntensity: 0.8,
-    sunDirection: [-0.55, 0.42, -0.35],
-    hemiSky: 0x38425c,
-    hemiGround: 0x352a20,
-    hemiIntensity: 0.32,
-    lampColor: 0xffc78d,
-    lampIntensity: 24,
-    envIntensity: 0.28,
+    exposure: 1.05,
+    sunColor: 0xffa260,
+    sunIntensity: 1.6,
+    sunDirection: [-0.62, 0.3, -0.42],
+    hemiSky: 0x56607e,
+    hemiGround: 0x6a4e34,
+    hemiIntensity: 0.45,
+    fillColor: 0x8fa0c4,
+    fillIntensity: 0.12,
+    lampColor: 0xffc58a,
+    lampIntensity: 22,
+    envIntensity: 0.55,
+    hdri: "sunset",
+    backgroundIntensity: 0.8,
     skyTop: 0x222c45,
     skyHorizon: 0xc9895f,
-    groundColor: 0x3b342b,
+    groundColor: 0x3e3a2c,
   },
   neutral: {
-    exposure: 0.9,
+    exposure: 1.0,
     sunColor: 0xffffff,
-    sunIntensity: 1.6,
+    sunIntensity: 2.4,
     sunDirection: [0.2, 0.92, 0.36],
     hemiSky: 0xf1f3f5,
-    hemiGround: 0x867f73,
-    hemiIntensity: 0.66,
+    hemiGround: 0xd5cfc4,
+    hemiIntensity: 0.42,
+    fillColor: 0xffffff,
+    fillIntensity: 0.3,
     lampColor: 0xfff6e8,
-    lampIntensity: 15,
+    lampIntensity: 16,
     envIntensity: 0.5,
+    hdri: "sky",
+    backgroundIntensity: 1,
     skyTop: 0xc3ced8,
     skyHorizon: 0xefeee8,
     groundColor: 0x8e8c84,
   },
 };
+
+/** The dollhouse is shown as an architectural model on a soft studio backdrop. */
+const STUDIO = { skyTop: 0xe9e7e2, skyHorizon: 0xc9c5bd, ground: 0xbdb8ae };
 
 const LIGHTING_OPTIONS: { value: LightingPreset; label: string }[] = [
   { value: "daylight", label: "Daylight" },
@@ -163,8 +195,10 @@ const QUALITY_OPTIONS: { value: Quality; label: string }[] = [
   { value: "high", label: "High" },
 ];
 
+// Balanced stays near 1:1 because ambient occlusion and shadows scale with
+// pixel count; High is for desktop GPUs.
 const qualityPixelRatio = (quality: Quality) =>
-  Math.min(window.devicePixelRatio || 1, quality === "low" ? 1 : quality === "medium" ? 1.5 : 2);
+  Math.min(window.devicePixelRatio || 1, quality === "low" ? 1 : quality === "medium" ? 1.25 : 2);
 
 const hudIcon =
   "flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-[#111713]/80 text-[#f0f1e6]/70 backdrop-blur transition-colors hover:border-white/30 hover:text-[#f0f1e6]";
@@ -181,6 +215,122 @@ function rootsMatching(model: THREE.Object3D, test: (name: string) => boolean): 
     matches.push(object);
   });
   return matches;
+}
+
+function contactShadowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const gradient = context.createRadialGradient(size / 2, size / 2, size * 0.03, size / 2, size / 2, size * 0.5);
+    // alphaMap samples the green channel, so the gradient must be grayscale.
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(0.52, "#7a7a7a");
+    gradient.addColorStop(1, "#000000");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+const TEXTURE_SLOTS = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"] as const;
+
+function toPhysical(source: THREE.MeshStandardMaterial): THREE.MeshPhysicalMaterial {
+  const physical = new THREE.MeshPhysicalMaterial();
+  // Copy the standard fields only; MeshPhysicalMaterial.copy expects a physical source.
+  THREE.MeshStandardMaterial.prototype.copy.call(physical, source);
+  physical.defines = { STANDARD: "", PHYSICAL: "" };
+  return physical;
+}
+
+/**
+ * Give the engine's materials the finish their names describe. Colours and
+ * textures are left as exported (they carry the client's chosen finishes);
+ * only how light reflects off each surface changes.
+ */
+function refineMaterial(material: THREE.Material, anisotropy: number): THREE.Material {
+  const standard = material as THREE.MeshStandardMaterial;
+  if (!standard.isMeshStandardMaterial) return material;
+  const name = (material.name || "").toLowerCase();
+  const record = standard as unknown as Record<string, unknown>;
+  for (const key of TEXTURE_SLOTS) {
+    const texture = record[key];
+    if (texture instanceof THREE.Texture) {
+      texture.anisotropy = anisotropy;
+      texture.needsUpdate = true;
+    }
+  }
+  // Normals are rebuilt per mesh, so smooth shading is safe.
+  standard.flatShading = false;
+  standard.envMapIntensity = 0.8;
+
+  if (name.includes("glass")) {
+    const glass = toPhysical(standard);
+    glass.transparent = true;
+    glass.opacity = 0.14;
+    glass.roughness = 0.03;
+    glass.metalness = 0;
+    glass.ior = 1.5;
+    glass.specularIntensity = 1;
+    glass.envMapIntensity = 1.6;
+    glass.side = THREE.DoubleSide;
+    glass.depthWrite = false;
+    return glass;
+  }
+  if (/(fabric|cushion|bedding|rug|curtain)/.test(name)) {
+    const cloth = toPhysical(standard);
+    cloth.roughness = 0.9;
+    cloth.sheen = 0.8;
+    cloth.sheenRoughness = 0.7;
+    cloth.sheenColor = standard.color.clone().lerp(new THREE.Color(0xffffff), 0.35);
+    cloth.envMapIntensity = 0.45;
+    return cloth;
+  }
+  if (/(^|_)wood/.test(name) && !name.includes("floor")) {
+    const wood = toPhysical(standard);
+    wood.roughness = 0.55;
+    wood.clearcoat = 0.3;
+    wood.clearcoatRoughness = 0.35;
+    wood.envMapIntensity = 0.7;
+    return wood;
+  }
+  if (name.includes("wall")) {
+    standard.normalScale.setScalar(0.28);
+    standard.roughness = 0.93;
+    standard.envMapIntensity = 0.55;
+  } else if (name.includes("ceiling")) {
+    standard.normalScale.setScalar(0.12);
+    standard.roughness = 0.95;
+    standard.envMapIntensity = 0.6;
+  } else if (name.includes("floor_wood")) {
+    standard.normalScale.setScalar(0.6);
+    standard.roughness = 0.34;
+    standard.envMapIntensity = 1;
+  } else if (name.includes("floor_tile") || name.includes("stone")) {
+    standard.roughness = 0.24;
+    standard.envMapIntensity = 1.05;
+  } else if (name.includes("metal")) {
+    standard.envMapIntensity = 1.25;
+  } else if (name.includes("ceramic")) {
+    const ceramic = toPhysical(standard);
+    ceramic.roughness = 0.12;
+    ceramic.clearcoat = 0.6;
+    ceramic.envMapIntensity = 1;
+    return ceramic;
+  } else if (name.includes("screen")) {
+    standard.roughness = 0.06;
+    standard.envMapIntensity = 1.4;
+  } else if (name.endsWith("_light")) {
+    // Lamp shades read as lit.
+    standard.emissive = standard.color.clone();
+    standard.emissiveIntensity = 0.85;
+  } else if (name.includes("plant")) {
+    standard.roughness = 0.62;
+  }
+  standard.needsUpdate = true;
+  return standard;
 }
 
 const skyVertexShader = `
@@ -213,22 +363,26 @@ export function DeliveredWorld({
   className = "",
   onStill,
   livePlacements,
+  autoQuality = true,
 }: DeliveredWorldProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const runtimeRef = useRef<Runtime | null>(null);
   const stillRef = useRef<DeliveredWorldProps["onStill"]>(onStill);
   const placementsRef = useRef<LivePlacement[]>(livePlacements ?? []);
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "failed" | "lost">("loading");
+  const [rebuild, setRebuild] = useState(0);
+  const autoQualityRef = useRef(autoQuality);
   const [message, setMessage] = useState<string | null>(null);
   const [rooms, setRooms] = useState<RoomArea[]>([]);
   const [floors, setFloors] = useState<FloorInfo[]>([]);
   const [activeFloor, setActiveFloor] = useState(0);
   const [dollhouse, setDollhouse] = useState(false);
+  const [exterior, setExterior] = useState(false);
   const [locked, setLocked] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [lighting, setLighting] = useState<LightingPreset>("evening");
+  const [lighting, setLighting] = useState<LightingPreset>("daylight");
   const [furnitureVisible, setFurnitureVisible] = useState(true);
   const [ceilingVisible, setCeilingVisible] = useState(true);
   const [quality, setQuality] = useState<Quality>("medium");
@@ -239,10 +393,16 @@ export function DeliveredWorld({
 
     let disposed = false;
     let frame = 0;
+    const disposables: { dispose: () => void }[] = [];
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    let currentQuality: Quality = quality;
     renderer.setPixelRatio(qualityPixelRatio(quality));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // Khronos PBR Neutral keeps finish colours true to the swatch, where ACES
+    // pushed every wall and floor towards orange.
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.shadowMap.enabled = quality !== "low";
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     // updateStyle stays false: the canvas is sized by h-full w-full, so an inline
     // pixel size would freeze the view at its initial height and leave the rest black.
     renderer.setSize(mount.clientWidth, mount.clientHeight, false);
@@ -258,12 +418,61 @@ export function DeliveredWorld({
     );
     camera.rotation.order = "YXZ";
 
+    // Image-based lighting comes from a neutral interior environment: an
+    // outdoor HDRI applied everywhere tinted every wall sky-blue, because a
+    // real-time renderer can't tell which surfaces actually see the sky. The
+    // preset's HDRI is shown as the sky outside the windows instead.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnvironment = new RoomEnvironment();
     const environment = pmrem.fromScene(roomEnvironment, 0.04);
     scene.environment = environment.texture;
-    pmrem.dispose();
     roomEnvironment.dispose();
+    pmrem.dispose();
+    const skies = new Map<string, Promise<{ background: THREE.Texture } | null>>();
+    const loadSky = (name: string) => {
+      let pending = skies.get(name);
+      if (!pending) {
+        pending = new EXRLoader()
+          .loadAsync(`/hdri/${name}.exr`)
+          .then((texture) => {
+            if (disposed) {
+              texture.dispose();
+              return null;
+            }
+            texture.mapping = THREE.EquirectangularReflectionMapping;
+            return { background: texture };
+          })
+          .catch(() => null);
+        skies.set(name, pending);
+      }
+      return pending;
+    };
+
+    // Post-processing: ambient occlusion grounds furniture and corners, and a
+    // faint bloom lets lamps and sunlit glass glow. Performance skips both.
+    const composer = new EffectComposer(
+      renderer,
+      new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
+    );
+    composer.addPass(new RenderPass(scene, camera));
+    const aoPass = new GTAOPass(scene, camera, Math.max(1, mount.clientWidth), Math.max(1, mount.clientHeight));
+    aoPass.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.2, thickness: 1.2, scale: 1.15, samples: 16 });
+    aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    aoPass.blendIntensity = 1;
+    composer.addPass(aoPass);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.55, 0.95);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+    const applyPostQuality = (level: Quality) => {
+      bloomPass.enabled = level === "high";
+      composer.setPixelRatio(qualityPixelRatio(level));
+      composer.setSize(Math.max(1, mount.clientWidth), Math.max(1, mount.clientHeight));
+    };
+    applyPostQuality(quality);
+    const renderFrame = () => {
+      if (currentQuality === "low") renderer.render(scene, camera);
+      else composer.render();
+    };
 
     const colliders: THREE.Box3[] = [];
     const keys = new Set<string>();
@@ -275,7 +484,9 @@ export function DeliveredWorld({
     const floorElevation = () => floorInfo[floorIndex]?.elevation_m ?? 0;
     let dragging = false;
     let lastPointer: { x: number; y: number } | null = null;
+    // Orbit mode covers both the dollhouse cutaway and the exterior view.
     let dollhouseOn = false;
+    let exteriorOn = false;
     const orbitView = { theta: 0.85, phi: 0.95, radius: 24, target: new THREE.Vector3() };
     const orbitPoint = () =>
       new THREE.Vector3(
@@ -289,6 +500,7 @@ export function DeliveredWorld({
       const height = mount.clientHeight;
       if (!width || !height) return;
       renderer.setSize(width, height, false);
+      composer.setSize(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };
@@ -306,45 +518,87 @@ export function DeliveredWorld({
 
     const canvas = renderer.domElement;
     const onLockChange = () => setLocked(document.pointerLockElement === canvas);
+    // Pointer lock gives mouse-look on a click; dragging (mouse, touch or pen)
+    // looks around without it, which also covers embeds where the browser
+    // refuses pointer lock.
     const onMouseMove = (event: MouseEvent) => {
-      if (document.pointerLockElement === canvas) {
-        view.yaw -= event.movementX * 0.0022;
-        view.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, view.pitch - event.movementY * 0.0022));
-      } else if (dragging && lastPointer) {
-        if (dollhouseOn) {
-          orbitView.theta -= (event.clientX - lastPointer.x) * 0.005;
-          orbitView.phi = Math.max(
-            0.18,
-            Math.min(1.35, orbitView.phi - (event.clientY - lastPointer.y) * 0.004),
-          );
-        } else {
-          view.yaw -= (event.clientX - lastPointer.x) * 0.0035;
-          view.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, view.pitch - (event.clientY - lastPointer.y) * 0.0035));
-        }
-        lastPointer = { x: event.clientX, y: event.clientY };
+      if (document.pointerLockElement !== canvas) return;
+      view.yaw -= event.movementX * 0.0022;
+      view.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, view.pitch - event.movementY * 0.0022));
+    };
+    let dragDistance = 0;
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging || !lastPointer || document.pointerLockElement === canvas) return;
+      const dx = event.clientX - lastPointer.x;
+      const dy = event.clientY - lastPointer.y;
+      dragDistance += Math.abs(dx) + Math.abs(dy);
+      if (dollhouseOn) {
+        orbitView.theta -= dx * 0.005;
+        orbitView.phi = Math.max(0.18, Math.min(1.35, orbitView.phi - dy * 0.004));
+      } else {
+        view.yaw -= dx * 0.0035;
+        view.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, view.pitch - dy * 0.0035));
       }
+      lastPointer = { x: event.clientX, y: event.clientY };
     };
     const onClick = () => {
-      if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.();
+      // A drag is a look gesture, not a request to capture the mouse.
+      if (dragDistance > 6 || dollhouseOn || document.pointerLockElement === canvas) return;
+      try {
+        const request = canvas.requestPointerLock?.() as unknown;
+        if (request instanceof Promise) request.catch(() => undefined);
+      } catch {
+        // Pointer lock unavailable (sandboxed embed): dragging still looks around.
+      }
     };
     const onPointerDown = (event: PointerEvent) => {
       dragging = true;
+      dragDistance = 0;
       lastPointer = { x: event.clientX, y: event.clientY };
+      canvas.setPointerCapture?.(event.pointerId);
     };
     const onPointerUp = () => {
       dragging = false;
       lastPointer = null;
     };
-    const onKeyDown = (event: KeyboardEvent) => keys.add(event.code);
+    const typing = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+    const onKeyDown = (event: KeyboardEvent) => {
+      // Typing in the Design Studio's fields must not walk the camera.
+      if (typing(event.target)) return;
+      keys.add(event.code);
+    };
     const onKeyUp = (event: KeyboardEvent) => keys.delete(event.code);
+    // A key released while the window was unfocused never fires keyup, which
+    // left the visitor walking on their own.
+    const onBlur = () => keys.clear();
 
     document.addEventListener("pointerlockchange", onLockChange);
     document.addEventListener("mousemove", onMouseMove);
     canvas.addEventListener("click", onClick);
     canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+
+    // Losing the WebGL context (GPU reset, driver timeout, too many contexts)
+    // used to leave the bare green panel. Keep the context restorable and
+    // rebuild the viewer on the Performance setting.
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      cancelAnimationFrame(frame);
+      setStatus("lost");
+    };
+    const onContextRestored = () => {
+      setQuality("low");
+      setRebuild((count) => count + 1);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     const onWheel = (event: WheelEvent) => {
       if (!dollhouseOn) return;
@@ -396,7 +650,7 @@ export function DeliveredWorld({
         const point = orbitPoint();
         camera.position.lerp(point, 1);
         camera.lookAt(orbitView.target);
-        renderer.render(scene, camera);
+        renderFrame();
         if (stillAt && performance.now() >= stillAt) {
           stillAt = 0;
           captureStill();
@@ -426,34 +680,28 @@ export function DeliveredWorld({
       camera.position.y = floorElevation() + EYE_HEIGHT;
       camera.rotation.y = view.yaw;
       camera.rotation.x = view.pitch;
-      renderer.render(scene, camera);
+      renderFrame();
+      trackFrameRate(delta);
       if (stillAt && performance.now() >= stillAt) {
         stillAt = 0;
         captureStill();
       }
     };
 
-    const applyLighting = (
-      preset: LightingConfig,
-      lights: { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; lamps: THREE.SpotLight[] },
-      skyUniforms: { topColor: { value: THREE.Color }; bottomColor: { value: THREE.Color } },
-      ground: THREE.Mesh,
-    ) => {
-      renderer.toneMappingExposure = preset.exposure;
-      scene.environmentIntensity = preset.envIntensity;
-      lights.sun.color.setHex(preset.sunColor);
-      lights.sun.intensity = preset.sunIntensity;
-      lights.sun.position.set(preset.sunDirection[0] * 40, preset.sunDirection[1] * 40, preset.sunDirection[2] * 40);
-      lights.hemi.color.setHex(preset.hemiSky);
-      lights.hemi.groundColor.setHex(preset.hemiGround);
-      lights.hemi.intensity = preset.hemiIntensity;
-      for (const lamp of lights.lamps) {
-        lamp.color.setHex(preset.lampColor);
-        lamp.intensity = preset.lampIntensity;
+    let frameSamples = 0;
+    let frameTime = 0;
+    let qualityChecked = !autoQualityRef.current;
+    // Measure a few seconds of walking; a device that can't hold a steady frame rate on
+    // the Balanced setting (about 30 fps) drops to Performance (no shadows or post-processing).
+    const trackFrameRate = (delta: number) => {
+      if (qualityChecked || currentQuality === "low") return;
+      frameSamples += 1;
+      if (frameSamples <= 30) return;
+      frameTime += delta;
+      if (frameSamples >= 150) {
+        qualityChecked = true;
+        if (120 / frameTime < 30) setQuality("low");
       }
-      skyUniforms.topColor.value.setHex(preset.skyTop);
-      skyUniforms.bottomColor.value.setHex(preset.skyHorizon);
-      (ground.material as THREE.MeshStandardMaterial).color.setHex(preset.groundColor);
     };
 
     Promise.all([
@@ -536,7 +784,10 @@ export function DeliveredWorld({
           bounds.min.y + Math.max(1.5, spanY * 0.45),
           center.z,
         );
-        orbitView.radius = Math.max(12, Math.max(spanX, spanZ) * 1.75);
+        // Frame the footprint so the cutaway fills the view.
+        orbitView.radius = Math.max(9, Math.hypot(spanX, spanZ) * 0.8);
+        orbitView.phi = 0.82;
+        orbitView.target.set(center.x, bounds.min.y + 1.2, center.z);
         const orbitLift = orbitView.target.y - bounds.min.y;
 
         // In the dollhouse, everything above the selected storey is cut away so
@@ -545,10 +796,11 @@ export function DeliveredWorld({
         const storeyCut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
         const applyStoreyCut = () => {
           const next = floorInfo.find((entry) => entry.index === floorIndex + 1);
-          renderer.clippingPlanes = dollhouseOn && next ? [storeyCut] : [];
+          renderer.clippingPlanes = dollhouseOn && !exteriorOn && next ? [storeyCut] : [];
           if (next) storeyCut.constant = next.elevation_m - 0.08;
           const base = floorInfo.find((entry) => entry.index === floorIndex)?.elevation_m ?? 0;
           orbitView.target.y = Math.max(bounds.min.y, base) + orbitLift;
+          updateLamps();
         };
 
         const skyUniforms = {
@@ -571,57 +823,243 @@ export function DeliveredWorld({
         sky.renderOrder = -10;
         scene.add(sky);
 
+        const groundY = bounds.min.y - 0.05;
         const ground = new THREE.Mesh(
-          new THREE.CircleGeometry(300, 48),
-          new THREE.MeshStandardMaterial({ color: 0x9a9180, roughness: 0.98, metalness: 0 }),
+          new THREE.CircleGeometry(300, 64),
+          new THREE.MeshStandardMaterial({ color: 0x6d7356, roughness: 0.97, metalness: 0, envMapIntensity: 0.3 }),
         );
         ground.rotation.x = -Math.PI / 2;
-        ground.position.set(center.x, bounds.min.y - 0.05, center.z);
+        ground.position.set(center.x, groundY, center.z);
+        ground.receiveShadow = true;
         scene.add(ground);
+        // A paved apron around the footprint, so the house sits on a site
+        // rather than floating on a flat colour.
+        const apron = new THREE.Mesh(
+          new THREE.PlaneGeometry(spanX + 6, spanZ + 6),
+          new THREE.MeshStandardMaterial({ color: 0xb9b2a4, roughness: 0.82, metalness: 0, envMapIntensity: 0.5 }),
+        );
+        apron.rotation.x = -Math.PI / 2;
+        apron.position.set(center.x, groundY + 0.02, center.z);
+        apron.receiveShadow = true;
+        scene.add(apron);
 
         const hemi = new THREE.HemisphereLight(0xe9f1fb, 0xa79b87, 0.54);
         scene.add(hemi);
-        const ambient = new THREE.AmbientLight(0xffffff, 0.12);
-        scene.add(ambient);
         const sun = new THREE.DirectionalLight(0xfff2df, 2.05);
-        sun.position.set(18, 36, 12);
+        const halfSpan = Math.max(spanX, spanZ) * 0.8 + 4;
+        sun.shadow.camera.left = -halfSpan;
+        sun.shadow.camera.right = halfSpan;
+        sun.shadow.camera.top = halfSpan;
+        sun.shadow.camera.bottom = -halfSpan;
+        sun.shadow.camera.near = 0.5;
+        sun.shadow.camera.far = Math.max(spanX, spanZ) * 4 + 80;
+        sun.shadow.bias = -0.0004;
+        sun.shadow.normalBias = 0.03;
+        sun.shadow.radius = 3;
         sun.target.position.set(center.x, 0, center.z);
         scene.add(sun);
         scene.add(sun.target);
+        const fill = new THREE.DirectionalLight(0xdfe8f5, 0.3);
+        fill.position.set(center.x + spanX, bounds.max.y + 4, center.z - spanZ);
+        fill.target.position.set(center.x, 0, center.z);
+        scene.add(fill);
+        scene.add(fill.target);
 
-        const lamps: THREE.SpotLight[] = [];
-        // Three lights per storey keeps a multi-storey building within the
-        // browser's practical light budget.
-        for (const floor of floorInfo) {
-          const onFloor = roomAreas
-            .filter((room) => (room.floor ?? 0) === floor.index)
-            .sort((a, b) => (b.area_m2 ?? 0) - (a.area_m2 ?? 0))
-            .slice(0, 3);
-          const base = floor.elevation_m;
-          for (const room of onFloor) {
-            const lamp = new THREE.SpotLight(
-              0xffefd7,
-              12,
-              Math.max(9, wallHeight * 3.6),
-              Math.PI / 2.7,
-              0.85,
-              2,
-            );
-            lamp.position.set(
-              room.center[0],
-              base + Math.max(2.1, wallHeight - 0.12),
-              room.center[1],
-            );
-            lamp.target.position.set(room.center[0], base, room.center[1]);
-            scene.add(lamp);
-            scene.add(lamp.target);
-            lamps.push(lamp);
-          }
+        // One soft downlight per room. Only the selected storey's lights are
+        // switched on, which keeps a multi-storey house inside the browser's
+        // light budget while every room on screen is lit.
+        const lamps: { light: THREE.SpotLight; floor: number; area: number }[] = [];
+        for (const room of roomAreas) {
+          const floor = room.floor ?? 0;
+          const base = floorInfo.find((entry) => entry.index === floor)?.elevation_m ?? 0;
+          const lamp = new THREE.SpotLight(0xffefd7, 10, Math.max(9, wallHeight * 3.6), Math.PI / 2.3, 1, 2);
+          lamp.position.set(room.center[0], base + Math.max(2.1, wallHeight - 0.15), room.center[1]);
+          lamp.target.position.set(room.center[0], base, room.center[1]);
+          scene.add(lamp);
+          scene.add(lamp.target);
+          lamps.push({ light: lamp, floor, area: room.area_m2 ?? 12 });
         }
+        let lampIntensity = 10;
+        const updateLamps = () => {
+          // Performance keeps only the storey's four largest rooms lit.
+          const limit = currentQuality === "low" ? 4 : Infinity;
+          const onFloor = lamps
+            .filter((lamp) => lamp.floor === floorIndex)
+            .sort((a, b) => b.area - a.area)
+            .slice(0, limit);
+          for (const lamp of lamps) {
+            lamp.light.visible = onFloor.includes(lamp);
+            // Larger rooms get a brighter fitting, small ones a softer one.
+            lamp.light.intensity = lampIntensity * Math.min(1.8, Math.max(0.55, Math.sqrt(lamp.area / 14)));
+          }
+        };
 
-        // A multi-storey export prefixes every node with its storey ("L1_Furniture_...").
+        // Furniture arrives as low-poly meshes without normals; creased normals
+        // keep box edges crisp while round pieces shade smoothly. Vertex
+        // positions are untouched, so dimensions stay exactly as exported.
+        const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        const refined = new Map<THREE.Material, THREE.Material>();
+        const creased = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+        const ceilingMeshes = new Set<THREE.Object3D>();
+        rootsMatching(model, (name) => /ceiling/i.test(name)).forEach((root) =>
+          root.traverse((object) => ceilingMeshes.add(object)),
+        );
+        const wallMeshes: THREE.Mesh[] = [];
+        model.traverse((object) => {
+          const mesh = object as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          if (!mesh.geometry.getAttribute("normal")) {
+            let next = creased.get(mesh.geometry);
+            if (!next) {
+              next = toCreasedNormals(mesh.geometry, Math.PI / 5);
+              creased.set(mesh.geometry, next);
+            }
+            mesh.geometry = next;
+          }
+          const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          const upgraded = list.map((material) => {
+            let next = refined.get(material);
+            if (!next) {
+              next = refineMaterial(material, anisotropy);
+              refined.set(material, next);
+            }
+            return next;
+          });
+          mesh.material = Array.isArray(mesh.material) ? upgraded : upgraded[0];
+          if (upgraded.some((material) => /wall/i.test(material.name))) wallMeshes.push(mesh);
+          const transparent = upgraded.some((material) => material.transparent);
+          mesh.castShadow = !transparent && !ceilingMeshes.has(mesh);
+          mesh.receiveShadow = !transparent;
+        });
+        creased.forEach((_, original) => original.dispose());
+        refined.forEach((next, original) => {
+          if (next !== original) original.dispose();
+        });
+
+        const applyShadowQuality = (level: Quality) => {
+          const on = level !== "low";
+          renderer.shadowMap.enabled = on;
+          sun.castShadow = on;
+          const size = level === "high" ? 4096 : 2048;
+          if (sun.shadow.mapSize.x !== size) {
+            sun.shadow.mapSize.set(size, size);
+            sun.shadow.map?.dispose();
+            sun.shadow.map = null;
+          }
+          renderer.shadowMap.needsUpdate = true;
+        };
+        applyShadowQuality(quality);
+
+        // Contact shadows under each piece of furniture, so nothing floats
+        // even on the Performance setting.
         const furnitureRoots = rootsMatching(model, (name) => /^(L\d+_)?Furniture_/.test(name));
         const ceilingRoots = rootsMatching(model, (name) => /ceiling/i.test(name));
+        const shadowTexture = contactShadowTexture();
+        disposables.push(shadowTexture);
+        const shadowGeometry = new THREE.PlaneGeometry(1, 1);
+        shadowGeometry.rotateX(-Math.PI / 2);
+        const shadowMaterial = new THREE.MeshBasicMaterial({
+          color: 0x000000,
+          alphaMap: shadowTexture,
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          toneMapped: false,
+        });
+        const contacts = new THREE.Group();
+        contacts.name = "ContactShadows";
+        for (const root of furnitureRoots) {
+          const box = new THREE.Box3().setFromObject(root);
+          if (box.isEmpty()) continue;
+          const size = box.getSize(new THREE.Vector3());
+          if (size.x < 0.18 || size.z < 0.18) continue;
+          const blob = new THREE.Mesh(shadowGeometry, shadowMaterial);
+          blob.position.set((box.min.x + box.max.x) / 2, box.min.y + 0.012, (box.min.z + box.max.z) / 2);
+          blob.scale.set(size.x * 0.96, 1, size.z * 0.96);
+          blob.renderOrder = 2;
+          contacts.add(blob);
+          // Hide the blob with its piece when furniture is switched off.
+          blob.userData.root = root;
+        }
+        scene.add(contacts);
+        const syncContacts = () =>
+          contacts.children.forEach((blob) => {
+            blob.visible = (blob.userData.root as THREE.Object3D).visible;
+          });
+
+        const wallCaps = new THREE.Group();
+        wallCaps.name = "WallSectionCaps";
+        const capMaterial = new THREE.MeshBasicMaterial({ color: 0xf2efe9, side: THREE.BackSide });
+        disposables.push(capMaterial);
+        for (const wall of wallMeshes) {
+          const cap = new THREE.Mesh(wall.geometry, capMaterial);
+          wall.updateWorldMatrix(true, false);
+          cap.matrixAutoUpdate = false;
+          cap.matrix.copy(wall.matrixWorld);
+          cap.matrixWorld.copy(wall.matrixWorld);
+          wallCaps.add(cap);
+        }
+        wallCaps.visible = false;
+        scene.add(wallCaps);
+
+        let preset: LightingPreset = lighting;
+        const applyLighting = (next: LightingPreset) => {
+          preset = next;
+          const config = LIGHTING_PRESETS[next];
+          renderer.toneMappingExposure = config.exposure;
+          scene.environmentIntensity = config.envIntensity;
+          scene.backgroundIntensity = config.backgroundIntensity;
+          scene.backgroundBlurriness = 0.035;
+          const direction = new THREE.Vector3(...config.sunDirection).normalize();
+          const distance = Math.max(spanX, spanZ) * 1.6 + 20;
+          sun.position.set(center.x + direction.x * distance, bounds.min.y + direction.y * distance, center.z + direction.z * distance);
+          sun.color.setHex(config.sunColor);
+          sun.intensity = config.sunIntensity;
+          fill.color.setHex(config.fillColor);
+          fill.intensity = config.fillIntensity;
+          hemi.color.setHex(config.hemiSky);
+          hemi.groundColor.setHex(config.hemiGround);
+          hemi.intensity = config.hemiIntensity;
+          lampIntensity = config.lampIntensity;
+          for (const lamp of lamps) lamp.light.color.setHex(config.lampColor);
+          updateLamps();
+          (ground.material as THREE.MeshStandardMaterial).color.setHex(config.groundColor);
+          applyBackdrop();
+        };
+        // Walking shows the HDRI sky through the windows; the dollhouse sits
+        // on a plain studio backdrop like an architectural model.
+        const applyBackdrop = () => {
+          const config = LIGHTING_PRESETS[preset];
+          const studio = dollhouseOn && !exteriorOn;
+          if (studio) {
+            scene.background = null;
+            sky.visible = true;
+            skyUniforms.topColor.value.setHex(STUDIO.skyTop);
+            skyUniforms.bottomColor.value.setHex(STUDIO.skyHorizon);
+            (ground.material as THREE.MeshStandardMaterial).color.setHex(STUDIO.ground);
+            apron.visible = false;
+          } else {
+            skyUniforms.topColor.value.setHex(config.skyTop);
+            skyUniforms.bottomColor.value.setHex(config.skyHorizon);
+            (ground.material as THREE.MeshStandardMaterial).color.setHex(config.groundColor);
+            apron.visible = true;
+            void loadSky(config.hdri).then((loaded) => {
+              if (disposed || (dollhouseOn && !exteriorOn) || !loaded) return;
+              if (LIGHTING_PRESETS[preset].hdri === config.hdri) {
+                scene.background = loaded.background;
+                sky.visible = false;
+              }
+            });
+          }
+          // Where the storey cut opens a wall, its back faces show through.
+          // Drawing them in one flat colour gives the solid section caps of an
+          // architectural model. Ambient occlusion is off in the dollhouse
+          // because it can't see those caps.
+          wallCaps.visible = studio;
+          aoPass.enabled = !studio;
+        };
 
         // Client-placed furniture is drawn as a solid volume at the product's
         // real catalogue dimensions, so an arrangement reads correctly even
@@ -647,8 +1085,10 @@ export function DeliveredWorld({
               Math.max(0.02, depth),
             );
             const color = new THREE.Color(item.color ?? "#b8a992");
-            const material = new THREE.MeshStandardMaterial({
+            const material = new THREE.MeshPhysicalMaterial({
               color,
+              sheen: 0.4,
+              sheenRoughness: 0.8,
               roughness: 0.72,
               metalness: 0.04,
               emissive: item.selected ? new THREE.Color("#1f5e44") : new THREE.Color("#000000"),
@@ -658,6 +1098,8 @@ export function DeliveredWorld({
             mesh.position.set(item.x, baseFor(item.floor) + height / 2, item.z);
             mesh.rotation.y = (-item.rotationDeg * Math.PI) / 180;
             mesh.name = `Placed_${item.id}`;
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
             lives.add(mesh);
           }
         };
@@ -672,27 +1114,62 @@ export function DeliveredWorld({
         );
         view.yaw = spawn.yaw;
 
-        const apply = (preset: LightingPreset) =>
-          applyLighting(LIGHTING_PRESETS[preset], { sun, hemi, lamps }, skyUniforms, ground);
-        apply(lighting);
+        applyLighting(lighting);
         if (furnitureVisible === false) furnitureRoots.forEach((root) => (root.visible = false));
+        syncContacts();
+        let ceilingOn = ceilingVisible;
         if (ceilingVisible === false) ceilingRoots.forEach((root) => (root.visible = false));
-        if (quality !== "medium") renderer.setPixelRatio(qualityPixelRatio(quality));
 
         renderPlacements(placementsRef.current);
 
         runtimeRef.current = {
           setPlacements: renderPlacements,
-          setLighting: apply,
-          setFurnitureVisible: (visible) => furnitureRoots.forEach((root) => (root.visible = visible)),
-          setCeilingVisible: (visible) => ceilingRoots.forEach((root) => (root.visible = visible)),
-          setQuality: (next) => renderer.setPixelRatio(qualityPixelRatio(next)),
+          setLighting: applyLighting,
+          setFurnitureVisible: (visible) => {
+            furnitureRoots.forEach((root) => (root.visible = visible));
+            syncContacts();
+          },
+          setCeilingVisible: (visible) => {
+            ceilingOn = visible;
+            if (!dollhouseOn) ceilingRoots.forEach((root) => (root.visible = visible));
+          },
+          setQuality: (next) => {
+            currentQuality = next;
+            renderer.setPixelRatio(qualityPixelRatio(next));
+            renderer.setSize(Math.max(1, mount.clientWidth), Math.max(1, mount.clientHeight), false);
+            applyPostQuality(next);
+            applyShadowQuality(next);
+            updateLamps();
+          },
+          setExterior: (on) => {
+            dollhouseOn = on;
+            exteriorOn = on;
+            if (on && document.pointerLockElement === canvas) document.exitPointerLock();
+            // The whole house with its ceilings, from a low garden-level angle.
+            ceilingRoots.forEach((root) => (root.visible = true));
+            if (on) {
+              orbitView.radius = Math.max(14, Math.hypot(spanX, spanZ) * 1.25);
+              orbitView.phi = 1.18;
+              orbitView.target.set(center.x, bounds.min.y + spanY * 0.4, center.z);
+            } else {
+              ceilingRoots.forEach((root) => (root.visible = ceilingOn));
+            }
+            renderer.clippingPlanes = [];
+            applyBackdrop();
+            setDollhouse(false);
+            setExterior(on);
+          },
           setDollhouse: (on) => {
             dollhouseOn = on;
+            exteriorOn = false;
+            orbitView.radius = Math.max(9, Math.hypot(spanX, spanZ) * 0.8);
+            orbitView.phi = 0.82;
             if (on && document.pointerLockElement === canvas) document.exitPointerLock();
             // A dollhouse view is only useful with the ceilings cut away.
-            ceilingRoots.forEach((root) => (root.visible = on ? false : ceilingVisible));
+            ceilingRoots.forEach((root) => (root.visible = on ? false : ceilingOn));
             applyStoreyCut();
+            applyBackdrop();
+            setExterior(false);
             setDollhouse(on);
           },
           setFloor: (next) => {
@@ -756,7 +1233,11 @@ export function DeliveredWorld({
           },
           reset: () => {
             dollhouseOn = false;
+            exteriorOn = false;
             setDollhouse(false);
+            setExterior(false);
+            ceilingRoots.forEach((root) => (root.visible = ceilingOn));
+            applyBackdrop();
             floorIndex = collision.spawn?.floor ?? 0;
             setActiveFloor(floorIndex);
             applyStoreyCut();
@@ -789,9 +1270,14 @@ export function DeliveredWorld({
       document.removeEventListener("mousemove", onMouseMove);
       canvas.removeEventListener("click", onClick);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       canvas.removeEventListener("wheel", onWheel);
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       runtimeRef.current = null;
@@ -803,14 +1289,24 @@ export function DeliveredWorld({
           materials.forEach((material) => material?.dispose());
         }
       });
-      renderer.dispose();
+      disposables.forEach((item) => item.dispose());
+      composer.dispose();
       environment.dispose();
+      skies.forEach((pending) =>
+        void pending.then((loaded) => {
+          loaded?.background.dispose();
+        }),
+      );
+      renderer.dispose();
+      // Release the GPU context now rather than at garbage collection, so
+      // moving between World and Design never piles up live contexts.
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
     // Rebuilding on an option change would re-download the world; the runtime
     // setters apply them instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [glbUrl, collisionUrl]);
+  }, [glbUrl, collisionUrl, rebuild]);
 
   useEffect(() => {
     placementsRef.current = livePlacements ?? [];
@@ -836,6 +1332,18 @@ export function DeliveredWorld({
   useEffect(() => {
     stillRef.current = onStill;
   }, [onStill]);
+
+  useEffect(() => {
+    // Phones and low-core laptops start on Performance; the frame-rate check
+    // in the render loop catches the rest.
+    if (!autoQualityRef.current) return;
+    const frame = requestAnimationFrame(() => {
+      const cores = navigator.hardwareConcurrency ?? 8;
+      const coarse = window.matchMedia?.("(pointer: coarse)").matches;
+      if (cores <= 4 || coarse) setQuality("low");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -869,6 +1377,26 @@ export function DeliveredWorld({
         </div>
       )}
 
+      {status === "lost" && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#111713] px-6 text-center">
+          <p className="font-body text-[12px] text-[#f0f1e6]">The graphics card reset the 3D view.</p>
+          <p className="max-w-[420px] font-body text-[10.5px] leading-5 text-[#f0f1e6]/55">
+            It will reopen on the Performance setting. You can raise quality again from the settings menu.
+          </p>
+          <button
+            type="button"
+            className={hudPill}
+            onClick={() => {
+              setQuality("low");
+              setStatus("loading");
+              setRebuild((count) => count + 1);
+            }}
+          >
+            Reopen the view
+          </button>
+        </div>
+      )}
+
       {status === "failed" && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 px-6 text-center">
           <p className="font-body text-[12px] text-[#f0f1e6]">This world could not be opened.</p>
@@ -886,6 +1414,14 @@ export function DeliveredWorld({
               onClick={() => runtimeRef.current?.setDollhouse(!dollhouse)}
             >
               {dollhouse ? "Walk through" : "Dollhouse"}
+            </button>
+            <button
+              type="button"
+              className={hudPill}
+              aria-pressed={exterior}
+              onClick={() => runtimeRef.current?.setExterior(!exterior)}
+            >
+              {exterior ? "Walk through" : "Exterior"}
             </button>
             <button
               type="button"
