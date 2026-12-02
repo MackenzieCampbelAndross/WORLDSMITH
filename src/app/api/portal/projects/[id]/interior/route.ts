@@ -183,6 +183,7 @@ export async function POST(
     ) as [number, number, number],
     floor: Number(row.floor ?? 0),
     roomId: Number(row.room_id ?? 0),
+    assetId: String(row.asset_id ?? ""),
   }));
 
   if (action === "placement.add" || action === "placement.update") {
@@ -192,13 +193,15 @@ export async function POST(
         409,
       );
     }
-    const assetId = String(body.assetId ?? "");
-    const asset = CATALOGUE.assets.find((item) => item.assetId === assetId);
     const updating = action === "placement.update";
     const target = updating ? existing.find((row) => row.id === String(body.id ?? "")) : null;
     if (updating && !target) {
       return jsonNoStore({ message: "That item is not part of this project." }, 404);
     }
+    // A move or rotate sends only the placement id and the changed values, so
+    // the product falls back to the one already placed; sending a different
+    // assetId replaces the product in the same spot.
+    const assetId = String(body.assetId ?? target?.assetId ?? "");
 
     const floor = Number(body.floor ?? target?.floor ?? 0);
     const roomId = Number(body.roomId ?? target?.roomId ?? 0);
@@ -207,8 +210,7 @@ export async function POST(
       return jsonNoStore({ message: "That room is not part of this project." }, 400);
     }
 
-    const resolvedAsset =
-      asset ?? CATALOGUE.assets.find((item) => item.assetId === String(body.assetId ?? ""));
+    const resolvedAsset = CATALOGUE.assets.find((item) => item.assetId === assetId);
     if (!resolvedAsset) {
       return jsonNoStore(
         { message: "That product is not in the Creston catalogue." },

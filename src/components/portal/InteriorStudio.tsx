@@ -206,6 +206,8 @@ export function InteriorStudio({
     [data?.placements, currentRoom],
   );
 
+  const selectedRow = roomPlacements.find((row) => row.id === selectedPlacement) ?? null;
+
   const livePlacements = useMemo<LivePlacement[]>(
     () =>
       (data?.placements ?? []).map((row) => ({
@@ -276,6 +278,11 @@ export function InteriorStudio({
       x: Number(row.position_x) + dx,
       z: Number(row.position_z) + dz,
     });
+  };
+
+  const replaceWith = async (row: PlacementRow, asset: CatalogueAsset) => {
+    const saved = await send({ action: "placement.update", id: row.id, assetId: asset.assetId });
+    if (saved) setNotice(`${row.label} replaced with ${asset.label}.`);
   };
 
   const rotate = async (row: PlacementRow, delta: number) => {
@@ -513,14 +520,27 @@ export function InteriorStudio({
                     {asset.priceMinor != null ? formatMoney(asset.priceMinor) : "Price pending"}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={busy || !currentRoom}
-                  onClick={() => void addProduct(asset)}
-                  className="shrink-0 rounded-[7px] bg-[#1f5e44] px-2.5 py-1.5 font-body text-[9px] uppercase tracking-[0.1em] text-white disabled:opacity-40"
-                >
-                  Place
-                </button>
+                <div className="flex shrink-0 flex-col gap-1">
+                  <button
+                    type="button"
+                    disabled={busy || !currentRoom}
+                    onClick={() => void addProduct(asset)}
+                    className="rounded-[7px] bg-[#1f5e44] px-2.5 py-1.5 font-body text-[9px] uppercase tracking-[0.1em] text-white disabled:opacity-40"
+                  >
+                    Place
+                  </button>
+                  {selectedRow && selectedRow.asset_id !== asset.assetId && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void replaceWith(selectedRow, asset)}
+                      className="rounded-[7px] border border-[#1f5e44] px-2.5 py-1.5 font-body text-[9px] uppercase tracking-[0.1em] text-[#1f5e44] disabled:opacity-40"
+                      title={`Replace ${selectedRow.label} with this piece`}
+                    >
+                      Replace
+                    </button>
+                  )}
+                </div>
               </li>
             ))}
             {products.length === 0 && (

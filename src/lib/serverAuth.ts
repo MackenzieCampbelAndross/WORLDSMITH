@@ -187,7 +187,7 @@ export async function requireStaff(
  * The nonce lives in the database rather than process memory, because a serverless
  * deployment spreads requests across instances that share no state.
  */
-type NonceClaim = "claimed" | "replayed" | "unavailable";
+type NonceClaim = "claimed" | "replayed" | "unavailable" | "unreachable";
 
 async function claimWorkerNonce(serviceKey: string, nonce: string): Promise<NonceClaim> {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/worker_nonces`, {
@@ -198,7 +198,7 @@ async function claimWorkerNonce(serviceKey: string, nonce: string): Promise<Nonc
   }).catch(() => null);
   // Fail closed either way, but tell the operator which: a missing table or an
   // unreachable database is a deployment problem, not a replay.
-  if (!response) return "unavailable";
+  if (!response) return "unreachable";
   if (response.status === 409) return "replayed";
   if (response.ok) {
     // Opportunistic cleanup keeps the table small without a scheduled job.
@@ -265,6 +265,18 @@ export async function verifyWorkerSignature(
   }
 
   const claim = await claimWorkerNonce(serviceKey, nonce);
+  if (claim === "unreachable") {
+    return {
+      ok: false,
+      response: jsonNoStore(
+        {
+          message:
+            "Replay protection is unavailable: the portal could not reach the database to record this request. Check the network and retry.",
+        },
+        503,
+      ),
+    };
+  }
   if (claim === "unavailable") {
     return {
       ok: false,
