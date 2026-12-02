@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { getSupabaseClient } from "@/lib/supabase";
+import OpsPasswordSetup from "@/components/ops/OpsPasswordSetup";
 
 interface OpsSessionState {
   checked: boolean;
@@ -34,6 +35,9 @@ function OpsLayoutInner({ children }: { children: React.ReactNode }) {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  // Kept open across the sign-in that verifying the emailed code performs, so
+  // the password step is not replaced by the console mid-way.
+  const [passwordSetupOpen, setPasswordSetupOpen] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -108,6 +112,26 @@ function OpsLayoutInner({ children }: { children: React.ReactNode }) {
     );
   }
 
+  if (passwordSetupOpen) {
+    return (
+      <div className="flex min-h-[100svh] items-center justify-center bg-[#121614] px-4">
+        <div className="w-full max-w-[420px] rounded-[18px] border border-white/10 bg-[#1a201d] p-7 text-white shadow-2xl">
+          <p className="font-body text-[10px] uppercase tracking-[0.22em] text-[#7cc4a3]">
+            Crestion Labs · Internal
+          </p>
+          <h1 className="mt-2 font-accent text-[32px] leading-none text-white">
+            Set your password
+          </h1>
+          <OpsPasswordSetup
+            initialEmail={loginEmail}
+            onFinished={() => setPasswordSetupOpen(false)}
+            onCancel={() => setPasswordSetupOpen(false)}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="flex min-h-[100svh] items-center justify-center bg-[#121614] px-4">
@@ -163,6 +187,17 @@ function OpsLayoutInner({ children }: { children: React.ReactNode }) {
               {loginBusy ? "Signing in…" : "Sign in to /ops"}
             </button>
           </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLoginError(null);
+              setPasswordSetupOpen(true);
+            }}
+            className="mt-4 w-full font-body text-[11.5px] text-[#8de0b9] hover:text-white"
+          >
+            Forgot your password, or never set one?
+          </button>
 
           <div className="mt-5 border-t border-white/10 pt-4 text-center">
             <Link href="/" className="font-body text-[11px] text-white/55 hover:text-white">
