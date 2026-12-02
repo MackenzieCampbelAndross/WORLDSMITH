@@ -67,6 +67,23 @@ export interface LivePlacement {
   selected?: boolean;
 }
 
+/** Written into the GLB by scripts/lighting/bake_lightmap.py. */
+interface LightmapInfo {
+  version: number;
+  texture: number;
+  texCoord?: number;
+  intensity: number;
+  preset?: string;
+}
+
+interface BakedLightmap {
+  texture: THREE.Texture;
+  intensity: number;
+}
+
+/** Overall brightness of baked light relative to the real-time presets. */
+const BAKED_GAIN = 0.42;
+
 interface Runtime {
   setPlacements: (items: LivePlacement[]) => void;
   setLighting: (preset: LightingPreset) => void;
@@ -76,6 +93,7 @@ interface Runtime {
   setFloor: (floor: number) => void;
   setDollhouse: (on: boolean) => void;
   setExterior: (on: boolean) => void;
+  setBaked: (on: boolean) => void;
   teleportToRoom: (roomId: number) => void;
   reset: () => void;
 }
@@ -379,6 +397,8 @@ export function DeliveredWorld({
   const [activeFloor, setActiveFloor] = useState(0);
   const [dollhouse, setDollhouse] = useState(false);
   const [exterior, setExterior] = useState(false);
+  const [hasBaked, setHasBaked] = useState(false);
+  const [bakedLight, setBakedLight] = useState(true);
   const [locked, setLocked] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -705,10 +725,28 @@ export function DeliveredWorld({
     };
 
     Promise.all([
-      new Promise<THREE.Group>((resolve, reject) => {
+      new Promise<{ model: THREE.Group; lightmap: BakedLightmap | null }>((resolve, reject) => {
         new GLTFLoader().load(
           glbUrl,
-          (gltf) => resolve(gltf.scene),
+          (gltf) => {
+            // A world that went through the lighting bake carries a lightmap
+            // (bounce light, soft room shadows) on its second UV set.
+            const info = (gltf.parser.json as { extras?: { crestionLightmap?: LightmapInfo } }).extras
+              ?.crestionLightmap;
+            if (!info || info.version !== 1) {
+              resolve({ model: gltf.scene, lightmap: null });
+              return;
+            }
+            gltf.parser
+              .getDependency("texture", info.texture)
+              .then((texture: THREE.Texture) => {
+                texture.channel = info.texCoord ?? 1;
+                texture.colorSpace = THREE.SRGBColorSpace;
+                texture.needsUpdate = true;
+                resolve({ model: gltf.scene, lightmap: { texture, intensity: info.intensity } });
+              })
+              .catch(() => resolve({ model: gltf.scene, lightmap: null }));
+          },
           undefined,
           (error) => reject(error instanceof Error ? error : new Error(String(error))),
         );
@@ -721,7 +759,7 @@ export function DeliveredWorld({
             .catch((): CollisionFile => ({}))
         : Promise.resolve<CollisionFile>({}),
     ])
-      .then(([model, collision]) => {
+      .then(([{ model, lightmap }, collision]) => {
         if (disposed) return;
 
         const wallHeight = collision.wall_height ?? 2.8;
@@ -880,6 +918,8 @@ export function DeliveredWorld({
           lamps.push({ light: lamp, floor, area: room.area_m2 ?? 12 });
         }
         let lampIntensity = 10;
+        let bakedOn = false;
+        let bakedWanted = true;
         const updateLamps = () => {
           // Performance keeps only the storey's four largest rooms lit.
           const limit = currentQuality === "low" ? 4 : Infinity;
@@ -888,7 +928,8 @@ export function DeliveredWorld({
             .sort((a, b) => b.area - a.area)
             .slice(0, limit);
           for (const lamp of lamps) {
-            lamp.light.visible = onFloor.includes(lamp);
+            // Baked worlds already carry the ceiling lights in the lightmap.
+            lamp.light.visible = !bakedOn && onFloor.includes(lamp);
             // Larger rooms get a brighter fitting, small ones a softer one.
             lamp.light.intensity = lampIntensity * Math.min(1.8, Math.max(0.55, Math.sqrt(lamp.area / 14)));
           }
@@ -1004,6 +1045,33 @@ export function DeliveredWorld({
         wallCaps.visible = false;
         scene.add(wallCaps);
 
+        const bakedMaterials = lightmap
+          ? [...new Set(refined.values())].filter(
+              // Trim sits flush inside the walls, so its lightmap texels see
+              // the inside of the wall; it keeps real-time light instead.
+              (material) =>
+                (material as THREE.MeshStandardMaterial).isMeshStandardMaterial &&
+                !material.transparent &&
+                !/trim/i.test(material.name),
+            )
+          : [];
+        if (lightmap) disposables.push(lightmap.texture);
+        // The lightmap holds the Daylight bake. With it on, the real-time
+        // sun, room lights and sky fill switch off (they're in the bake) and
+        // the environment only adds reflections.
+        const applyBaked = (on: boolean) => {
+          bakedOn = on;
+          for (const material of bakedMaterials) {
+            const standard = material as THREE.MeshStandardMaterial;
+            const had = standard.lightMap !== null;
+            if (standard.userData.envBase === undefined) standard.userData.envBase = standard.envMapIntensity;
+            standard.lightMap = on && lightmap ? lightmap.texture : null;
+            standard.lightMapIntensity = (lightmap?.intensity ?? 1) * BAKED_GAIN;
+            standard.envMapIntensity = (standard.userData.envBase as number) * (on ? 0.3 : 1);
+            if (had !== on) standard.needsUpdate = true;
+          }
+        };
+
         let preset: LightingPreset = lighting;
         const applyLighting = (next: LightingPreset) => {
           preset = next;
@@ -1024,6 +1092,24 @@ export function DeliveredWorld({
           hemi.intensity = config.hemiIntensity;
           lampIntensity = config.lampIntensity;
           for (const lamp of lamps) lamp.light.color.setHex(config.lampColor);
+          const baked = Boolean(lightmap) && bakedWanted && next !== "evening";
+          applyBaked(baked);
+          sun.visible = !baked;
+          fill.visible = !baked;
+          if (baked) hemi.intensity = config.hemiIntensity * 0.25;
+          // The site and studio backdrop aren't in the bake; let them carry
+          // their own light while the sun is off.
+          for (const surface of [ground, apron]) {
+            (surface.material as THREE.MeshStandardMaterial).emissiveIntensity = baked ? 0.55 : 0;
+          }
+          // Trim (skirting, door frames) is left out of the bake; a little
+          // self-light keeps it from going grey beside the baked walls.
+          for (const material of refined.values()) {
+            const standard = material as THREE.MeshStandardMaterial;
+            if (!standard.isMeshStandardMaterial || !/trim/i.test(standard.name)) continue;
+            standard.emissive.copy(standard.color);
+            standard.emissiveIntensity = baked ? 0.45 : 0;
+          }
           updateLamps();
           (ground.material as THREE.MeshStandardMaterial).color.setHex(config.groundColor);
           applyBackdrop();
@@ -1059,6 +1145,10 @@ export function DeliveredWorld({
           // because it can't see those caps.
           wallCaps.visible = studio;
           aoPass.enabled = !studio;
+          for (const surface of [ground, apron]) {
+            const material = surface.material as THREE.MeshStandardMaterial;
+            material.emissive.copy(material.color);
+          }
         };
 
         // Client-placed furniture is drawn as a solid volume at the product's
@@ -1125,6 +1215,10 @@ export function DeliveredWorld({
         runtimeRef.current = {
           setPlacements: renderPlacements,
           setLighting: applyLighting,
+          setBaked: (on) => {
+            bakedWanted = on;
+            applyLighting(preset);
+          },
           setFurnitureVisible: (visible) => {
             furnitureRoots.forEach((root) => (root.visible = visible));
             syncContacts();
@@ -1251,6 +1345,7 @@ export function DeliveredWorld({
           },
         };
 
+        setHasBaked(Boolean(lightmap));
         setStatus("ready");
         // Give the embedded textures a moment to decode before the still is taken.
         if (stillRef.current) stillAt = performance.now() + 2500;
@@ -1316,6 +1411,10 @@ export function DeliveredWorld({
   useEffect(() => {
     runtimeRef.current?.setLighting(lighting);
   }, [lighting]);
+
+  useEffect(() => {
+    runtimeRef.current?.setBaked(bakedLight);
+  }, [bakedLight]);
 
   useEffect(() => {
     runtimeRef.current?.setFurnitureVisible(furnitureVisible);
@@ -1545,6 +1644,17 @@ export function DeliveredWorld({
                 <button type="button" className={hudPill} aria-pressed={ceilingVisible} onClick={() => setCeilingVisible((v) => !v)}>
                   {ceilingVisible ? "Ceiling on" : "Ceiling off"}
                 </button>
+                {hasBaked && (
+                  <button
+                    type="button"
+                    className={`${hudPill} col-span-2`}
+                    aria-pressed={bakedLight}
+                    title="Studio-baked bounce light for Daylight and Neutral"
+                    onClick={() => setBakedLight((v) => !v)}
+                  >
+                    {bakedLight ? "Baked light on" : "Baked light off"}
+                  </button>
+                )}
               </div>
               <label className="mt-3 flex items-center justify-between gap-2 rounded-full border border-white/12 bg-[#111713]/80 px-3.5 py-2 font-body text-[10.5px] text-[#f0f1e6]/50">
                 <span>Quality</span>
