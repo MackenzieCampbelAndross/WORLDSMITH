@@ -39,8 +39,10 @@ $AdminUrl = 'http://localhost:3000'
 $Logs = Join-Path $Root 'logs'
 New-Item -ItemType Directory -Force $Logs | Out-Null
 
+# The engine's / answers at once. /health is not used here: it imports torch and
+# starts a separate Python to probe COLMAP, which takes longer than one check waits.
 $Services = @(
-  @{ Name = 'engine'; Port = 8002; Url = 'http://127.0.0.1:8002/health' },
+  @{ Name = 'engine'; Port = 8002; Url = 'http://127.0.0.1:8002/' },
   @{ Name = 'website'; Port = 3100; Url = 'http://127.0.0.1:3100/login' },
   @{ Name = 'admin'; Port = 3000; Url = 'http://localhost:3000/ops' }
 )
@@ -187,7 +189,7 @@ if (-not $ok) { Write-Bad 'Admin dashboard failed.'; exit 1 }
 # --- Cross-checks ----------------------------------------------------------
 Write-Step 'Checking the admin dashboard can reach the engine (CORS)'
 try {
-  $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8002/health' -Headers @{ Origin = 'http://localhost:3000' } -UseBasicParsing -TimeoutSec 5
+  $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8002/' -Headers @{ Origin = 'http://localhost:3000' } -UseBasicParsing -TimeoutSec 5
   if ($r.Headers['Access-Control-Allow-Origin']) { Write-Ok 'engine allows http://localhost:3000' }
   else { Write-Bad 'engine does not allow http://localhost:3000: add it to FRONTEND_URLS in the engine .env' }
 } catch { Write-Bad "engine health check failed: $($_.Exception.Message)" }
@@ -219,4 +221,4 @@ Write-Host 'Creston Labs is up. Two addresses to use:' -ForegroundColor Green
 Write-Host "  Website (clients)     $Website"
 Write-Host "  Admin dashboard (you) $AdminUrl"
 Write-Host '  Stop everything       npm run down'
-Write-Host '  (internal: engine http://127.0.0.1:8002/health, logs in the logs folder)'
+Write-Host '  (internal: engine http://127.0.0.1:8002, logs in the logs folder)'
