@@ -107,6 +107,10 @@ export interface OpsMetadata {
   workerProgress?: number;
   workerMessage?: string | null;
   workerError?: string | null;
+  /** Structured code from src/lib/jobErrors.ts; workerError keeps the detail. */
+  workerErrorCode?: string | null;
+  /** project:approval-stamp; one build per founder approval (see buildIdempotencyKey). */
+  idempotencyKey?: string | null;
   workerLogs?: string[];
   validationReport?: Record<string, unknown> | null;
   assetManifest?: WorkerAssetManifest | null;
@@ -212,6 +216,24 @@ export function mergeOpsMetadata(
   return base;
 }
 
+/**
+ * How many times one approval may be claimed. Every claim counts, including a
+ * re-claim after a lease expired because a worker died. A founder approval or
+ * re-queue resets the count (decision, dimensions and publish routes).
+ */
+export const WORKER_MAX_ATTEMPTS = 3;
+
+/**
+ * One founder approval authorises one build. The key is stable across lease
+ * re-claims of the same approval and changes whenever operations re-approve,
+ * re-queue or the client confirms new dimensions (all of which stamp
+ * reviewedAt or scaleConfirmation.at).
+ */
+export function buildIdempotencyKey(projectId: string, ops: OpsMetadata): string {
+  const stamp = ops.scaleConfirmation?.at || ops.reviewedAt || ops.submittedAt || "unapproved";
+  return `${projectId}:${stamp}`;
+}
+
 export function isWorkerClaimable(
   projectStatus: unknown,
   visualizationScope: unknown,
@@ -233,6 +255,9 @@ export function isWorkerClaimable(
   // A job paused for scale confirmation must never be re-claimed on the same
   // unconfirmed dimensions; a human has to supply verified values first.
   if (ops.workflowState === "NEEDS_SCALE_CONFIRMATION") return false;
+  // Retry limit: a job that has been claimed WORKER_MAX_ATTEMPTS times for the
+  // same approval waits for a human instead of looping.
+  if ((ops.attemptCount ?? 0) >= WORKER_MAX_ATTEMPTS) return false;
   if (ops.workflowState === "APPROVED_FOR_PROCESSING") {
     return true;
   }

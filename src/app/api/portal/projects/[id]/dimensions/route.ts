@@ -117,6 +117,8 @@ export async function POST(
       approvedFloorToFloorMeters:
         floorToFloorMeters ?? ops.approvedFloorToFloorMeters ?? null,
       workerId: null,
+      attemptCount: 0,
+      workerErrorCode: null,
       runId: null,
       leaseExpiresAt: null,
       workerStage: "APPROVED_FOR_WORKER",

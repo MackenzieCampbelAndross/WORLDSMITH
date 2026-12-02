@@ -15,6 +15,20 @@ const json = (body: unknown, status = 200) =>
 // by the same shared secret the portal uses outbound, and it writes with the
 // service role because no client session is present to authorise the change.
 export async function POST(request: Request) {
+  // Trigger path B (engine intake Build -> Deliver) is retired: it built
+  // without claiming the project, so it could race the worker. The worker API
+  // (/api/worker/jobs/*) is the only build path. Set
+  // LEGACY_ENGINE_DELIVERY=enabled to bring this endpoint back (rollback).
+  if (process.env.LEGACY_ENGINE_DELIVERY?.trim() !== "enabled") {
+    return json(
+      {
+        message:
+          "Engine delivery is retired. Builds are claimed and published through /api/worker/jobs/*.",
+        errorCode: "LEGACY_PATH_DISABLED",
+      },
+      410,
+    );
+  }
   const secret = process.env.PRODUCTION_BACKEND_SECRET?.trim();
   if (!secret) {
     return json({ message: "Delivery signing isn't configured on the portal." }, 503);

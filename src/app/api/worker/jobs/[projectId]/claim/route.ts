@@ -1,3 +1,4 @@
+import { buildQueueMode } from "@/lib/buildQueue";
 import { jsonNoStore, verifyWorkerSignature } from "@/lib/serverAuth";
 import {
   createServiceSupabase,
@@ -5,6 +6,8 @@ import {
   upsertProcessingJob,
 } from "@/lib/supabaseRest";
 import {
+  WORKER_MAX_ATTEMPTS,
+  buildIdempotencyKey,
   extractOpsMetadata,
   isWorkerClaimable,
   mergeOpsMetadata,
@@ -17,6 +20,13 @@ export async function POST(
   const raw = Buffer.from(await request.arrayBuffer());
   const auth = await verifyWorkerSignature(request, raw);
   if (!auth.ok) return auth.response;
+
+  if (buildQueueMode() === "jobs") {
+    return jsonNoStore(
+      { message: "Builds are claimed by the desktop admin app (BUILD_QUEUE=jobs).", errorCode: "LEASE_LOST" },
+      409,
+    );
+  }
 
   const { projectId } = await context.params;
   let body: Record<string, unknown>;
@@ -58,9 +68,13 @@ export async function POST(
   }
 
   if (!isWorkerClaimable(project.status, project.visualization_scope)) {
+    const exhausted = (ops.attemptCount ?? 0) >= WORKER_MAX_ATTEMPTS;
     return jsonNoStore(
       {
-        message: `Project is not claimable in state '${ops.workflowState}' (${project.status}).`,
+        message: exhausted
+          ? `Project has been claimed ${ops.attemptCount} times for this approval (limit ${WORKER_MAX_ATTEMPTS}); re-approve it in operations to try again.`
+          : `Project is not claimable in state '${ops.workflowState}' (${project.status}).`,
+        errorCode: exhausted ? "ATTEMPTS_EXHAUSTED" : undefined,
       },
       409,
     );
@@ -77,6 +91,7 @@ export async function POST(
       workerId,
       runId,
       attemptCount,
+      idempotencyKey: buildIdempotencyKey(projectId, ops),
       leaseExpiresAt,
       lastHeartbeatAt: now.toISOString(),
       workerStage: "WORKER_CLAIMED",
@@ -91,17 +106,36 @@ export async function POST(
     "ASSETS_RECEIVED",
   );
 
-  const { error: updErr } = await sb
+  // Atomic claim: compare-and-set on the row version we just read. Two workers
+  // that both saw the project as claimable race here; Postgres applies the
+  // first UPDATE, the second matches zero rows (updated_at moved on) and gets
+  // 409. Without this both would "claim" and both would build.
+  let claimQuery = sb
     .from("projects")
     .update({
       status: "ASSETS_RECEIVED",
       visualization_scope: nextScope,
       updated_at: now.toISOString(),
     })
-    .eq("id", projectId);
+    .eq("id", projectId)
+    .eq("status", String(project.status));
+  claimQuery =
+    project.updated_at == null
+      ? claimQuery.is("updated_at", null)
+      : claimQuery.eq("updated_at", String(project.updated_at));
+  const { data: claimedRows, error: updErr } = await claimQuery.select("id");
 
   if (updErr) {
     return jsonNoStore({ message: "Failed to record job claim.", detail: updErr.message }, 502);
+  }
+  if (!claimedRows || claimedRows.length === 0) {
+    return jsonNoStore(
+      {
+        message: "Another worker claimed this project first.",
+        errorCode: "LEASE_LOST",
+      },
+      409,
+    );
   }
 
   await upsertProcessingJob(sb, {

@@ -4,6 +4,7 @@ import {
   recordProjectActivity,
   upsertProcessingJob,
 } from "@/lib/supabaseRest";
+import { normaliseJobErrorCode } from "@/lib/jobErrors";
 import { extractOpsMetadata, mergeOpsMetadata } from "@/lib/workflow";
 
 export async function POST(
@@ -31,6 +32,8 @@ export async function POST(
   const message = typeof body.message === "string" ? body.message.trim() : null;
   const errorText = typeof body.error === "string" ? body.error.trim() : null;
   const appendLogs = Array.isArray(body.logs) ? body.logs.map(String) : [];
+  // Structured code (src/lib/jobErrors.ts). Older workers send none: INTERNAL.
+  const errorCode = normaliseJobErrorCode(body.errorCode);
 
   const sb = createServiceSupabase(auth.serviceKey);
   const { data: project, error } = await sb
@@ -86,6 +89,7 @@ export async function POST(
         workerStageLabel: "Awaiting verified building dimensions",
         workerProgress: 40,
         workerError: null,
+        workerErrorCode: "SCALE_UNCONFIRMED",
         workerMessage: reason,
         scaleProposal: proposal,
         workerLogs: [
@@ -145,7 +149,8 @@ export async function POST(
         workerStageLabel: "Processing failed",
         workerProgress: ops.workerProgress ?? 0,
         workerError: reason,
-        workerLogs: [...logs, `[${nowIso}] ERROR: ${reason}`],
+        workerErrorCode: errorCode,
+        workerLogs: [...logs, `[${nowIso}] ERROR ${errorCode}: ${reason}`],
       },
       "REVIEWING",
     );
@@ -176,7 +181,13 @@ export async function POST(
       eventType: "worker_failed",
     });
 
-    return jsonNoStore({ ok: true, projectId, status: "REVIEWING", workflowState: "FAILED" });
+    return jsonNoStore({
+      ok: true,
+      projectId,
+      status: "REVIEWING",
+      workflowState: "FAILED",
+      errorCode,
+    });
   }
 
   const leaseExpiresAt = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
@@ -193,6 +204,7 @@ export async function POST(
       workerProgress: progress,
       workerMessage: message,
       workerError: null,
+      workerErrorCode: null,
       workerLogs: logs,
     },
     "PROCESSING",

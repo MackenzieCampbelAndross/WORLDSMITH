@@ -1,3 +1,4 @@
+import { SCENES_BUCKET, buildQueueMode, isUuid } from "@/lib/buildQueue";
 import { siteBase } from "@/lib/delivery";
 import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
 import {
@@ -46,23 +47,71 @@ export async function POST(
   const now = new Date().toISOString();
 
   if (action === "publish") {
-    const glbPath = ops.assetManifest?.glbPath || world?.glb_path || "";
-    if (!glbPath) {
-      return jsonNoStore(
-        { message: "Cannot publish: no reconstructed scene.glb asset has been uploaded yet." },
-        422,
-      );
+    // Scene versions (BUILD_QUEUE=jobs, or an explicit sceneVersionId): the
+    // database publishes the immutable candidate, enforcing the quality gate
+    // and its written-override rule, and supersedes the previous version.
+    type PublishedScene = { id: string; glb_path: string | null; version: number; quality_override: unknown };
+    let publishedScene = null as PublishedScene | null;
+    if (buildQueueMode() === "jobs" || isUuid(body.sceneVersionId)) {
+      let sceneVersionId = isUuid(body.sceneVersionId) ? body.sceneVersionId : null;
+      if (!sceneVersionId) {
+        const { data: candidate } = await sb
+          .from("scene_versions")
+          .select("id")
+          .eq("project_id", projectId)
+          .eq("status", "candidate")
+          .order("version", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        sceneVersionId = (candidate as { id?: string } | null)?.id ?? null;
+      }
+      if (!sceneVersionId) {
+        return jsonNoStore({ message: "Cannot publish: this project has no candidate scene version." }, 422);
+      }
+      const overrideReason = typeof body.overrideReason === "string" ? body.overrideReason.trim() : null;
+      const { data: scene, error: pubErr } = await sb.rpc("publish_scene_version", {
+        p_scene_version_id: sceneVersionId,
+        p_override_reason: overrideReason || null,
+        p_published_by: auth.ctx.userId,
+      });
+      if (pubErr || !scene) {
+        return jsonNoStore(
+          { message: pubErr?.message ?? "The scene version could not be published.", errorCode: "QUALITY_GATE_FAILED" },
+          422,
+        );
+      }
+      publishedScene = scene as PublishedScene;
+      if (publishedScene?.glb_path) {
+        const { data: signedScene } = await sb.storage
+          .from(SCENES_BUCKET)
+          .createSignedUrl(publishedScene.glb_path, 60);
+        if (!signedScene?.signedUrl) {
+          return jsonNoStore({ message: "Published, but scene.glb is missing from the scenes bucket." }, 422);
+        }
+      }
     }
 
-    // Verify GLB exists in private project-files storage bucket
-    const { data: signed, error: signErr } = await sb.storage
-      .from(PROJECT_FILES_BUCKET)
-      .createSignedUrl(glbPath, 60);
-    if (signErr || !signed?.signedUrl) {
-      return jsonNoStore(
-        { message: "Cannot publish: reconstructed scene.glb is missing from storage." },
-        422,
-      );
+    const glbPath = publishedScene
+      ? ""
+      : ops.assetManifest?.glbPath || world?.glb_path || "";
+    if (!publishedScene) {
+      if (!glbPath) {
+        return jsonNoStore(
+          { message: "Cannot publish: no reconstructed scene.glb asset has been uploaded yet." },
+          422,
+        );
+      }
+
+      // Verify GLB exists in private project-files storage bucket
+      const { data: signed, error: signErr } = await sb.storage
+        .from(PROJECT_FILES_BUCKET)
+        .createSignedUrl(glbPath, 60);
+      if (signErr || !signed?.signedUrl) {
+        return jsonNoStore(
+          { message: "Cannot publish: reconstructed scene.glb is missing from storage." },
+          422,
+        );
+      }
     }
 
     const origin = siteBase(request);
@@ -76,7 +125,9 @@ export async function POST(
     const worldValues = {
       project_id: projectId,
       status: "ready",
-      glb_path: glbPath,
+      // A scene_version lives in the `scenes` bucket; viewers resolve it from
+      // scene_versions (Phase 7), so the legacy project-files path is cleared.
+      glb_path: publishedScene ? null : glbPath,
       share_slug: slug,
       world_url: shareUrl,
       embed_url: embedUrl,
@@ -153,6 +204,9 @@ export async function POST(
       status: "COMPLETED",
       workflowState: "PUBLISHED",
       world: worldValues,
+      sceneVersion: publishedScene
+        ? { id: publishedScene.id, version: publishedScene.version, override: publishedScene.quality_override ?? null }
+        : null,
     });
   }
 
@@ -175,6 +229,8 @@ export async function POST(
       qaReviewedAt: now,
       qaNotes: reason,
       rejectionReason: isRequeue ? null : reason,
+      // A re-queue is a new approval: reset the retry budget.
+      ...(isRequeue ? { attemptCount: 0, workerErrorCode: null } : {}),
       leaseExpiresAt: null,
       workerStage: isRequeue ? "APPROVED_FOR_WORKER" : "QA_FAILED",
       workerStageLabel: isRequeue

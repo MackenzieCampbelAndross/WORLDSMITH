@@ -1,4 +1,5 @@
 import { buildProductionPayload } from "@/lib/productionPayload";
+import { buildQueueMode } from "@/lib/buildQueue";
 import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
 import {
   createServiceSupabase,
@@ -168,6 +169,9 @@ export async function POST(
           floorToFloorMeters: floorToFloorOverride ?? null,
           numFloors: floorsOverride ?? Math.max(1, Number(project.floors ?? 1) || 1),
         },
+        // A new approval gets a fresh retry budget (WORKER_MAX_ATTEMPTS).
+        attemptCount: 0,
+        workerErrorCode: null,
         workerId: null,
         runId: null,
         leaseExpiresAt: null,
@@ -194,6 +198,29 @@ export async function POST(
       return jsonNoStore({ message: "Could not approve project.", detail: updErr.message }, 502);
     }
 
+    // BUILD_QUEUE=jobs: the approval also becomes a build_jobs row that the
+    // desktop admin app claims atomically. Idempotent per approval stamp.
+    let buildJobId: string | null = null;
+    if (buildQueueMode() === "jobs") {
+      const { data: job, error: enqueueErr } = await sb.rpc("enqueue_build_job", {
+        p_project_id: projectId,
+        p_renderer: body.renderer === "ue5" ? "ue5" : "threejs",
+        p_approval_stamp: now,
+        p_settings: (nextScope as { ops?: unknown }).ops ?? {},
+      });
+      if (enqueueErr) {
+        return jsonNoStore(
+          {
+            message:
+              "Approved, but the build queue refused the job. Is the build_jobs migration applied, and is another build of this project still running?",
+            detail: enqueueErr.message,
+          },
+          502,
+        );
+      }
+      buildJobId = (job as { id?: string } | null)?.id ?? null;
+    }
+
     await upsertProcessingJob(sb, {
       projectId,
       status: "queued",
@@ -216,6 +243,7 @@ export async function POST(
       projectId,
       status: "REVIEWING",
       workflowState: "APPROVED_FOR_PROCESSING",
+      buildJobId,
     });
   }
 
