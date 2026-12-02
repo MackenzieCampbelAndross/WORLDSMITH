@@ -423,7 +423,7 @@ export default function OpsProjectDetailPage() {
                 max={6}
                 value={floorHeightInput}
                 onChange={(e) => setFloorHeightInput(e.target.value)}
-                placeholder="2.8"
+                placeholder="Engine default 2.8"
                 className="mt-1 h-9 w-full rounded-[7px] border border-black/[0.12] px-2.5 font-body text-[12.5px]"
               />
             </div>

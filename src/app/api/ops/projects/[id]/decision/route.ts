@@ -57,6 +57,28 @@ export async function POST(
       );
     }
 
+    // A value the founder typed must either be used or refused: silently
+    // falling back to the client's figures would build the wrong model.
+    const invalid = (
+      [
+        ["planWidthMeters", "Width", 2, 100],
+        ["planLengthMeters", "Length", 2, 100],
+        ["floors", "Floors", 1, 5],
+        ["floorToFloorMeters", "Storey height", 2.2, 6],
+      ] as const
+    ).find(([key, , min, max]) => {
+      const value = body[key];
+      if (value === undefined || value === null || value === "") return false;
+      return typeof value !== "number" || !Number.isFinite(value) || value < min || value > max;
+    });
+    if (invalid) {
+      const [, label, min, max] = invalid;
+      return jsonNoStore(
+        { message: `${label} must be a number between ${min} and ${max}. Nothing was saved.` },
+        400,
+      );
+    }
+
     const widthOverride =
       typeof body.planWidthMeters === "number" &&
       Number.isFinite(body.planWidthMeters) &&
