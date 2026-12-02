@@ -106,3 +106,51 @@ approval stamp.
 `propertyai/legacy/` (no references found; AUDIT.md section 4). The gitignored
 `backend/.env` on the laptop is not tracked, so it stays at
 `propertyai/backend/.env` when the branch is checked out.
+
+## D-013 Phase 2 and Phase 3 commits are not separately runnable
+
+The engine split (Phase 2, propertyai `a472d7b`) imports `engine/contracts.py`
+and the schema files that were committed with Phase 3 (`ac161bf`), because
+the split pipeline writes plan.json and scene_spec.json. Check out `ac161bf`
+or later to run the split engine. Rolling back only Phase 3 means rolling back
+Phase 2 too.
+
+## D-014 The desktop app uses the staff JWT, never a service key
+
+The app signs in with Supabase email/password using the publishable key, then
+checks `profiles.role` is staff, founder or admin (the RPCs check again with
+`require_staff_or_service()`). Job state moves through the RPCs directly.
+Anything that needs the service role (signing source download URLs, signing
+upload URLs, copying job state onto `projects`, publishing) goes through the
+website's `/api/admin/jobs/*` and `/api/ops/projects/*/publish` routes, which
+hold the key server-side. Settings refuse any `sb_secret_` or `service_role`
+key outright.
+
+## D-015 Sidecar over stdio, not local HTTP
+
+Newline-delimited JSON on the child's stdin/stdout. No port is opened, so
+nothing else on the machine can drive the engine, and there is no port clash
+with the engine's FastAPI server (:8002) if that is also running. Engine
+prints are redirected to stderr, which the app writes to its log.
+
+## D-016 The engine is not bundled into the installer
+
+The engine needs OpenCV, PaddleOCR and its own venv (several GB with GPU
+wheels). The app launches `python sidecar.py` from the engine folder and
+python executable set in Settings. Only contracts, Blender scripts and UE5
+scripts are packaged as extra resources. Bundling a frozen engine is
+remaining work.
+
+## D-017 A build whose quality gate fails still becomes a candidate
+
+`complete_build_job` requires geometry validation to pass (else nothing is
+recorded). The visual quality gate result is stored on the candidate; a failed
+gate blocks publish unless a staff member writes an override reason (D-009).
+This keeps the evidence for review instead of discarding the build.
+
+## D-018 Desktop version policy from website env
+
+`GET /api/admin/desktop-version` returns `DESKTOP_MIN_VERSION` (default
+0.1.0), `DESKTOP_LATEST_VERSION` and `DESKTOP_DOWNLOAD_URL`. An older app
+refuses to claim jobs. No auto-download: electron-updater would need a
+release feed and code signing that do not exist yet.
