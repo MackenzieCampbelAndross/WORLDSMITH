@@ -123,4 +123,31 @@ do $$ declare j public.build_jobs; s public.scene_versions; begin
   end;
 end $$;
 
+-- UE5 premium path: its own queue, its own ready version alongside threejs.
+do $$ declare u public.build_jobs; t public.build_jobs; s public.scene_versions; n integer; begin
+  u := public.enqueue_build_job('10000000-0000-0000-0000-000000000001', 'ue5', 'premium-1');
+  if u.renderer <> 'ue5' then raise exception 'TEST FAILED: renderer %', u.renderer; end if;
+  -- A standard (threejs) worker never picks up a premium job.
+  for t in select * from public.claim_next_build_job('worker-std', 900, 'threejs') loop
+    if t.id = u.id then raise exception 'TEST FAILED: threejs claim took the ue5 job'; end if;
+  end loop;
+  select * into t from public.claim_next_build_job('worker-ue', 900, 'ue5');
+  if t.id is distinct from u.id then raise exception 'TEST FAILED: ue5 claim returned %', row_to_json(t); end if;
+  begin
+    perform public.complete_build_job(u.id, 'worker-ue', null, null, null, null, '{"passed": true}');
+    raise exception 'TEST FAILED: ue5 version without an artifact';
+  exception when check_violation then null;
+  end;
+  s := public.complete_build_job(u.id, 'worker-ue', 'bbbbbbbb-0000-0000-0000-000000000001', null,
+        'o/p/bbbbbbbb/thumbnail.webp', 'o/p/bbbbbbbb/validation.json', '{"passed": true, "renderer": "ue5"}',
+        'o/p/bbbbbbbb/scene_spec.json', '1.0.0', '{"passed": true}', 'o/p/bbbbbbbb/ue5_build.zip', 'packaged');
+  if s.renderer <> 'ue5' or s.glb_path is not null or s.ue5_delivery <> 'packaged' then
+    raise exception 'TEST FAILED: ue5 candidate %', row_to_json(s);
+  end if;
+  s := public.publish_scene_version(s.id);
+  select count(*) into n from public.scene_versions
+   where project_id = '10000000-0000-0000-0000-000000000001' and status = 'ready';
+  if n <> 2 then raise exception 'TEST FAILED: expected a ready threejs and a ready ue5 version, got %', n; end if;
+end $$;
+
 select 'build_jobs tests passed' as result;

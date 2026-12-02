@@ -119,6 +119,9 @@ async function deliver(sb: SupabaseClient, row: SceneRow): Promise<DeliveredScen
 
 /** The ready scene versions of one project, signed. Caller must have checked access. */
 export async function resolveReadyScenes(sb: SupabaseClient, projectId: string): Promise<SceneDelivery> {
+  // Rollback switch: SCENE_VERSION_DELIVERY=off makes every page use the
+  // legacy worlds.glb_path again without touching any data.
+  if ((process.env.SCENE_VERSION_DELIVERY ?? "").trim().toLowerCase() === "off") return { primary: null, ue5: null };
   const { data, error } = await sb
     .from("scene_versions")
     .select("id,version,renderer,status,glb_path,thumbnail_path,ue5_artifact_path,ue5_delivery,published_at,storage_bucket")

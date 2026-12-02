@@ -154,3 +154,77 @@ This keeps the evidence for review instead of discarding the build.
 0.1.0), `DESKTOP_LATEST_VERSION` and `DESKTOP_DOWNLOAD_URL`. An older app
 refuses to claim jobs. No auto-download: electron-updater would need a
 release feed and code signing that do not exist yet.
+
+## D-019 Glass is alpha-blended, not transmissive
+
+`KHR_materials_transmission` makes three.js render the opaque scene twice
+(a transmission pass), which took the worst room view from 196 to 374 draw
+calls, over the 300 budget. Glass is exported as an alpha-blended material
+(`alpha = max(0.08, 1 − 0.92 × transmission)`) and excluded from the bake.
+
+## D-020 Exposure is calibrated against Cycles, written into the GLB
+
+The viewer reads `extras.crestionRender.exposure = 2^(EV − 2.7)` and
+`environmentIntensity` (median interior irradiance, scaled). The constant was
+fitted on the villa spawn view so the harness matches the Cycles preview's
+mean brightness (VISUAL_QUALITY_REPORT.md). Legacy GLBs without the extras
+keep the viewer's existing presets.
+
+## D-021 The reference viewer harness stands in for "test on a laptop"
+
+The desktop app renders every build in a hidden Electron window using the same
+three.js version and render rules as the client viewer
+(`desktop/src/harness`). It measures draw calls, triangles, texture memory and
+frame time on the build machine's own GPU. A software renderer
+(SwiftShader, llvmpipe) always fails the frame-rate check, so a build made
+without a GPU can only be published with a written override.
+
+## D-022 KTX2 is not produced
+
+`toktx` (KTX-Software) is not installed on the build machine and cannot be
+installed from here. Textures stay WebP (EXT_texture_webp); geometry is
+meshopt-compressed. The quality gate records `ktx2: false` and keeps texture
+memory under budget instead. Adding KTX2 later is a change to
+`desktop/src/main/optimizeGlb.ts` only.
+
+## D-023 Phase 7 signs scene versions on the server
+
+The `scenes` bucket is private and has no owner storage policies. Rather than
+adding storage policies (a production change), `GET /api/portal/projects/[id]/scene`
+checks ownership or staff and returns short-lived signed URLs for the latest
+`ready` version. `/api/w/[slug]` does the same for share links. Both fall
+back to `worlds.glb_path`, so legacy worlds keep working and turning the
+feature off is a matter of not publishing scene versions.
+
+## D-024 Creston-built GLBs keep their authored materials in the viewer
+
+`DeliveredWorld` refines legacy engine materials by name. A GLB carrying
+`extras.crestionRender` was authored in Blender with full PBR maps, so the
+viewer only sets anisotropy, uses the per-material lightmap page, includes trim
+in the bake, and applies the GLB's tone mapping and exposure while the bake is
+on. Turning the bake off (the evening preset) returns to the viewer's own
+lighting. Legacy GLBs take the old path unchanged.
+
+## D-025 UE5 imports the Blender GLB, not the raw scene_spec
+
+The premium scene must be geometrically identical to the published web
+scene. `ue5/creston_import.py` imports the Blender-built `scene.glb` (same
+walls, openings, trim, furniture and materials) and adds only Unreal
+lighting, cameras and post-processing, all derived from `scene_spec.json` and
+the GLB's render extras. The import is checked against the plan footprint;
+the coordinate mapping is chosen from the imported bounds instead of
+assumed, because importers differ between engine versions.
+
+## D-026 Premium builds have their own queue and no visual gate
+
+`claim_next_build_job(..., 'ue5')` only returns premium jobs, and the desktop
+app checks the Unreal pin only for them, so a missing or wrong Unreal never
+blocks a standard build. There is no automated visual gate for UE5 renders:
+the geometry already passed the standard gate, and Unreal lighting is
+reviewed by a person before publish (RUNBOOK.md R-6).
+
+## D-027 Draft tier is for iteration, not publishing
+
+At the draft tier (512 px tiles, CPU bake) the denoiser residual stays above
+the bake-clean threshold, so the gate fails it. That is intended: publishable
+builds use the standard tier (1024 px, 256 samples) on the build machine's GPU.

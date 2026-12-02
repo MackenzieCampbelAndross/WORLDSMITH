@@ -80,3 +80,12 @@ test("a missing GLB is not deliverable, and a missing table means legacy deliver
   const legacy = await resolveReadyScenes(fakeSupabase([], { tableError: { message: "relation does not exist" } }), P);
   assert.deepEqual(legacy, { primary: null, ue5: null });
 });
+
+test("SCENE_VERSION_DELIVERY=off falls back to legacy delivery", async () => {
+  process.env.SCENE_VERSION_DELIVERY = "off";
+  try {
+    assert.deepEqual(await resolveReadyScenes(fakeSupabase([row({})]), P), { primary: null, ue5: null });
+  } finally {
+    delete process.env.SCENE_VERSION_DELIVERY;
+  }
+});
