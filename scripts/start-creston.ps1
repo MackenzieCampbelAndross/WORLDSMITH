@@ -209,7 +209,7 @@ if (-not $NoWorker) {
   $venvPy = Join-Path $Engine 'gpu_venv\Scripts\python.exe'
   $wpy = if (Test-Path $venvPy) { $venvPy } else { $python }
   $wlog = Join-Path $Logs 'worker.log'
-  $wp = Start-Process -FilePath $wpy -ArgumentList @('worker.py', '--poll', '--portal-url', $Website) `
+  $wp = Start-Process -FilePath $wpy -ArgumentList @('-u', 'worker.py', '--poll', '--portal-url', $Website) `
     -WorkingDirectory $Engine -WindowStyle Hidden -RedirectStandardOutput $wlog -RedirectStandardError "$wlog.err" -PassThru
   Start-Sleep -Seconds 4
   if (Get-Process -Id $wp.Id -ErrorAction SilentlyContinue) { Write-Ok "worker running (process $($wp.Id), log $wlog)" }
