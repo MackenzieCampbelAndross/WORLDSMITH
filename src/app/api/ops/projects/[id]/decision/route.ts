@@ -1,10 +1,10 @@
-import { buildProductionPayload } from "@/lib/productionPayload";
-import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
+import { buildProductionPayload } from "@/lib/production-payload";
+import { jsonNoStore, requireStaff } from "@/lib/server-auth";
 import {
   createServiceSupabase,
   recordProjectActivity,
   upsertProcessingJob,
-} from "@/lib/supabaseRest";
+} from "@/lib/supabase-rest";
 import { extractOpsMetadata, mergeOpsMetadata } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;

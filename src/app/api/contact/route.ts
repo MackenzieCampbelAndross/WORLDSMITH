@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { validateEnquiry } from "@/lib/contact";
-import { sendEnquiryMail } from "@/lib/enquiryEmail";
-import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { sendEnquiryMail } from "@/lib/enquiry-email";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const MAX_BODY_LENGTH = 16_384;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth } from "@/components/auth/provider";
 import { getSupabaseClient } from "@/lib/supabase";
 
 interface OpsSessionState {

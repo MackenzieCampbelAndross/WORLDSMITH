@@ -2,8 +2,8 @@
 
 import React, { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/auth-provider";
-import { PortalShell } from "@/components/portal/PortalShell";
+import { useAuth } from "@/components/auth/provider";
+import { PortalShell } from "@/components/portal/shell";
 import { getSupabaseClient } from "@/lib/supabase";
 
 const PortalFallback = () => (

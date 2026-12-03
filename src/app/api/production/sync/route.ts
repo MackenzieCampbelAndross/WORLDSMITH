@@ -1,5 +1,5 @@
-import { authenticateRequest, jsonNoStore } from "@/lib/serverAuth";
-import { createServiceSupabase } from "@/lib/supabaseRest";
+import { authenticateRequest, jsonNoStore } from "@/lib/server-auth";
+import { createServiceSupabase } from "@/lib/supabase-rest";
 import { extractOpsMetadata, OPS_STATE_LABELS } from "@/lib/workflow";
 
 /**

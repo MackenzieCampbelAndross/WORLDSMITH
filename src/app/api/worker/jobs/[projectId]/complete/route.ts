@@ -1,10 +1,10 @@
-import { jsonNoStore, verifyWorkerSignature } from "@/lib/serverAuth";
+import { jsonNoStore, verifyWorkerSignature } from "@/lib/server-auth";
 import {
   createServiceSupabase,
   PROJECT_FILES_BUCKET,
   recordProjectActivity,
   upsertProcessingJob,
-} from "@/lib/supabaseRest";
+} from "@/lib/supabase-rest";
 import {
   extractOpsMetadata,
   mergeOpsMetadata,

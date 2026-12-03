@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SUPABASE_URL } from "@/lib/supabaseConfig";
+import { SUPABASE_URL } from "@/lib/supabase-config";
 
 type Row = Record<string, unknown>;
 

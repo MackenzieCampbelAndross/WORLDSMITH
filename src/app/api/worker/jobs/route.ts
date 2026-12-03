@@ -1,6 +1,6 @@
-import { buildProductionPayload } from "@/lib/productionPayload";
-import { jsonNoStore, verifyWorkerSignature } from "@/lib/serverAuth";
-import { createServiceSupabase } from "@/lib/supabaseRest";
+import { buildProductionPayload } from "@/lib/production-payload";
+import { jsonNoStore, verifyWorkerSignature } from "@/lib/server-auth";
+import { createServiceSupabase } from "@/lib/supabase-rest";
 import { extractOpsMetadata, isWorkerClaimable } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;

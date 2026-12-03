@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { AuthProvider } from "@/components/auth-provider";
-import { AuthExperience } from "@/components/AuthExperience";
+import { AuthProvider } from "@/components/auth/provider";
+import { AuthExperience } from "@/components/auth/overlay";
 import "./globals.css";
 
 const spaceGrotesk = localFont({

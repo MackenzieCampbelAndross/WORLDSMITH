@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/auth-provider";
-import { LoadingBlock } from "@/components/portal/EmptyState";
+import { useAuth } from "@/components/auth/provider";
+import { LoadingBlock } from "@/components/portal/empty-state";
 import { formatDate } from "@/lib/format";
 import {
   saveNotificationPrefs,

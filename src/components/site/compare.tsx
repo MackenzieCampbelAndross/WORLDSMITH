@@ -1,0 +1,54 @@
+"use client";
+
+import Image from "next/image";
+import { motion } from "motion/react";
+import { Chip } from "@/components/ui/chip";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { COMPARE } from "@/content/editorial";
+import { DUR, EASE } from "@/lib/ease";
+import { useLanding } from "./context";
+
+/** §2.5 Plan / Place: the hero's first and last frames as a V5-style before/after diptych. */
+export function Compare() {
+  const { reduced } = useLanding();
+  // Cards wipe down into view; reduced motion gets a plain fade.
+  const wipe = {
+    hidden: reduced ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" },
+    shown: { ...(reduced ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)" }), transition: { duration: DUR.reveal / 1000, ease: EASE.expo } },
+  };
+
+  return (
+    <section id="compare" data-tone="light" className="relative bg-paper px-(--gutter) py-(--section-pad) text-ink">
+      <Eyebrow tone="light" className="text-stone">
+        {COMPARE.eyebrow}
+      </Eyebrow>
+      <h2 className="mt-5 font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
+        {COMPARE.heading.map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
+      </h2>
+
+      {/* Observed on the grid, not the cards: Chrome reports a fully clipped element as never intersecting.
+          Re-keyed on `reduced` so `initial` matches the preference that loads after hydration. */}
+      <motion.div
+        key={String(reduced)}
+        initial="hidden"
+        whileInView="shown"
+        viewport={{ once: true, amount: 0.35 }}
+        transition={{ staggerChildren: 0.12 }}
+        className="mt-[clamp(28px,5vh,56px)] grid gap-3 desk:grid-cols-2 desk:gap-[0.8vw]"
+      >
+        {COMPARE.cards.map((card, i) => (
+          <motion.figure key={card.chip} variants={wipe} className="relative aspect-[3/2] overflow-hidden rounded-[14px] bg-vellum">
+            <Image src={card.image.src} alt={card.image.alt} fill sizes="(min-width: 900px) 49vw, 100vw" className="object-cover" />
+            <Chip variant={i === 0 ? "light" : "signal"} className="absolute left-[max(12px,1vw)] top-[max(12px,1vw)] font-semibold tracking-[0.14em]">
+              {card.chip}
+            </Chip>
+          </motion.figure>
+        ))}
+      </motion.div>
+    </section>
+  );
+}

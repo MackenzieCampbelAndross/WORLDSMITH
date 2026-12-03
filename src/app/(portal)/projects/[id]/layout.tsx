@@ -3,10 +3,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { useAuth } from "@/components/auth-provider";
-import { LoadingBlock } from "@/components/portal/EmptyState";
-import { ProjectWorkspaceProvider } from "@/components/portal/ProjectWorkspaceContext";
-import { StatusPill } from "@/components/portal/StatusPill";
+import { useAuth } from "@/components/auth/provider";
+import { LoadingBlock } from "@/components/portal/empty-state";
+import { ProjectWorkspaceProvider } from "@/components/portal/workspace-context";
+import { StatusPill } from "@/components/portal/status-pill";
 import { formatRelative } from "@/lib/format";
 import { fetchProject, type Project } from "@/lib/portal";
 

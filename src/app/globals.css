@@ -6,16 +6,66 @@
   --font-instrument-serif: var(--font-instrument-serif), serif;
 }
 
+/* Landing design tokens (spec §3.1, §3.4). `static` emits every variable so inline
+   styles and JS can read them, not only the utilities Tailwind finds in source.
+   Utilities: bg-ink, text-paper, text-signal, border-line-d, ease-expo, desk:… (>=900px). */
+@theme static {
+  --color-ink: #0b100d;
+  --color-ink-2: #121712;
+  --color-forest: #1f5e44;
+  --color-paper: #ecece2;
+  --color-vellum: #f0ede3;
+  --color-sand: #c7b59e;
+  --color-signal: #9fe8c4; /* only accent; dark surfaces only (1.2:1 on paper) */
+  --color-mint: #d0e5d3;
+  --color-stone: #5f5f56;
+  --color-timber: #b98a5e;
+  --color-error: #cf9585;
+  --color-line-d: rgba(236, 236, 226, 0.14);
+  --color-line-l: rgba(11, 16, 13, 0.12);
+  --color-glass-l: rgba(240, 237, 227, 0.86);
+  --color-glass-d: rgba(11, 16, 13, 0.62);
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+
+  --breakpoint-desk: 900px;
+}
+
+/* Layout tokens (spec §3.3) and the tone-driven progress colour (spec §2.0).
+   z-index ladder: HUD 10 · stage overlays 20 · nav 40 · progress 41 · drawer 45 ·
+   free roam 60 · loader 90 · auth 100. */
+:root {
+  --gutter: clamp(16px, 2.2vw, 40px);
+  --inset: clamp(16px, 5vw, 88px);
+  --stack-bottom: 7svh;
+  --section-pad: clamp(64px, 10vh, 140px);
+  --progress: var(--color-forest);
+}
+
+:root[data-tone="dark"] {
+  --progress: var(--color-signal);
+}
+
+/* Frosted surfaces (spec §3.1). Prefixed for Safari 16. */
+@utility glass-l {
+  background-color: var(--color-glass-l);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+@utility glass-d {
+  background-color: var(--color-glass-d);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
 @layer base {
   :root {
     --bg-primary: #1f5e44;
-    --bg-paper: #ecece2;
     --fg-primary: #f0f1e6;
-    --fg-muted: #a8cebc;
-    --fg-dim: rgba(240, 241, 230, 0.65);
-    --line-subtle: rgba(168, 206, 188, 0.22);
-    --line-active: #d0e5d3;
-    --btn-surface: #25231b;
     --paper-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
     --wordmark-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='wordmarkNoise' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23wordmarkNoise)' opacity='0.13'/%3E%3C/svg%3E");
   }
@@ -24,6 +74,11 @@
     background-color: var(--bg-primary);
     color: var(--fg-primary);
     font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Keep focused controls clear of the fixed nav pill (bottom 68px phone, 72px desktop). In base so scroll-m-* still wins. */
+  :where(a, button, input, select, textarea, [tabindex]) {
+    scroll-margin-block: 80px 24px;
   }
 }
 
@@ -55,14 +110,6 @@ body.portal-shell .font-cormorant {
   font-weight: 600;
 }
 
-@media (min-width: 1024px) {
-  .dashboard-preview-window {
-    width: min(88vw, 1200px, calc((100svh - 5rem) * 16 / 9)) !important;
-    height: auto !important;
-    aspect-ratio: 16 / 9;
-  }
-}
-
 .font-anton {
   font-family: var(--font-anton), sans-serif;
 }
@@ -82,11 +129,6 @@ body.portal-shell .font-cormorant {
   -webkit-text-fill-color: transparent;
 }
 
-/* Subtle architectural paper noise texture overlay */
-.paper-grain {
-  background-image: var(--paper-noise);
-}
-
 /* Original hero datum grid, shared by sections with section-specific line colours. */
 .grid-lines {
   --grid-line-color: rgba(168, 206, 188, 0.07);
@@ -102,110 +144,6 @@ body.portal-shell .font-cormorant {
   .grid-lines {
     background-size: calc(100% / 10) 100%;
   }
-}
-
-/* Quiet signal pulses travelling along the schematic's existing connections. */
-@keyframes diagramSignal {
-  0% {
-    stroke-dashoffset: 1;
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.95;
-  }
-  72% {
-    opacity: 0.95;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-
-.diagram-signal {
-  stroke-dasharray: 0.045 0.955;
-  stroke-linecap: round;
-  animation: diagramSignal 9s linear infinite;
-  animation-delay: var(--signal-delay, 0s);
-  filter: drop-shadow(0 0 3px rgba(240, 241, 230, 0.35));
-  pointer-events: none;
-}
-
-.diagram-signal--reverse {
-  animation-direction: reverse;
-  animation-duration: 11s;
-}
-
-/* Curtain reveal animation */
-@keyframes curtainDrop {
-  0% {
-    transform: translateY(0%);
-  }
-  100% {
-    transform: translateY(105%);
-  }
-}
-
-/* Architectural linework draw & rise keyframes */
-@keyframes drawStroke {
-  0% {
-    stroke-dashoffset: 1200;
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.7;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-
-@keyframes riseStructure {
-  0% {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes emergeDetail {
-  0% {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-draw-site {
-  stroke-dasharray: 1200;
-  animation: drawStroke 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-.animate-rise-b1 {
-  animation: riseStructure 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
-  opacity: 0;
-}
-
-.animate-rise-b2 {
-  animation: riseStructure 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
-  opacity: 0;
-}
-
-.animate-rise-b3 {
-  animation: riseStructure 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.0s forwards;
-  opacity: 0;
-}
-
-.animate-emerge-details {
-  animation: emergeDetail 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.3s forwards;
-  opacity: 0;
 }
 
 /* Showcase loading screen — the plan draws itself, then a composited sweep runs
@@ -294,11 +232,6 @@ body.portal-shell .font-cormorant {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  .diagram-signal {
-    animation: none !important;
-    opacity: 0 !important;
-  }
 }
 
 /* Authentication sheet: rises from the bottom, exits upward into the dashboard. */
@@ -375,21 +308,6 @@ html:has(body.portal-shell) {
   -webkit-text-fill-color: #f0f1e6;
   caret-color: #f0f1e6;
   transition: background-color 9999s ease-in-out 0s;
-}
-
-@keyframes authContentIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.auth-content-enter {
-  animation: authContentIn 480ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

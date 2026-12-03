@@ -2,10 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/components/auth-provider";
-import { LoadingBlock } from "@/components/portal/EmptyState";
+import { useAuth } from "@/components/auth/provider";
+import { LoadingBlock } from "@/components/portal/empty-state";
 import { fetchFullClientProfile, type FullClientProfile } from "@/lib/portal";
-import { ClientProfileView } from "@/components/portal/client-profile/ClientProfileView";
+import { ClientProfileView } from "@/components/portal/profile/view";
 
 const initialsFor = (first: string, last: string, email: string) => {
   const a = first.trim()[0] ?? email[0] ?? "C";

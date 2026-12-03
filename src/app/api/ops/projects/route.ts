@@ -1,5 +1,5 @@
-import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
-import { createServiceSupabase } from "@/lib/supabaseRest";
+import { jsonNoStore, requireStaff } from "@/lib/server-auth";
+import { createServiceSupabase } from "@/lib/supabase-rest";
 import { extractOpsMetadata } from "@/lib/workflow";
 
 export async function GET(request: Request) {

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FileLibrary } from "@/components/portal/FileLibrary";
+import { FileLibrary } from "@/components/portal/file-library";
 import { FILE_CATEGORIES } from "@/lib/portal";
 
 export default function ProjectSourcePage() {

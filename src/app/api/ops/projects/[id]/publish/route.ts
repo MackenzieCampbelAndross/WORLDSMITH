@@ -1,11 +1,11 @@
 import { siteBase } from "@/lib/delivery";
-import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
+import { jsonNoStore, requireStaff } from "@/lib/server-auth";
 import {
   createServiceSupabase,
   PROJECT_FILES_BUCKET,
   recordProjectActivity,
   upsertProcessingJob,
-} from "@/lib/supabaseRest";
+} from "@/lib/supabase-rest";
 import { extractOpsMetadata, mergeOpsMetadata } from "@/lib/workflow";
 
 export async function POST(

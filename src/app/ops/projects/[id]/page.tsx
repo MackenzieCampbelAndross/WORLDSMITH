@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import DeliveredWorld from "@/components/portal/DeliveredWorld";
+import DeliveredWorld from "@/components/portal/delivered-world";
 import { formatBytes, formatDate } from "@/lib/format";
 import { FURNISHING_STYLES, FURNISHING_STYLE_LABELS } from "@/lib/portal";
 import { getSupabaseClient } from "@/lib/supabase";
