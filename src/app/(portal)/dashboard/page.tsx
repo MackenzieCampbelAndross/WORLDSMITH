@@ -3,9 +3,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useAuth } from "@/components/auth-provider";
-import { EmptyState, LoadingBlock } from "@/components/portal/EmptyState";
-import { ProjectsTable } from "@/components/portal/ProjectsTable";
+import { useAuth } from "@/components/auth/provider";
+import { EmptyState, LoadingBlock } from "@/components/portal/empty-state";
+import { ProjectsTable } from "@/components/portal/projects-table";
 import { formatRelative } from "@/lib/format";
 import { fetchDashboard, type Activity, type DashboardData, type Project } from "@/lib/portal";
 import {
@@ -13,7 +13,7 @@ import {
   SUBMISSION_STAGES,
   isDeliveredStatus,
   submissionStageIndex,
-} from "@/lib/productionStatus";
+} from "@/lib/production-status";
 
 // High-precision green & neutral gradient palette for stages
 const PIPELINE_PALETTE = [

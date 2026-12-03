@@ -2,11 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { EmptyState, LoadingBlock } from "@/components/portal/EmptyState";
-import { StatusPill } from "@/components/portal/StatusPill";
-import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
+import { EmptyState, LoadingBlock } from "@/components/portal/empty-state";
+import { StatusPill } from "@/components/portal/status-pill";
+import { useProjectWorkspace } from "@/components/portal/workspace-context";
 import { fetchWorld, type World } from "@/lib/portal";
-import { STATUS_DESCRIPTIONS } from "@/lib/productionStatus";
+import { STATUS_DESCRIPTIONS } from "@/lib/production-status";
 
 export default function ProjectPresentationPage() {
   const { project } = useProjectWorkspace();

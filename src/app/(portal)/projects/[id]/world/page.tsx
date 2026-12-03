@@ -2,14 +2,14 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import DeliveredWorld from "@/components/portal/DeliveredWorld";
-import { LoadingBlock } from "@/components/portal/EmptyState";
-import { StatusPill } from "@/components/portal/StatusPill";
-import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
+import DeliveredWorld from "@/components/portal/delivered-world";
+import { LoadingBlock } from "@/components/portal/empty-state";
+import { StatusPill } from "@/components/portal/status-pill";
+import { useProjectWorkspace } from "@/components/portal/workspace-context";
 import { fetchWorld, saveProjectCover, type World } from "@/lib/portal";
 import { syncProductionStatus } from "@/lib/production";
-import { STATUS_DESCRIPTIONS } from "@/lib/productionStatus";
-import { useSignedUrls } from "@/lib/use-signed-urls";
+import { STATUS_DESCRIPTIONS } from "@/lib/production-status";
+import { useSignedUrls } from "@/lib/signed-urls";
 
 export default function ProjectWorldPage() {
   const { project, refresh } = useProjectWorkspace();

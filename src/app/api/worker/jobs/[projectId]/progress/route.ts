@@ -1,9 +1,9 @@
-import { jsonNoStore, verifyWorkerSignature } from "@/lib/serverAuth";
+import { jsonNoStore, verifyWorkerSignature } from "@/lib/server-auth";
 import {
   createServiceSupabase,
   recordProjectActivity,
   upsertProcessingJob,
-} from "@/lib/supabaseRest";
+} from "@/lib/supabase-rest";
 import { extractOpsMetadata, mergeOpsMetadata } from "@/lib/workflow";
 
 export async function POST(

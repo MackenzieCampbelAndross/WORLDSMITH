@@ -1,4 +1,4 @@
-import { SUPABASE_URL } from "@/lib/supabaseConfig";
+import { SUPABASE_URL } from "@/lib/supabase-config";
 
 const BUCKET = "project-files";
 const ASSET_TIMEOUT_MS = 60_000;

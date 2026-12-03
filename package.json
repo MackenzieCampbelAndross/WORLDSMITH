@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/contact.test.mjs"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
+    "animejs": "^4.5.0",
+    "motion": "^12.43.0",
     "next": "16.4.6",
     "nodemailer": "^10.2.1",
     "react": "19.3.0",

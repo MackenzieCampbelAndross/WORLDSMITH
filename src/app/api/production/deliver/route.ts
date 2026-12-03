@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { SUPABASE_URL } from "@/lib/supabaseConfig";
+import { SUPABASE_URL } from "@/lib/supabase-config";
 import { STAGE_TO_STATUS, deliverWorld, recordActivity, siteBase } from "@/lib/delivery";
 
 type Row = Record<string, unknown>;

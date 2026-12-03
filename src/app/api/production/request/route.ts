@@ -1,6 +1,6 @@
-import { buildProductionPayload } from "@/lib/productionPayload";
-import { authenticateRequest, jsonNoStore } from "@/lib/serverAuth";
-import { createServiceSupabase, recordProjectActivity, upsertProcessingJob } from "@/lib/supabaseRest";
+import { buildProductionPayload } from "@/lib/production-payload";
+import { authenticateRequest, jsonNoStore } from "@/lib/server-auth";
+import { createServiceSupabase, recordProjectActivity, upsertProcessingJob } from "@/lib/supabase-rest";
 import { mergeOpsMetadata } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;

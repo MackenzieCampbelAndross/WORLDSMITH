@@ -2,12 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/components/auth-provider";
-import { EmptyState, LoadingBlock } from "@/components/portal/EmptyState";
-import { ProjectCard } from "@/components/portal/ProjectCard";
+import { useAuth } from "@/components/auth/provider";
+import { EmptyState, LoadingBlock } from "@/components/portal/empty-state";
+import { ProjectCard } from "@/components/portal/project-card";
 import { fetchProjects, type Project } from "@/lib/portal";
-import { isDeliveredStatus } from "@/lib/productionStatus";
-import { useSignedUrls } from "@/lib/use-signed-urls";
+import { isDeliveredStatus } from "@/lib/production-status";
+import { useSignedUrls } from "@/lib/signed-urls";
 
 export default function ProjectsPage() {
   const { user } = useAuth();

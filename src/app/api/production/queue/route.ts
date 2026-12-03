@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { SUPABASE_URL } from "@/lib/supabaseConfig";
-import { buildProductionPayload } from "@/lib/productionPayload";
+import { SUPABASE_URL } from "@/lib/supabase-config";
+import { buildProductionPayload } from "@/lib/production-payload";
 import { isWorkerClaimable } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;

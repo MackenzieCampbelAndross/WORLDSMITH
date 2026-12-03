@@ -3,9 +3,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth } from "@/components/auth/provider";
 import { formatBytes } from "@/lib/format";
-import { inspectPlanFile, PLAN_EXTENSIONS, planFormatError } from "@/lib/planCheck";
+import { inspectPlanFile, PLAN_EXTENSIONS, planFormatError } from "@/lib/plan-check";
 import { submitProductionRequest } from "@/lib/production";
 import {
   createDraftProject,

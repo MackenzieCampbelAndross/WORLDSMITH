@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { LoadingBlock } from "@/components/portal/EmptyState";
-import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
-import { StatusPill } from "@/components/portal/StatusPill";
+import { LoadingBlock } from "@/components/portal/empty-state";
+import { useProjectWorkspace } from "@/components/portal/workspace-context";
+import { StatusPill } from "@/components/portal/status-pill";
 import { formatDate, formatRelative } from "@/lib/format";
 import { fetchProjectActivity, type Activity } from "@/lib/portal";
-import { STATUS_DESCRIPTIONS } from "@/lib/productionStatus";
+import { STATUS_DESCRIPTIONS } from "@/lib/production-status";
 
 export default function ProjectOverviewPage() {
   const { project } = useProjectWorkspace();
