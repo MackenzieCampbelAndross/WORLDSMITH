@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { BuildJob, LogLine, QualityResult, SceneVersion, Settings } from "../shared/types";
+import type { BuildJob, LogLine, OpsDecisionProject, QualityResult, SceneVersion, Settings } from "../shared/types";
 import type { UpdateStatus, VersionCheck } from "../preload/api";
 import { publishState } from "./quality";
 import { supabaseFor } from "./supabase";
 
-type View = "jobs" | "settings" | "log";
+type View = "jobs" | "decisions" | "settings" | "log";
 const bridge = () => window.creston;
 
 export function App() {
@@ -32,9 +32,9 @@ export function App() {
     <div className="shell">
       <nav>
         <strong style={{ marginBottom: 12 }}>Creston Admin</strong>
-        {(["jobs", "log", "settings"] as View[]).map((v) => (
+        {(["jobs", "decisions", "log", "settings"] as View[]).map((v) => (
           <button key={v} className={view === v ? "active" : ""} onClick={() => setView(v)}>
-            {v === "jobs" ? "Jobs" : v === "log" ? "Progress log" : "Settings"}
+            {v === "jobs" ? "Jobs" : v === "decisions" ? "Decisions" : v === "log" ? "Progress log" : "Settings"}
           </button>
         ))}
         <div style={{ marginTop: "auto", fontSize: 12, opacity: 0.8 }}>
@@ -66,6 +66,8 @@ export function App() {
           <SignIn sb={sb} onSignedIn={setSession} />
         ) : view === "jobs" ? (
           <JobsView blocked={!!update?.blocked} logs={logs} />
+        ) : view === "decisions" ? (
+          <DecisionsView />
         ) : (
           <LogView logs={logs} />
         )}
@@ -231,6 +233,184 @@ function JobsView({ blocked, logs }: { blocked: boolean; logs: LogLine[] }) {
       </div>
       {selected && <ProjectDetail job={selected} logs={logs.filter((l) => l.jobId === selected.id)} />}
     </>
+  );
+}
+
+function DecisionsView() {
+  const [rows, setRows] = useState<OpsDecisionProject[]>([]);
+  const [selected, setSelected] = useState<OpsDecisionProject | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const all = await bridge().decisions.queue();
+      setRows(all.filter((p) => p.workflowState === "PENDING_REVIEW" || p.workflowState === "FAILED"));
+      setError(null);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }, []);
+  useEffect(() => {
+    void refresh();
+    const t = setInterval(refresh, 15_000);
+    return () => clearInterval(t);
+  }, [refresh]);
+
+  return (
+    <>
+      <div className="panel">
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <h2 style={{ margin: 0, flex: 1 }}>Decisions</h2>
+          <button onClick={() => void refresh()}>Refresh</button>
+        </div>
+        <p style={{ fontSize: 13, color: "var(--muted)" }}>
+          Client submissions arrive here by themselves. Confirm the scale, approve, and the build queue takes it.
+        </p>
+        {error && <p className="problems">{error}</p>}
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th><th>Client</th><th>State</th><th>Dimensions</th><th>Drawings</th><th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => (
+              <tr
+                key={p.id}
+                className={selected?.id === p.id ? "sel" : ""}
+                style={{ cursor: "pointer" }}
+                onClick={() => setSelected(p)}
+              >
+                <td>{p.name}</td>
+                <td>{p.owner?.companyName || p.owner?.email || "—"}</td>
+                <td>
+                  {p.workflowState === "FAILED" ? (
+                    <span className="pill bad">failed build</span>
+                  ) : (
+                    <span className="pill warn">pending review</span>
+                  )}
+                </td>
+                <td>
+                  {p.planWidthMeters && p.planLengthMeters
+                    ? `${p.planWidthMeters} × ${p.planLengthMeters} m`
+                    : "not measured"}
+                </td>
+                <td>{p.sourceFileCount === 1 ? "1 file" : `${p.sourceFileCount} files`}</td>
+                <td>{p.updatedAt ? new Date(p.updatedAt).toLocaleString() : ""}</td>
+              </tr>
+            ))}
+            {!rows.length && (
+              <tr><td colSpan={6}>Nothing is waiting for a decision.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {selected && <DecideForm project={selected} onDecided={refresh} />}
+    </>
+  );
+}
+
+function DecideForm({ project, onDecided }: { project: OpsDecisionProject; onDecided: () => void }) {
+  const [width, setWidth] = useState(project.planWidthMeters ? String(project.planWidthMeters) : "");
+  const [length, setLength] = useState(project.planLengthMeters ? String(project.planLengthMeters) : "");
+  const [floors, setFloors] = useState(String(project.floors ?? 1));
+  const [floorHeight, setFloorHeight] = useState(
+    project.ops?.approvedFloorToFloorMeters ? String(project.ops.approvedFloorToFloorMeters) : "",
+  );
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+
+  const widthM = width.trim() ? Number(width) : null;
+  const lengthM = length.trim() ? Number(length) : null;
+  const floorsN = Number(floors);
+  const floorHeightM = floorHeight.trim() ? Number(floorHeight) : null;
+  // The endpoint refuses out-of-range values, so refuse them here first.
+  const problems: string[] = [];
+  if (widthM !== null && (!Number.isFinite(widthM) || widthM < 2 || widthM > 100)) {
+    problems.push("Width must be between 2 and 100 m, or empty to keep the client's figure.");
+  }
+  if (lengthM !== null && (!Number.isFinite(lengthM) || lengthM < 2 || lengthM > 100)) {
+    problems.push("Length must be between 2 and 100 m, or empty to keep the client's figure.");
+  }
+  if (!Number.isInteger(floorsN) || floorsN < 1 || floorsN > 5) {
+    problems.push("Floors must be a whole number from 1 to 5.");
+  }
+  if (floorHeightM !== null && (!Number.isFinite(floorHeightM) || floorHeightM < 2.2 || floorHeightM > 6)) {
+    problems.push("Storey height must be between 2.2 and 6 m, or empty for the engine default.");
+  }
+
+  return (
+    <div className="panel">
+      <h3>{project.name}</h3>
+      <p style={{ fontSize: 13, color: "var(--muted)" }}>
+        Confirm the outer scale the worker builds at. Empty width and length keep the client's figures.
+      </p>
+      <div className="grid2">
+        <div>
+          <label>Outer width (m)</label>
+          <input type="number" step="0.1" value={width} onChange={(e) => setWidth(e.target.value)} placeholder="Auto / PDF" />
+        </div>
+        <div>
+          <label>Outer length (m)</label>
+          <input type="number" step="0.1" value={length} onChange={(e) => setLength(e.target.value)} placeholder="Auto / PDF" />
+        </div>
+        <div>
+          <label>Floors</label>
+          <input type="number" min={1} max={5} value={floors} onChange={(e) => setFloors(e.target.value)} />
+        </div>
+        <div>
+          <label>Storey height (m)</label>
+          <input type="number" step="0.05" min={2.2} max={6} value={floorHeight} onChange={(e) => setFloorHeight(e.target.value)} placeholder="Engine default" />
+        </div>
+      </div>
+      <label>Review note (stored on the project)</label>
+      <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional note for the worker run" />
+      {problems.length > 0 && (
+        <ul className="problems">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+      <p>
+        <button
+          className="primary"
+          disabled={busy || problems.length > 0}
+          onClick={async () => {
+            setBusy(true);
+            setResult(null);
+            const res = await bridge().decisions.approve({
+              projectId: project.id,
+              decision: {
+                action: "approve",
+                planWidthMeters: widthM,
+                planLengthMeters: lengthM,
+                floors: floorsN,
+                floorToFloorMeters: floorHeightM,
+                notes: notes.trim(),
+                forceRequeue: project.workflowState === "FAILED",
+              },
+            });
+            setBusy(false);
+            if (!res.ok) {
+              setResult(res.message ?? "The approval was refused.");
+              return;
+            }
+            const jobId = res.result?.buildJobId;
+            setResult(
+              typeof jobId === "string"
+                ? `Approved. Build job ${jobId} is queued.`
+                : "Approved. The project is queued; the worker claims it on its next poll.",
+            );
+            onDecided();
+          }}
+        >
+          {busy ? "Approving…" : "Approve for the worker"}
+        </button>
+      </p>
+      {result && <p>{result}</p>}
+    </div>
   );
 }
 

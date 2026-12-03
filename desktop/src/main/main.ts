@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "node:path";
 import { asJobError } from "../shared/errors";
-import type { LogLine, Settings } from "../shared/types";
+import type { LogLine, OpsDecision, Settings } from "../shared/types";
 import { AdminApi } from "./api";
 import { runBlenderBuild } from "./blender";
 import { BuildRunner } from "./buildRunner";
@@ -127,6 +127,17 @@ async function bootstrap() {
   });
 
   ipcMain.handle("jobs:list", () => api.listJobs());
+  ipcMain.handle("decisions:queue", () => api.decisionQueue());
+  ipcMain.handle(
+    "decisions:approve",
+    async (_e, args: { projectId: string; decision: OpsDecision }) => {
+      try {
+        return { ok: true, result: await api.decide(args.projectId, args.decision) };
+      } catch (err) {
+        return { ok: false, message: (err as Error).message };
+      }
+    },
+  );
   ipcMain.handle("scenes:list", (_e, projectId: string) => api.sceneVersions(projectId));
   ipcMain.handle("logs:get", () => logs.slice(-1000));
   ipcMain.handle("uploads:list", () => uploads.list());

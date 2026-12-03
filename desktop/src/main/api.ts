@@ -1,5 +1,5 @@
 import { JobError, type JobErrorCode, JOB_ERROR_CODES } from "../shared/errors";
-import type { BuildJob, SceneVersion } from "../shared/types";
+import type { BuildJob, OpsDecision, OpsDecisionProject, SceneVersion } from "../shared/types";
 
 /**
  * Talks to Supabase (RPCs, with the signed-in staff member's JWT and the
@@ -90,6 +90,14 @@ export class AdminApi {
       method: "POST",
       headers: { Authorization: `Bearer ${this.token ?? ""}`, "Content-Type": "application/json" },
       body: JSON.stringify(body),
+    });
+  }
+
+  /** GET on the website; the signed-in staff member's JWT is the only credential. */
+  private siteGet<T>(path: string): Promise<T> {
+    const base = this.cfg().websiteUrl.replace(/\/$/, "");
+    return this.call<T>(`${base}${path}`, {
+      headers: { Authorization: `Bearer ${this.token ?? ""}` },
     });
   }
 
@@ -185,6 +193,17 @@ export class AdminApi {
       sceneVersionId,
       overrideReason: overrideReason || undefined,
     });
+  }
+
+  /** Projects that wait for a founder decision: pending review and failed builds. */
+  async decisionQueue(): Promise<OpsDecisionProject[]> {
+    const body = await this.siteGet<{ projects?: OpsDecisionProject[] }>("/api/ops/projects");
+    return body.projects ?? [];
+  }
+
+  /** The website's own approval endpoint; it stamps the scale the worker builds at. */
+  decide(projectId: string, decision: OpsDecision): Promise<Record<string, unknown>> {
+    return this.site(`/api/ops/projects/${encodeURIComponent(projectId)}/decision`, decision);
   }
 
   async desktopVersionPolicy(): Promise<{ minimumVersion: string; latestVersion?: string; downloadUrl?: string }> {

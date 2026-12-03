@@ -11,6 +11,10 @@ const api = {
   engine: { ping: () => ipcRenderer.invoke("engine:ping") },
   auth: { session: (s: unknown) => ipcRenderer.invoke("auth:session", s) },
   jobs: { list: () => ipcRenderer.invoke("jobs:list") },
+  decisions: {
+    queue: () => ipcRenderer.invoke("decisions:queue"),
+    approve: (args: unknown) => ipcRenderer.invoke("decisions:approve", args),
+  },
   scenes: { list: (projectId: string) => ipcRenderer.invoke("scenes:list", projectId) },
   logs: { get: () => ipcRenderer.invoke("logs:get") },
   uploads: { list: () => ipcRenderer.invoke("uploads:list"), drain: () => ipcRenderer.invoke("uploads:drain") },

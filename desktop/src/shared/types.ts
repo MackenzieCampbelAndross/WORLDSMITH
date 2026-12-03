@@ -105,3 +105,32 @@ export interface LogLine {
   level: "info" | "warn" | "error";
   message: string;
 }
+
+/** A project as GET /api/ops/projects returns it, reduced to what a decision needs. */
+export interface OpsDecisionProject {
+  id: string;
+  name: string;
+  status: string;
+  workflowState: string;
+  planWidthMeters: number | null;
+  planLengthMeters: number | null;
+  floors: number | null;
+  furnishingStyle: string | null;
+  updatedAt: string | null;
+  sourceFileCount: number;
+  owner?: { email?: string | null; companyName?: string | null } | null;
+  ops?: { approvedFloorToFloorMeters?: number | null } | null;
+}
+
+/** The body POST /api/ops/projects/[id]/decision accepts for approval. */
+export interface OpsDecision {
+  action: "approve";
+  /** Outer width and length in metres; null keeps the client's figures. */
+  planWidthMeters: number | null;
+  planLengthMeters: number | null;
+  floors: number | null;
+  floorToFloorMeters: number | null;
+  notes: string;
+  /** A failed build gets a fresh attempt instead of being refused. */
+  forceRequeue?: boolean;
+}

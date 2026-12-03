@@ -1,4 +1,12 @@
-import type { BuildJob, LogLine, QualityResult, SceneVersion, Settings } from "../shared/types";
+import type {
+  BuildJob,
+  LogLine,
+  OpsDecision,
+  OpsDecisionProject,
+  QualityResult,
+  SceneVersion,
+  Settings,
+} from "../shared/types";
 
 export interface VersionCheck {
   ok: boolean;
@@ -28,6 +36,14 @@ export interface CrestonBridge {
     session(s: { accessToken: string; userId: string } | null): Promise<{ ok: boolean; role: string | null; message?: string }>;
   };
   jobs: { list(): Promise<BuildJob[]> };
+  decisions: {
+    queue(): Promise<OpsDecisionProject[]>;
+    approve(args: { projectId: string; decision: OpsDecision }): Promise<{
+      ok: boolean;
+      message?: string;
+      result?: Record<string, unknown>;
+    }>;
+  };
   scenes: { list(projectId: string): Promise<SceneVersion[]> };
   logs: { get(): Promise<LogLine[]> };
   uploads: {
