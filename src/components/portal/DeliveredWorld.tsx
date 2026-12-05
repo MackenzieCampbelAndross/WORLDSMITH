@@ -11,6 +11,8 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 type LightingPreset = "daylight" | "evening" | "neutral";
@@ -412,6 +414,55 @@ const skyFragmentShader = `
   }
 `;
 
+// Matching grade + ±0.5 LSB dither from the hero showcase (applied after OutputPass sRGB).
+const PORTAL_FINISH_GRADE = {
+  name: "PortalFinishGrade",
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader:
+    "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      c = clamp((c - 0.5) * 1.07 + 0.5, 0.0, 1.0);
+      c = clamp(mix(vec3(dot(c, vec3(0.213, 0.715, 0.072))), c, 1.06), 0.0, 1.0);
+      float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+      gl_FragColor = vec4(clamp(c + (n - 0.5) / 255.0, 0.0, 1.0), 1.0);
+    }
+  `,
+};
+
+function applyLawnShader(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      "varying vec3 vLawnW;\n" +
+      shader.vertexShader.replace(
+        "#include <worldpos_vertex>",
+        "#include <worldpos_vertex>\nvLawnW = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+      );
+    shader.fragmentShader =
+      `varying vec3 vLawnW;
+      float lawnHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float lawnNoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(lawnHash(i), lawnHash(i + vec2(1.0, 0.0)), f.x), mix(lawnHash(i + vec2(0.0, 1.0)), lawnHash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }\n` +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        {
+          float n = lawnNoise(vLawnW.xz * 0.07) * 0.6 + lawnNoise(vLawnW.xz * 0.29 + 7.0) * 0.4;
+          diffuseColor.rgb *= mix(0.86, 1.10, n);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.80), smoothstep(0.6, 0.95, n) * 0.45);
+          diffuseColor.rgb *= 1.0 + 0.03 * sign(sin(vLawnW.x * 2.4));
+        }`,
+      );
+  };
+  mat.customProgramCacheKey = () => "portal-lawn";
+}
+
 export function DeliveredWorld({
   glbUrl,
   collisionUrl,
@@ -519,11 +570,20 @@ export function DeliveredWorld({
     composer.addPass(aoPass);
     const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.55, 0.95);
     composer.addPass(bloomPass);
+    // SMAAPass operates in linear space and must run before OutputPass.
+    const smaaPass = new SMAAPass();
+    composer.addPass(smaaPass);
     composer.addPass(new OutputPass());
+    const finishPass = new ShaderPass(PORTAL_FINISH_GRADE);
+    composer.addPass(finishPass);
     const applyPostQuality = (level: Quality) => {
+      const w = Math.max(1, mount.clientWidth);
+      const h = Math.max(1, mount.clientHeight);
+      const pr = qualityPixelRatio(level);
       bloomPass.enabled = level === "high";
-      composer.setPixelRatio(qualityPixelRatio(level));
-      composer.setSize(Math.max(1, mount.clientWidth), Math.max(1, mount.clientHeight));
+      smaaPass.enabled = level !== "low";
+      composer.setPixelRatio(pr);
+      composer.setSize(w, h);
     };
     applyPostQuality(quality);
     const renderFrame = () => {
@@ -926,11 +986,10 @@ export function DeliveredWorld({
         sky.renderOrder = -10;
         scene.add(sky);
 
-        const groundY = bounds.min.y - 0.05;
-        const ground = new THREE.Mesh(
-          new THREE.CircleGeometry(300, 64),
-          new THREE.MeshStandardMaterial({ color: 0x6d7356, roughness: 0.97, metalness: 0, envMapIntensity: 0.3 }),
-        );
+        const groundY = (floorInfo[0]?.elevation_m ?? bounds.min.y) - 0.06;
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x6d7356, roughness: 0.97, metalness: 0, envMapIntensity: 0.35 });
+        applyLawnShader(groundMat);
+        const ground = new THREE.Mesh(new THREE.CircleGeometry(300, 64), groundMat);
         ground.rotation.x = -Math.PI / 2;
         ground.position.set(center.x, groundY, center.z);
         ground.receiveShadow = true;
@@ -1034,7 +1093,7 @@ export function DeliveredWorld({
             return next;
           });
           mesh.material = Array.isArray(mesh.material) ? upgraded : upgraded[0];
-          if (upgraded.some((material) => /wall/i.test(material.name))) wallMeshes.push(mesh);
+          if (!ceilingMeshes.has(mesh) && upgraded.some((material) => /wall/i.test(material.name))) wallMeshes.push(mesh);
           const transparent = upgraded.some((material) => material.transparent);
           mesh.castShadow = !transparent && !ceilingMeshes.has(mesh);
           mesh.receiveShadow = !transparent;
@@ -1180,7 +1239,7 @@ export function DeliveredWorld({
             : THREE.NeutralToneMapping;
           if (crestonView) {
             renderer.toneMappingExposure = crestonView.exposure ?? 1;
-            scene.environmentIntensity = crestonView.environmentIntensity ?? 1;
+            scene.environmentIntensity = Math.max(0.25, crestonView.environmentIntensity ?? 1);
           }
           sun.visible = !baked;
           fill.visible = !baked;
@@ -1388,6 +1447,15 @@ export function DeliveredWorld({
           teleportToRoom: (roomId) => {
             const room = roomAreas.find((entry) => entry.id === roomId);
             if (!room) return;
+            if (dollhouseOn || exteriorOn) {
+              dollhouseOn = false;
+              exteriorOn = false;
+              setDollhouse(false);
+              setExterior(false);
+              ceilingRoots.forEach((root) => (root.visible = ceilingOn));
+              applyStoreyCut();
+              applyBackdrop();
+            }
             const roomFloor = room.floor ?? 0;
             if (roomFloor !== floorIndex) {
               floorIndex = roomFloor;

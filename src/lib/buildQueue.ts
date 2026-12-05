@@ -16,7 +16,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type BuildQueueMode = "legacy" | "jobs";
 
 export function buildQueueMode(): BuildQueueMode {
-  return process.env.BUILD_QUEUE?.trim().toLowerCase() === "jobs" ? "jobs" : "legacy";
+  return process.env.BUILD_QUEUE?.trim().toLowerCase() === "legacy" ? "legacy" : "jobs";
 }
 
 export const SCENES_BUCKET = "scenes";

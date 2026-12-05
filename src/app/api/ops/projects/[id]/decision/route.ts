@@ -209,6 +209,7 @@ export async function POST(
         p_settings: (nextScope as { ops?: unknown }).ops ?? {},
       });
       if (enqueueErr) {
+        console.error("[ops/decision] enqueue_build_job failed", { projectId, detail: enqueueErr.message, code: enqueueErr.code });
         return jsonNoStore(
           {
             message:
@@ -219,6 +220,7 @@ export async function POST(
         );
       }
       buildJobId = (job as { id?: string } | null)?.id ?? null;
+      console.log("[ops/decision] approved", { projectId, buildJobId, buildQueueMode: buildQueueMode() });
     }
 
     await upsertProcessingJob(sb, {

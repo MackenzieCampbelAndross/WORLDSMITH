@@ -26,14 +26,14 @@ test("scene outputs follow scenes/{org}/{project}/{scene_version}/{file}", () =>
   assert.equal(isSceneOutputFile("../../x.glb"), false);
 });
 
-test("legacy queue stays the default; jobs is opt-in", () => {
+test("jobs queue stays the default; legacy is opt-in", () => {
   const before = process.env.BUILD_QUEUE;
   delete process.env.BUILD_QUEUE;
-  assert.equal(buildQueueMode(), "legacy");
-  process.env.BUILD_QUEUE = "jobs";
   assert.equal(buildQueueMode(), "jobs");
-  process.env.BUILD_QUEUE = "anything-else";
+  process.env.BUILD_QUEUE = "legacy";
   assert.equal(buildQueueMode(), "legacy");
+  process.env.BUILD_QUEUE = "anything-else";
+  assert.equal(buildQueueMode(), "jobs");
   if (before === undefined) delete process.env.BUILD_QUEUE;
   else process.env.BUILD_QUEUE = before;
 });

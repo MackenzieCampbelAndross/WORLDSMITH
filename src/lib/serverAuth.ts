@@ -70,10 +70,26 @@ export async function authenticateRequest(
     ? authHeader.slice("Bearer ".length).trim()
     : "";
   if (!token) {
+    console.warn("[serverAuth] authenticateRequest: no bearer token", { url: request.url });
     return {
       ok: false,
       response: jsonNoStore({ message: "Authentication required. Please sign in." }, 401),
     };
+  }
+
+  // Diagnostic: decode exp without verifying.
+  let tokenExpInfo = "undecodable";
+  try {
+    const parts = token.split(".");
+    if (parts.length === 3) {
+      const payload = JSON.parse(Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as { exp?: number; sub?: string };
+      const now = Math.floor(Date.now() / 1000);
+      tokenExpInfo = payload.exp
+        ? (payload.exp - now >= 0 ? `valid ${payload.exp - now}s` : `EXPIRED ${now - payload.exp}s ago`) + ` sub=${payload.sub ?? "?"}`
+        : `no-exp sub=${payload.sub ?? "?"}`;
+    }
+  } catch {
+    tokenExpInfo = "decode-failed";
   }
 
   const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
@@ -85,6 +101,13 @@ export async function authenticateRequest(
   });
 
   if (!userRes.ok) {
+    const body = await userRes.text().catch(() => "");
+    console.warn("[serverAuth] Supabase /auth/v1/user rejected token", {
+      status: userRes.status,
+      statusText: userRes.statusText,
+      body: body.slice(0, 300),
+      tokenExpInfo,
+    });
     return {
       ok: false,
       response: jsonNoStore({ message: "Session expired or invalid. Sign in again." }, 401),
