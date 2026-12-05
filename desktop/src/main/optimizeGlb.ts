@@ -1,7 +1,5 @@
 import { promises as fs } from "node:fs";
-import { Document, Logger, NodeIO, type Texture } from "@gltf-transform/core";
-import { ALL_EXTENSIONS, EXTMeshoptCompression } from "@gltf-transform/extensions";
-import { dedup, reorder, quantize, weld } from "@gltf-transform/functions";
+import type { Document, NodeIO, Texture } from "@gltf-transform/core";
 
 /**
  * GLB optimisation after Blender: welds and dedups, reorders for the vertex
@@ -19,6 +17,40 @@ import { dedup, reorder, quantize, weld } from "@gltf-transform/functions";
 // "module": "Node16" TypeScript keeps this a real dynamic import().
 const loadMeshopt = () => import("meshoptimizer");
 
+// @gltf-transform resolves property-graph, which is ESM-only too, so its
+// CommonJS entry cannot be require()d from the main process. Loading the
+// packages through their ESM entry keeps the whole chain in one module graph.
+let gltfModules: Promise<{
+  core: typeof import("@gltf-transform/core");
+  extensions: typeof import("@gltf-transform/extensions");
+  functions: typeof import("@gltf-transform/functions");
+}> | null = null;
+
+function loadGltfTransform() {
+  if (gltfModules) return gltfModules;
+  const loading = Promise.all([
+    import("@gltf-transform/core"),
+    import("@gltf-transform/extensions"),
+    import("@gltf-transform/functions"),
+  ]).then(([core, extensions, functions]) => ({
+    // The packages ship the same classes in an ESM and a CommonJS declaration
+    // file, and TypeScript resolves both under Node16, so it reports each class
+    // as incompatible with itself. The runtime values are the ESM builds; the
+    // types below are the declarations the rest of this file is written
+    // against, so this is where the two are reconciled.
+    core: core as unknown as typeof import("@gltf-transform/core"),
+    extensions: extensions as unknown as typeof import("@gltf-transform/extensions"),
+    functions: functions as unknown as typeof import("@gltf-transform/functions"),
+  }));
+  gltfModules = loading;
+  // Cache the promise only while it is pending or resolved: a rejected one
+  // would otherwise make every later build fail until the app restarts.
+  loading.catch(() => {
+    if (gltfModules === loading) gltfModules = null;
+  });
+  return loading;
+}
+
 export interface GlbStats {
   bytes: number;
   triangles: number;
@@ -33,10 +65,14 @@ export interface GlbStats {
 }
 
 export async function makeIo(): Promise<NodeIO> {
+  const { core, extensions } = await loadGltfTransform();
   const { MeshoptEncoder, MeshoptDecoder } = await loadMeshopt();
   await MeshoptEncoder.ready;
   await MeshoptDecoder.ready;
-  return new NodeIO().setLogger(new Logger(Logger.Verbosity.ERROR)).registerExtensions(ALL_EXTENSIONS).registerDependencies({
+  return new core.NodeIO()
+    .setLogger(new core.Logger(core.Logger.Verbosity.ERROR))
+    .registerExtensions(extensions.ALL_EXTENSIONS)
+    .registerDependencies({
     "meshopt.encoder": MeshoptEncoder,
     "meshopt.decoder": MeshoptDecoder,
   });
@@ -154,20 +190,21 @@ export function relinkLightmaps(glb: Uint8Array): Uint8Array {
 }
 
 export async function optimizeGlb(input: string, output: string): Promise<{ before: GlbStats; after: GlbStats }> {
+  const { core, extensions, functions } = await loadGltfTransform();
   const io = await makeIo();
   const raw = new Uint8Array(await fs.readFile(input));
   const doc = await io.readBinary(raw);
-  doc.setLogger(new Logger(Logger.Verbosity.ERROR));
+  doc.setLogger(new core.Logger(core.Logger.Verbosity.ERROR));
   const before = measure(doc, raw.byteLength);
   const { MeshoptEncoder } = await loadMeshopt();
   await doc.transform(
-    dedup(),
-    weld(),
-    reorder({ encoder: MeshoptEncoder, target: "size" }),
-    quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }),
+    functions.dedup(),
+    functions.weld(),
+    functions.reorder({ encoder: MeshoptEncoder, target: "size" }),
+    functions.quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }),
   );
-  doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({
-    method: EXTMeshoptCompression.EncoderMethod.QUANTIZE,
+  doc.createExtension(extensions.EXTMeshoptCompression).setRequired(true).setEncoderOptions({
+    method: extensions.EXTMeshoptCompression.EncoderMethod.QUANTIZE,
   });
   const written = relinkLightmaps(await io.writeBinary(doc));
   await fs.writeFile(output, written);

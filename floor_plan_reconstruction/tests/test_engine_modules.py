@@ -4,7 +4,10 @@ Fixture: tests/fixtures/real-world/user-floor-plan-door-gaps.png, a plan the
 project owner uploaded (see PROVENANCE.md there), at the operations-confirmed
 envelope of 9.10 m x 14.75 m. Expected counts are in
 tests/fixtures/engine/real_plan_expected.json; they record today's behaviour,
-which this phase must preserve, not improve.
+which this phase must preserve, not improve. (Re-recorded on 2026-12-04: the
+parser no longer treats drawing annotation strokes - dimension lines, arrow
+stems, the door leaf and the title-block rules - as walls, which used to be
+unioned into the neighbouring walls by the boolean build.)
 
 The end-to-end equivalence test uses the benchmark villa plan, because the
 real plan does not pass the engine's own navigation validation today (furniture

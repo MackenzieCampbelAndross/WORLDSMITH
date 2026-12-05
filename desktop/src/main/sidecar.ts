@@ -20,6 +20,7 @@ interface Pending {
   resolve: (value: unknown) => void;
   reject: (err: Error) => void;
   onProgress?: (p: SidecarProgress) => void;
+  resetIdle?: () => void;
 }
 
 export type SpawnFn = (command: string, args: string[], opts: { cwd: string; env: NodeJS.ProcessEnv }) => ChildProcess;
@@ -30,6 +31,10 @@ export interface SidecarOptions {
   onLog?: (line: string) => void;
   spawnFn?: SpawnFn;
   readyTimeoutMs?: number;
+  /** Idle timeout: if the sidecar emits no progress/result for this long, the request fails. Default 90000. */
+  requestIdleTimeoutMs?: number;
+  /** How many times to retry a request that timed out (dropped line). Default 1. */
+  requestRetries?: number;
 }
 
 export class Sidecar {
@@ -135,14 +140,114 @@ export class Sidecar {
     }
   }
 
-  async request<T = unknown>(method: string, params: Record<string, unknown> = {}, onProgress?: (p: SidecarProgress) => void): Promise<T> {
-    await this.start();
-    const id = String(this.nextId++);
-    const child = this.child;
-    if (!child?.stdin) throw new JobError("INTERNAL", "Engine sidecar is not running.");
-    return new Promise<T>((resolve, reject) => {
-      this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, onProgress });
-      child.stdin!.write(JSON.stringify({ id, method, params }) + "\n");
+  async request<T = unknown>(
+    method: string,
+    params: Record<string, unknown> = {},
+    onProgress?: (p: SidecarProgress) => void,
+    signal?: AbortSignal,
+  ): Promise<T> {
+    const idleMs = this.opts.requestIdleTimeoutMs ?? 90_000;
+    const retries = this.opts.requestRetries ?? 1;
+    let lastErr: Error | null = null;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      if (signal?.aborted) throw new JobError("INTERNAL", "Build cancelled by the operator.");
+      try {
+        return await this.requestOnce<T>(method, params, onProgress, signal, idleMs);
+      } catch (err) {
+        lastErr = err as Error;
+        const isTimeout = err instanceof JobError && /did not respond/i.test(err.message);
+        if (signal?.aborted || !isTimeout || attempt === retries) throw err;
+        // Reset the sidecar for the retry: kill it and wait for the exit handler to clear state.
+        try { this.child?.kill(); } catch { /* ignore */ }
+        await new Promise<void>((r) => setTimeout(r, 250));
+      }
+    }
+    throw lastErr ?? new JobError("INTERNAL", "Engine request failed.");
+  }
+
+  private requestOnce<T = unknown>(
+    method: string,
+    params: Record<string, unknown>,
+    onProgress: ((p: SidecarProgress) => void) | undefined,
+    signal: AbortSignal | undefined,
+    idleMs: number,
+  ): Promise<T> {
+    return new Promise<T>((outerResolve, outerReject) => {
+      let settled = false;
+      let timer: NodeJS.Timeout | null = null;
+      const clearTimer = () => { if (timer) { clearTimeout(timer); timer = null; } };
+      const succeed = (v: unknown) => {
+        if (settled) return;
+        settled = true;
+        clearTimer();
+        if (abortHandler) signal?.removeEventListener("abort", abortHandler);
+        outerResolve(v as T);
+      };
+      const fail = (e: Error) => {
+        if (settled) return;
+        settled = true;
+        clearTimer();
+        if (abortHandler) signal?.removeEventListener("abort", abortHandler);
+        outerReject(e);
+      };
+      let abortHandler: (() => void) | null = (signal?.aborted)
+        ? () => fail(new JobError("INTERNAL", "Build cancelled by the operator."))
+        : null;
+      if (signal?.aborted) {
+        fail(new JobError("INTERNAL", "Build cancelled by the operator."));
+        return;
+      }
+      abortHandler = () => {
+        try { this.child?.kill(); } catch { /* ignore */ }
+        fail(new JobError("INTERNAL", "Build cancelled by the operator."));
+      };
+      signal?.addEventListener("abort", abortHandler, { once: true });
+
+      this.start()
+        .then(() => {
+          if (settled) return;
+          const child = this.child;
+          if (!child?.stdin) {
+            fail(new JobError("INTERNAL", "Engine sidecar is not running."));
+            return;
+          }
+          const id = String(this.nextId++);
+          const resetTimer = () => {
+            clearTimer();
+            timer = setTimeout(() => {
+              if (this.pending.has(id)) {
+                this.pending.delete(id);
+                try { child.kill(); } catch { /* ignore */ }
+                fail(new JobError("INTERNAL", `Engine sidecar did not respond within ${idleMs}ms (no progress).`));
+              }
+            }, idleMs);
+          };
+          const wrappedProgress = (p: SidecarProgress) => {
+            onProgress?.(p);
+            resetTimer();
+          };
+          this.pending.set(id, {
+            resolve: succeed,
+            reject: fail,
+            onProgress: wrappedProgress,
+            resetIdle: resetTimer,
+          });
+          resetTimer();
+          try {
+            child.stdin.write(JSON.stringify({ id, method, params }) + "\n", (err) => {
+              if (err && !settled) {
+                this.pending.delete(id);
+                fail(new JobError("INTERNAL", `Failed to write to engine sidecar: ${err.message}`));
+              }
+            });
+          } catch (err) {
+            this.pending.delete(id);
+            fail(err as Error);
+          }
+        })
+        .catch((err) => {
+          if (!settled) fail(err as Error);
+        });
     });
   }
 

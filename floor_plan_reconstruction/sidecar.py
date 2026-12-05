@@ -81,17 +81,22 @@ async def method_ping(_params: Dict[str, Any], _req: str) -> Dict[str, Any]:
 
 
 async def method_build_scene(params: Dict[str, Any], req: str) -> Dict[str, Any]:
-    from engine.pipeline import run_pipeline
-
-    def progress(stage: str, label: str, pct: float, msg: str) -> None:
-        emit_sync({"id": req, "event": "progress", "stage": stage, "label": label, "progress": pct, "message": msg})
-
     docs = [Path(p) for p in params.get("document_paths") or []]
     missing = [str(p) for p in docs if not p.is_file()]
     if not docs or missing:
         from engine.errors import JobError
 
         raise JobError("SOURCE_MISSING", f"Source drawings not found: {missing or 'none given'}")
+
+    # Ack before importing the engine: engine/pipeline pulls in torch and the
+    # models, which takes a while on a cold start. Without this first line the
+    # app sees no output at all until parsing begins.
+    emit_sync({"id": req, "event": "progress", "stage": "engine", "label": "Loading the engine",
+               "progress": 0.0, "message": "Starting the reconstruction engine"})
+    from engine.pipeline import run_pipeline
+
+    def progress(stage: str, label: str, pct: float, msg: str) -> None:
+        emit_sync({"id": req, "event": "progress", "stage": stage, "label": label, "progress": pct, "message": msg})
     result = await run_pipeline(
         project_id=str(params["project_id"]),
         run_id=str(params["run_id"]),
@@ -221,14 +226,40 @@ def run_stdio() -> None:
 
 async def _main_windows() -> None:
     loop = asyncio.get_running_loop()
+    finished = asyncio.Event()
+
+    # Read stdin in a dedicated thread and hand every line to the event loop
+    # with run_coroutine_threadsafe. Never touch asyncio objects (Queue,
+    # Future) from this thread: putting to an asyncio.Queue from a foreign
+    # thread appends the item but does not reliably wake the loop, so the
+    # request then sits unread with no progress at all (the "Engine sidecar
+    # did not respond ... (no progress)" hang).
+    def stdin_reader() -> None:
+        try:
+            while True:
+                raw = sys.stdin.buffer.readline()
+                if not raw:  # EOF: the parent closed stdin
+                    break
+                line = raw.decode("utf-8", "replace").strip()
+                if not line:
+                    continue
+                future = asyncio.run_coroutine_threadsafe(handle(line), loop)
+                try:
+                    keep_going = future.result()
+                except Exception:
+                    keep_going = True  # handle() reports its own failures on stderr
+                if not keep_going:
+                    break
+        finally:
+            try:
+                loop.call_soon_threadsafe(finished.set)
+            except RuntimeError:
+                pass
+
+    threading.Thread(target=stdin_reader, name="sidecar-stdin", daemon=True).start()
+
     await emit({"id": None, "event": "ready", "protocol": PROTOCOL_VERSION, "pid": os.getpid()})
-    while True:
-        raw = await loop.run_in_executor(None, sys.stdin.readline)
-        if not raw:
-            break
-        line = raw.strip()
-        if line and not await handle(line):
-            break
+    await finished.wait()
     await drain()
 
 

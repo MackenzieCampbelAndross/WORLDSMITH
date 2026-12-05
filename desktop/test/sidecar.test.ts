@@ -3,7 +3,11 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { Sidecar } from "../src/main/sidecar";
 
-const python = process.env.CRESTON_TEST_PYTHON ?? "/home/user/venv/bin/python";
+const defaultPython =
+  process.platform === "win32"
+    ? path.resolve(__dirname, "..", "..", "floor_plan_reconstruction", "gpu_venv", "Scripts", "python.exe")
+    : "/home/user/venv/bin/python";
+const python = process.env.CRESTON_TEST_PYTHON ?? defaultPython;
 const engineDir = path.resolve(__dirname, "..", "..", "floor_plan_reconstruction");
 const run = existsSync(python) ? describe : describe.skip;
 

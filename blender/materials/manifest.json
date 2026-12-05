@@ -370,14 +370,14 @@
       "id": "metal.black_powder",
       "label": "Black powder-coated metal",
       "category": "metal",
-      "albedo_srgb": "#2a2a2b",
+      "albedo_srgb": "#3c4043",
       "albedo_linear": [
-        0.0232,
-        0.0232,
-        0.0242
+        0.0452,
+        0.0513,
+        0.0561
       ],
-      "roughness": 0.55,
-      "metallic": 0.9,
+      "roughness": 0.36,
+      "metallic": 0.35,
       "pattern": "noise",
       "normal_strength": 0.08,
       "texture_size": 1024,

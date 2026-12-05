@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BuildJob, LogLine, OpsDecisionProject, QualityResult, SceneVersion, Settings } from "../shared/types";
 import type { UpdateStatus, VersionCheck } from "../preload/api";
 import { publishState } from "./quality";
@@ -11,6 +11,7 @@ export function App() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [session, setSession] = useState<{ email: string; role: string } | null>(null);
   const [view, setView] = useState<View>("jobs");
+  const [autoBuildSignal, setAutoBuildSignal] = useState(0);
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
   const [logs, setLogs] = useState<LogLine[]>([]);
 
@@ -25,8 +26,32 @@ export function App() {
     };
   }, []);
 
+  const sb = settings ? supabaseFor(settings.supabaseUrl, settings.supabasePublishableKey) : null;
+
+  // Keep the main process's access token in sync with Supabase, including
+  // silent token refreshes. The subscription must live for the whole app
+  // lifetime (not only while the sign-in screen is mounted), otherwise the
+  // main process keeps using a stale JWT until it expires.
+  useEffect(() => {
+    if (!sb) return;
+    let cancelled = false;
+    const sync = (s: { access_token: string; user: { id: string; email?: string } } | null) => {
+      if (cancelled) return;
+      if (s) void bridge().auth.session({ accessToken: s.access_token, userId: s.user.id });
+      else void bridge().auth.session(null);
+    };
+    void sb.auth.getSession().then(({ data }) => sync(data.session as any));
+    const { data } = sb.auth.onAuthStateChange((_event, s) => {
+      sync(s as any);
+      if (!s) setSession(null);
+    });
+    return () => {
+      cancelled = true;
+      data.subscription.unsubscribe();
+    };
+  }, [sb]);
+
   if (!settings) return <main>Loading…</main>;
-  const sb = supabaseFor(settings.supabaseUrl, settings.supabasePublishableKey);
 
   return (
     <div className="shell">
@@ -65,9 +90,14 @@ export function App() {
         ) : !session ? (
           <SignIn sb={sb} onSignedIn={setSession} />
         ) : view === "jobs" ? (
-          <JobsView blocked={!!update?.blocked} logs={logs} />
+          <JobsView blocked={!!update?.blocked} logs={logs} autoBuildSignal={autoBuildSignal} />
         ) : view === "decisions" ? (
-          <DecisionsView />
+          <DecisionsView
+            onApprovedAndBuild={() => {
+              setAutoBuildSignal((n) => n + 1);
+              setView("jobs");
+            }}
+          />
         ) : (
           <LogView logs={logs} />
         )}
@@ -97,10 +127,7 @@ function SignIn({ sb, onSignedIn }: { sb: NonNullable<ReturnType<typeof supabase
 
   useEffect(() => {
     void sb.auth.getSession().then(({ data }) => adopt(data.session));
-    const { data } = sb.auth.onAuthStateChange((_event, s) => {
-      if (s) void bridge().auth.session({ accessToken: s.access_token, userId: s.user.id });
-    });
-    return () => data.subscription.unsubscribe();
+    return undefined;
   }, [sb, adopt]);
 
   return (
@@ -133,7 +160,7 @@ function statusPill(status: string) {
   return <span className={`pill ${cls}`}>{status}</span>;
 }
 
-function JobsView({ blocked, logs }: { blocked: boolean; logs: LogLine[] }) {
+function JobsView({ blocked, logs, autoBuildSignal }: { blocked: boolean; logs: LogLine[]; autoBuildSignal: number }) {
   const [jobs, setJobs] = useState<BuildJob[]>([]);
   const [selected, setSelected] = useState<BuildJob | null>(null);
   const [building, setBuilding] = useState(false);
@@ -148,6 +175,24 @@ function JobsView({ blocked, logs }: { blocked: boolean; logs: LogLine[] }) {
       setError((err as Error).message);
     }
   }, []);
+  const lastSignal = useRef(0);
+  const runNextBuild = useCallback(async (renderer: "threejs" | "ue5" = "threejs") => {
+    if (blocked) return;
+    setBuilding(true);
+    setMessage(null);
+    const res = await bridge().build.next(renderer);
+    setBuilding(false);
+    setMessage(
+      res.ok
+        ? res.outcome
+          ? renderer === "ue5"
+            ? `Built a UE5 premium scene version for ${res.outcome.projectId}.`
+            : `Built scene version for ${res.outcome.projectId}. Quality gate ${res.outcome.quality.passed ? "passed" : "failed"}.`
+          : (res.message ?? (renderer === "ue5" ? "No premium jobs are waiting." : "Nothing to build."))
+        : `${res.code}: ${res.message}`,
+    );
+    void refresh();
+  }, [blocked, refresh]);
   useEffect(() => {
     void refresh();
     const t = setInterval(refresh, 15_000);
@@ -157,6 +202,12 @@ function JobsView({ blocked, logs }: { blocked: boolean; logs: LogLine[] }) {
       off();
     };
   }, [refresh]);
+  useEffect(() => {
+    if (autoBuildSignal > lastSignal.current) {
+      lastSignal.current = autoBuildSignal;
+      void runNextBuild("threejs");
+    }
+  }, [autoBuildSignal, runNextBuild]);
 
   return (
     <>
@@ -166,40 +217,14 @@ function JobsView({ blocked, logs }: { blocked: boolean; logs: LogLine[] }) {
           <button
             className="primary"
             disabled={building || blocked}
-            onClick={async () => {
-              setBuilding(true);
-              setMessage(null);
-              const res = await bridge().build.next();
-              setBuilding(false);
-              setMessage(
-                res.ok
-                  ? res.outcome
-                    ? `Built scene version for ${res.outcome.projectId}. Quality gate ${res.outcome.quality.passed ? "passed" : "failed"}.`
-                    : (res.message ?? "Nothing to build.")
-                  : `${res.code}: ${res.message}`,
-              );
-              void refresh();
-            }}
+            onClick={() => void runNextBuild("threejs")}
           >
             {building ? "Building…" : "Claim and build next"}
           </button>
           <button
             disabled={building || blocked}
             title="Claims the next approved UE5 premium job. Needs the pinned Unreal Engine on this machine."
-            onClick={async () => {
-              setBuilding(true);
-              setMessage(null);
-              const res = await bridge().build.next("ue5");
-              setBuilding(false);
-              setMessage(
-                res.ok
-                  ? res.outcome
-                    ? `Built a UE5 premium scene version for ${res.outcome.projectId}.`
-                    : (res.message ?? "No premium jobs are waiting.")
-                  : `${res.code}: ${res.message}`,
-              );
-              await refresh();
-            }}
+            onClick={() => void runNextBuild("ue5")}
           >
             Build next premium (UE5)
           </button>
@@ -236,7 +261,7 @@ function JobsView({ blocked, logs }: { blocked: boolean; logs: LogLine[] }) {
   );
 }
 
-function DecisionsView() {
+function DecisionsView({ onApprovedAndBuild }: { onApprovedAndBuild: () => void }) {
   const [rows, setRows] = useState<OpsDecisionProject[]>([]);
   const [selected, setSelected] = useState<OpsDecisionProject | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -305,12 +330,20 @@ function DecisionsView() {
           </tbody>
         </table>
       </div>
-      {selected && <DecideForm project={selected} onDecided={refresh} />}
+      {selected && <DecideForm project={selected} onDecided={refresh} onApprovedAndBuild={onApprovedAndBuild} />}
     </>
   );
 }
 
-function DecideForm({ project, onDecided }: { project: OpsDecisionProject; onDecided: () => void }) {
+function DecideForm({
+  project,
+  onDecided,
+  onApprovedAndBuild,
+}: {
+  project: OpsDecisionProject;
+  onDecided: () => void;
+  onApprovedAndBuild: () => void;
+}) {
   const [width, setWidth] = useState(project.planWidthMeters ? String(project.planWidthMeters) : "");
   const [length, setLength] = useState(project.planLengthMeters ? String(project.planLengthMeters) : "");
   const [floors, setFloors] = useState(String(project.floors ?? 1));
@@ -373,41 +406,50 @@ function DecideForm({ project, onDecided }: { project: OpsDecisionProject; onDec
           ))}
         </ul>
       )}
-      <p>
-        <button
-          className="primary"
-          disabled={busy || problems.length > 0}
-          onClick={async () => {
-            setBusy(true);
-            setResult(null);
-            const res = await bridge().decisions.approve({
-              projectId: project.id,
-              decision: {
-                action: "approve",
-                planWidthMeters: widthM,
-                planLengthMeters: lengthM,
-                floors: floorsN,
-                floorToFloorMeters: floorHeightM,
-                notes: notes.trim(),
-                forceRequeue: project.workflowState === "FAILED",
-              },
-            });
-            setBusy(false);
-            if (!res.ok) {
-              setResult(res.message ?? "The approval was refused.");
-              return;
-            }
-            const jobId = res.result?.buildJobId;
-            setResult(
-              typeof jobId === "string"
-                ? `Approved. Build job ${jobId} is queued.`
-                : "Approved. The project is queued; the worker claims it on its next poll.",
-            );
-            onDecided();
-          }}
-        >
-          {busy ? "Approving…" : "Approve for the worker"}
-        </button>
+      <p style={{ display: "flex", gap: 8 }}>
+        {(
+          [
+            { buildNow: true, label: "Approve & build now", primary: true },
+            { buildNow: false, label: "Approve & queue", primary: false },
+          ] as const
+        ).map((btn) => (
+          <button
+            key={btn.label}
+            className={btn.primary ? "primary" : undefined}
+            disabled={busy || problems.length > 0}
+            onClick={async () => {
+              setBusy(true);
+              setResult(null);
+              const res = await bridge().decisions.approve({
+                projectId: project.id,
+                decision: {
+                  action: "approve",
+                  planWidthMeters: widthM,
+                  planLengthMeters: lengthM,
+                  floors: floorsN,
+                  floorToFloorMeters: floorHeightM,
+                  notes: notes.trim(),
+                  forceRequeue: project.workflowState === "FAILED",
+                },
+              });
+              setBusy(false);
+              if (!res.ok) {
+                setResult(res.message ?? "The approval was refused.");
+                return;
+              }
+              const jobId = res.result?.buildJobId;
+              setResult(
+                typeof jobId === "string"
+                  ? `Approved. Build job ${jobId} is queued.`
+                  : "Approved. The project is queued; click Claim and build next in Jobs.",
+              );
+              onDecided();
+              if (btn.buildNow) onApprovedAndBuild();
+            }}
+          >
+            {busy ? "Approving…" : btn.label}
+          </button>
+        ))}
       </p>
       {result && <p>{result}</p>}
     </div>

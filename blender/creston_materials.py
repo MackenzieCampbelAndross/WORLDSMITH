@@ -47,7 +47,14 @@ def load_manifest() -> dict:
 def ensure_textures(size: int, ids: list[str]) -> Path:
     """Generates (once) the textures at `size` px into the build cache."""
     out = BUILD_DIR / f"px{size}"
-    missing = [i for i in ids if not (out / "textures" / i / "ao.png").is_file()]
+    gen_meta = out / "textures" / "generated.json"
+    gen_script = MATERIALS_DIR / "generate_textures.py"
+    src_mtime = max(
+        MANIFEST.stat().st_mtime,
+        gen_script.stat().st_mtime if gen_script.is_file() else 0.0,
+    )
+    stale = not gen_meta.is_file() or gen_meta.stat().st_mtime < src_mtime
+    missing = list(ids) if stale else [i for i in ids if not (out / "textures" / i / "ao.png").is_file()]
     if missing:
         sys.path.insert(0, str(MATERIALS_DIR))
         import generate_textures  # noqa: E402
@@ -138,6 +145,12 @@ class Library:
             bsdf.inputs["Sheen Weight"].default_value = float(params["sheen"])
         if params.get("subsurface"):
             bsdf.inputs["Subsurface Weight"].default_value = float(params["subsurface"])
+        if (
+            material_id.startswith(("floor.", "wood."))
+            or material_id in ("stone.marble_carrara", "stone.quartz_white", "tile.ceramic_white_gloss")
+        ) and "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.14
+            bsdf.inputs["Coat Roughness"].default_value = 0.28
         self.cache[material_id] = mat
         return mat
 

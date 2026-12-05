@@ -22,8 +22,8 @@ CAMERA_FOV_DEG = 68.0  # within the 60-75 deg brief (horizontal)
 
 # Bake resolution per room tile and samples, by quality tier.
 TIERS = {
-    "draft": {"tile_px": 512, "samples": 24, "texture_px": 512},
-    "standard": {"tile_px": 1024, "samples": 256, "texture_px": 1024},
+    "draft": {"tile_px": 512, "samples": 64, "texture_px": 512},
+    "standard": {"tile_px": 1024, "samples": 384, "texture_px": 1024},
     "premium": {"tile_px": 2048, "samples": 1024, "texture_px": 2048},
 }
 
@@ -46,8 +46,8 @@ class Preset:
 
 
 PRESETS: dict[str, Preset] = {
-    "daylight": Preset("daylight", "forest.exr", 1.0, 4.0, 42.0, (1.0, 0.96, 0.9), 1.2, True, 0.0, 0.0, 3000, 3.0,
-                       "Clear midday: sun through the windows, practicals off."),
+    "daylight": Preset("daylight", "forest.exr", 1.0, 4.0, 42.0, (1.0, 0.96, 0.9), 1.2, True, 0.55, 0.35, 3000, 3.0,
+                       "Clear midday: sun through the windows with soft sky bounce fill and warm practical accents."),
     "overcast": Preset("overcast", "city.exr", 1.6, 0.0, 60.0, (1.0, 1.0, 1.0), 10.0, True, 0.6, 0.0, 3000, 3.3,
                        "Soft sky only; no sun disc; slightly raised exposure."),
     "dusk": Preset("dusk", "sunset.exr", 0.8, 1.6, 6.0, (1.0, 0.62, 0.36), 2.0, True, 0.4, 0.6, 2700, 3.2,
@@ -87,6 +87,7 @@ def reset_scene(tier: str) -> bpy.types.Scene:
     cycles = scene.cycles
     cycles.device = "GPU" if _gpu_available() else "CPU"
     cycles.samples = TIERS[tier]["samples"]
+    cycles.use_adaptive_sampling = False
     cycles.use_denoising = True
     cycles.denoiser = "OPENIMAGEDENOISE"
     cycles.max_bounces = 8
@@ -95,7 +96,8 @@ def reset_scene(tier: str) -> bpy.types.Scene:
     cycles.transmission_bounces = 6
     cycles.caustics_reflective = False
     cycles.caustics_refractive = False
-    cycles.sample_clamp_indirect = 10.0
+    cycles.sample_clamp_direct = 15.0
+    cycles.sample_clamp_indirect = 6.0
     scene.render.film_transparent = False
     return scene
 

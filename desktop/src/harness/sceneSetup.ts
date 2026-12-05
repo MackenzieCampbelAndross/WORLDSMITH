@@ -41,7 +41,7 @@ export async function applyCrestonRender(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = TONE_MAPPING[render.toneMapping] ?? THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = render.exposure ?? 1;
-  scene.environmentIntensity = render.environmentIntensity ?? 1;
+  scene.environmentIntensity = Math.max(0.25, render.environmentIntensity ?? 1);
 
   const json = gltf.parser.json as { extras?: { crestionLightmaps?: LightmapInfo[]; crestionLightmap?: LightmapInfo } };
   const infos = json.extras?.crestionLightmaps ?? (json.extras?.crestionLightmap ? [json.extras.crestionLightmap] : []);

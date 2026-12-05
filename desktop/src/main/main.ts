@@ -112,12 +112,22 @@ async function bootstrap() {
   ipcMain.handle("engine:ping", async () => getSidecar().request("ping"));
 
   ipcMain.handle("auth:session", async (_e, session: { accessToken: string; userId: string } | null) => {
+    console.log(`[auth:session] incoming session: ${session ? `userId=${session.userId}` : "null (sign out)"}`);
     if (!session) {
       api.setAccessToken(null);
       return { ok: true, role: null };
     }
     api.setAccessToken(session.accessToken);
-    const role = await api.myRole(session.userId).catch(() => null);
+    let role: string | null = null;
+    try {
+      role = await api.myRole(session.userId);
+    } catch (err) {
+      const e = err as Error & { status?: number; code?: string };
+      console.error("[auth:session] myRole FAILED", { message: e.message, status: e.status, code: e.code, stack: e.stack });
+      if (e.status && e.status !== 0) api.setAccessToken(null);
+      return { ok: false, role: null, message: `Could not verify your role: ${e.message}` };
+    }
+    console.log(`[auth:session] myRole returned role=${role}`);
     if (!role || !STAFF_ROLES.has(role)) {
       api.setAccessToken(null);
       return { ok: false, role, message: "This app is for Creston staff. Your account does not have an admin role." };
@@ -126,8 +136,30 @@ async function bootstrap() {
     return { ok: true, role };
   });
 
-  ipcMain.handle("jobs:list", () => api.listJobs());
-  ipcMain.handle("decisions:queue", () => api.decisionQueue());
+  ipcMain.handle("jobs:list", async () => {
+    try {
+      const jobs = await api.listJobs();
+      console.log(`[jobs:list] OK count=${jobs.length}`);
+      return jobs;
+    } catch (err) {
+      const e = err as Error & { status?: number; code?: string };
+      console.error("[jobs:list] FAILED", { message: e.message, status: e.status, code: e.code, stack: e.stack });
+      log(null, `[jobs:list] FAILED: ${e.message} (status=${e.status ?? "?"}, code=${e.code ?? "?"})`, "error");
+      throw err;
+    }
+  });
+  ipcMain.handle("decisions:queue", async () => {
+    try {
+      const rows = await api.decisionQueue();
+      console.log(`[decisions:queue] OK count=${rows.length}`);
+      return rows;
+    } catch (err) {
+      const e = err as Error & { status?: number; code?: string };
+      console.error("[decisions:queue] FAILED", { message: e.message, status: e.status, code: e.code, stack: e.stack });
+      log(null, `[decisions:queue] FAILED: ${e.message} (status=${e.status ?? "?"}, code=${e.code ?? "?"})`, "error");
+      throw err;
+    }
+  });
   ipcMain.handle(
     "decisions:approve",
     async (_e, args: { projectId: string; decision: OpsDecision }) => {
@@ -138,7 +170,17 @@ async function bootstrap() {
       }
     },
   );
-  ipcMain.handle("scenes:list", (_e, projectId: string) => api.sceneVersions(projectId));
+  ipcMain.handle("scenes:list", async (_e, projectId: string) => {
+    try {
+      const v = await api.sceneVersions(projectId);
+      console.log(`[scenes:list] OK project=${projectId} count=${v.length}`);
+      return v;
+    } catch (err) {
+      const e = err as Error & { status?: number; code?: string };
+      console.error("[scenes:list] FAILED", { projectId, message: e.message, status: e.status, code: e.code, stack: e.stack });
+      throw err;
+    }
+  });
   ipcMain.handle("logs:get", () => logs.slice(-1000));
   ipcMain.handle("uploads:list", () => uploads.list());
   ipcMain.handle("uploads:drain", () => uploads.drain());

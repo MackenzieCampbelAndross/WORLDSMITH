@@ -108,6 +108,16 @@ def import_furniture(spec: dict, engine_glb: str, lib: mats.Library) -> tuple[li
         obj = bpy.context.view_layer.objects.active
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         obj.name = f"Item_{pid}"
+        if len(obj.data.vertices) < 1500:
+            bev = obj.modifiers.new("soft_bevel", "BEVEL")
+            bev.width = 0.004
+            bev.segments = 2
+            bev.limit_method = "ANGLE"
+            bev.angle_limit = math.radians(38)
+            bev.harden_normals = True
+            bev.use_clamp_overlap = True
+            with bpy.context.temp_override(object=obj, active_object=obj):
+                bpy.ops.object.modifier_apply(modifier=bev.name)
         for attr in [a.name for a in obj.data.color_attributes]:
             obj.data.color_attributes.remove(obj.data.color_attributes[attr])
         # catalogue materials from the semantic names ("modern_wood" -> wood)
@@ -205,7 +215,7 @@ def furniture_collisions(furniture: list, spec: dict, checks: list) -> None:
 
 
 # ---------------------------------------------------------------- validation
-def ray(origin: Vector, direction: Vector, max_dist: float, skip_kinds=("glass", "window_frame", "door_frame", "furniture")):
+def ray(origin: Vector, direction: Vector, max_dist: float, skip_kinds=("glass", "window_frame", "door_frame", "furniture", "exterior", "roof")):
     dg = bpy.context.evaluated_depsgraph_get()
     scene = bpy.context.scene
     o = origin.copy()
@@ -524,7 +534,7 @@ def run(args) -> dict:
     # albedo surface under the mean interior irradiance), not to the sky.
     interior = [r["mean"] for r in lightmap_report if r["room"] >= 0 and r.get("mean")]
     mean_e = float(np.median(interior)) if interior else 0.1
-    render_extras["environmentIntensity"] = round(min(1.0, max(0.003, mean_e * 0.6 / math.pi / 0.7)), 4)
+    render_extras["environmentIntensity"] = round(min(1.0, max(0.25, mean_e * 0.6 / math.pi / 0.7)), 4)
     glb_stats = patch_glb(glb, pngs, render_extras)
 
     triangles = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in everything)

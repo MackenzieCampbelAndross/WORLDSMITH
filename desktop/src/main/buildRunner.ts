@@ -98,15 +98,22 @@ export class BuildRunner {
     const s = this.deps.settings();
     let stage: JobStage = "claimed";
     let lastSent = 0;
-    const advance = async (next: JobStage, pct: number, message: string, force = false) => {
-      if (signal.aborted) throw new JobError("INTERNAL", "Build cancelled by the operator.");
-      const moved = rank(next) > rank(stage);
-      if (!moved && !force && Date.now() - lastSent < 5_000) return;
-      if (moved) stage = next;
-      lastSent = Date.now();
-      const row = await api.advance(job.id, stage, pct, message);
-      this.deps.onJob?.({ id: job.id, status: row.status, progress: row.progress });
-      if (moved) await api.mirror(job.id).catch(() => undefined);
+    let advanceChain: Promise<void> = Promise.resolve();
+    const advance = (next: JobStage, pct: number, message: string, force = false): Promise<void> => {
+      const run = advanceChain.then(async () => {
+        if (signal.aborted) throw new JobError("INTERNAL", "Build cancelled by the operator.");
+        if (rank(next) < rank(stage)) return;
+        const moved = rank(next) > rank(stage);
+        if (!moved && !force && Date.now() - lastSent < 5_000) return;
+        if (moved) stage = next;
+        lastSent = Date.now();
+        const row = await api.advance(job.id, stage, pct, message);
+        this.deps.onJob?.({ id: job.id, status: row.status, progress: row.progress });
+        if (moved) await api.mirror(job.id).catch(() => undefined);
+      });
+      // Keep the chain healthy on non-fatal progress errors while propagating errors to callers that await.
+      advanceChain = run.catch(() => undefined);
+      return run;
     };
 
     log(job.id, `Claimed job ${job.id} for project ${job.project_id} (attempt ${job.attempts}).`);
@@ -161,6 +168,7 @@ export class BuildRunner {
             log(job.id, `progress update failed: ${(err as Error).message}`, "warn"),
           );
         },
+        signal,
       );
       const specPath = engine.assets["scene_spec.json"];
       if (!specPath) throw new JobError("CONTRACT_INVALID", "Engine produced no scene_spec.json.");
@@ -204,11 +212,16 @@ export class BuildRunner {
         log(job.id, `Viewer check failed: ${(err as Error).message}`, "warn");
       }
       await advance("validating", 88, "Quality gate", true);
-      const quality = await this.deps.sidecar.request<QualityResult>("quality_gate", {
-        output_dir: blenderOut,
-        previous_dir: previous,
-        viewer_metrics: viewerMetrics,
-      });
+      const quality = await this.deps.sidecar.request<QualityResult>(
+        "quality_gate",
+        {
+          output_dir: blenderOut,
+          previous_dir: previous,
+          viewer_metrics: viewerMetrics,
+        },
+        undefined,
+        signal,
+      );
       quality.lighting_preset = s.lightingPreset;
       quality.material_pack = s.materialPack;
       quality.quality_tier = s.qualityTier;

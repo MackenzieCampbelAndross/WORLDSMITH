@@ -436,6 +436,9 @@ class ArchitectureBuilder:
                         add_box(bm, plan_to_blender(c[0], c[1], z0 + (head + CASING_W) / 2), Vector((CASING_W, CASING_D, head + CASING_W)), fr.angle)
                     c = fr.at(0.0, s)
                     add_box(bm, plan_to_blender(c[0], c[1], z0 + head + CASING_W / 2 - LINING_T), Vector((W + 2 * CASING_W - 2 * LINING_T, CASING_D, CASING_W)), fr.angle)
+                # Flush floor threshold/saddle seats the jambs cleanly and stops bounce light leaks under doors.
+                c = fr.at(0.0)
+                add_box(bm, plan_to_blender(c[0], c[1], z0 + 0.004), Vector((max(0.1, W - 2 * LINING_T), T + 0.004, 0.008)), fr.angle)
                 obj = new_object(f"DoorFrame_{o['id']}", bm, self.col, creston_kind="door_frame", creston_room=rid, creston_level=level)
                 obj.data.materials.append(trim)
                 self.objects.append(obj)
@@ -493,11 +496,75 @@ class ArchitectureBuilder:
                 })
             self.report["window_sills"] += 1
 
+    def build_exterior(self) -> None:
+        """Cantilevered roof fascia/soffit, architectural plinth and landscaped window planters."""
+        walls = self.spec.get("walls") or []
+        if not walls:
+            return
+        xs = [c for w in walls for c in (w["start"][0], w["end"][0])]
+        ys = [c for w in walls for c in (w["start"][1], w["end"][1])]
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        cx, cy = (min_x + max_x) / 2, (min_y + max_y) / 2
+        span_x, span_y = max(1.0, max_x - min_x), max(1.0, max_y - min_y)
+
+        # 1. Ground plinth & paved apron around the footprint
+        plinth_bm = bmesh.new()
+        plinth_h = 0.16
+        add_box(plinth_bm, plan_to_blender(cx, cy, -plinth_h / 2 - 0.001), Vector((span_x + 1.1, span_y + 1.1, plinth_h)), 0.0, 0)
+        add_box(plinth_bm, plan_to_blender(cx, cy, -0.025), Vector((span_x + 2.2, span_y + 2.2, 0.045)), 0.0, 1)
+        plinth = new_object("Exterior_Plinth", plinth_bm, self.col, creston_kind="exterior", creston_room=-1, creston_level=0)
+        plinth.data.materials.append(self.lib.material("stone.concrete_polished"))
+        plinth.data.materials.append(self.lib.material("stone.slate"))
+        self.objects.append(plinth)
+
+        # 2. Top-level cantilevered roof slab with crisp dark fascia band (hidden in dollhouse via /ceiling/i name)
+        top_level = max(self.levels)
+        z_top = self.z0(top_level) + self.height(top_level) + 0.02
+        overhang = 0.42
+        rw, rd = span_x + overhang * 2, span_y + overhang * 2
+        roof_bm = bmesh.new()
+        add_box(roof_bm, plan_to_blender(cx, cy, z_top + 0.07), Vector((rw, rd, 0.14)), 0.0, 0)
+        # Fascia rim slightly proud of the soffit
+        fascia_h, fascia_t = 0.18, 0.045
+        for side in (-1, 1):
+            add_box(roof_bm, plan_to_blender(cx, cy + side * (rd / 2 + fascia_t / 2 - 0.01), z_top + 0.08), Vector((rw + fascia_t * 2, fascia_t, fascia_h)), 0.0, 1)
+            add_box(roof_bm, plan_to_blender(cx + side * (rw / 2 + fascia_t / 2 - 0.01), cy, z_top + 0.08), Vector((fascia_t, rd, fascia_h)), 0.0, 1)
+        roof = new_object("Ceiling_Roof", roof_bm, self.col, creston_kind="roof", creston_room=-1, creston_level=top_level)
+        roof.data.materials.append(self.lib.material("ceiling.paint_flat_white"))
+        roof.data.materials.append(self.lib.material("metal.black_powder"))
+        self.objects.append(roof)
+
+        # 3. Subtle planter beds & sculpted foliage near exterior windows so rooms look out onto greenery
+        ext_windows = [o for o in self.spec.get("openings", []) if o.get("kind") == "window" and o.get("exterior", True)]
+        if ext_windows:
+            planter_bm = bmesh.new()
+            added_planters = 0
+            for o in ext_windows[:8]:
+                fr = self._opening_frame(o)
+                wall = self.walls.get(o.get("wall_id"))
+                T = float(wall["thickness_m"]) if wall else 0.21
+                pc = fr.at(0.0, -(T / 2 + 0.72))
+                w_box = min(1.8, max(0.8, float(o.get("width_m", 1.2))))
+                add_box(planter_bm, plan_to_blender(pc[0], pc[1], 0.16), Vector((w_box, 0.42, 0.32)), fr.angle, 0)
+                add_box(planter_bm, plan_to_blender(pc[0], pc[1], 0.30), Vector((w_box - 0.08, 0.34, 0.06)), fr.angle, 1)
+                for k_off in (-w_box * 0.25, 0.0, w_box * 0.25):
+                    fc = fr.at(k_off, -(T / 2 + 0.72))
+                    h_leaf = 0.28 + 0.08 * ((added_planters + abs(int(k_off * 10))) % 3)
+                    add_box(planter_bm, plan_to_blender(fc[0], fc[1], 0.33 + h_leaf / 2), Vector((0.26, 0.24, h_leaf)), fr.angle + 0.25 * (added_planters % 3), 2)
+                added_planters += 1
+            planters = new_object("Exterior_Planters", planter_bm, self.col, creston_kind="exterior", creston_room=-1, creston_level=0)
+            planters.data.materials.append(self.lib.material("stone.concrete_polished"))
+            planters.data.materials.append(self.lib.material("wood.walnut_furniture"))
+            planters.data.materials.append(self.lib.material("plant.foliage"))
+            self.objects.append(planters)
+
     def build(self) -> list[bpy.types.Object]:
         self.build_walls()
         self.build_slabs()
         self.build_trims()
         self.build_openings()
+        self.build_exterior()
         log(f"architecture: {len(self.objects)} objects, {self.report}")
         return self.objects
 

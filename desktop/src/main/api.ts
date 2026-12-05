@@ -24,6 +24,23 @@ export class ApiError extends Error {
 }
 
 /** Postgres exceptions from the RPCs start with an error code ("LEASE_LOST: ..."). */
+/** Decode a JWT's exp claim without verifying it (diagnostic only). */
+export function decodeJwtExpiry(token: string): string {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return "malformed-jwt";
+    const json = Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+    const payload = JSON.parse(json) as { exp?: number; iat?: number; sub?: string; role?: string };
+    const now = Math.floor(Date.now() / 1000);
+    const exp = payload.exp;
+    if (!exp) return `no-exp(sub=${payload.sub ?? "?"})`;
+    const delta = exp - now;
+    return delta >= 0 ? `valid for ${delta}s (sub=${payload.sub ?? "?"})` : `EXPIRED ${-delta}s ago (sub=${payload.sub ?? "?"})`;
+  } catch (e) {
+    return `decode-failed: ${(e as Error).message}`;
+  }
+}
+
 export function codeFromMessage(message: string): JobErrorCode | null {
   const m = /^([A-Z_]+):/.exec(message.trim());
   return m && m[1] in JOB_ERROR_CODES ? (m[1] as JobErrorCode) : null;
@@ -36,6 +53,7 @@ export class AdminApi {
 
   setAccessToken(token: string | null): void {
     this.token = token;
+    console.log(`[api] setAccessToken: ${token ? decodeJwtExpiry(token) : "null (signed out)"}`);
   }
 
   get signedIn(): boolean {
@@ -48,11 +66,14 @@ export class AdminApi {
   }
 
   private async call<T>(url: string, init: RequestInit): Promise<T> {
+    const method = (init.method ?? "GET").toUpperCase();
     let res: Response;
     try {
       res = await this.fetchFn(url, { ...init, signal: init.signal ?? AbortSignal.timeout(60_000) });
     } catch (err) {
-      throw new ApiError(`Network error: ${(err as Error).message}`, 0, null);
+      const e = err as Error;
+      console.error(`[api] NETWORK ERROR ${method} ${url}`, { message: e.message, name: e.name, stack: e.stack });
+      throw new ApiError(`Network error: ${e.message} (url=${url})`, 0, null);
     }
     const text = await res.text();
     let body: unknown = null;
@@ -65,7 +86,16 @@ export class AdminApi {
       const b = (body ?? {}) as { message?: string; errorCode?: string };
       const message = b.message ?? (typeof body === "string" ? body : res.statusText);
       const code = (b.errorCode && b.errorCode in JOB_ERROR_CODES ? (b.errorCode as JobErrorCode) : null) ?? codeFromMessage(message);
-      throw new ApiError(message, res.status, code);
+      // Decode the JWT's exp (no verification) so we can tell "expired" from "wrong audience".
+      const tokenInfo = this.token ? decodeJwtExpiry(this.token) : "no-token";
+      console.error(`[api] HTTP ${res.status} ${method} ${url}`, {
+        status: res.status,
+        code,
+        message,
+        body: typeof body === "string" ? body.slice(0, 500) : body,
+        token: tokenInfo,
+      });
+      throw new ApiError(`${message} (HTTP ${res.status}, url=${url}, token=${tokenInfo})`, res.status, code);
     }
     return body as T;
   }
@@ -84,11 +114,18 @@ export class AdminApi {
     return this.call<T>(`${base}/rest/v1/${pathAndQuery}`, { headers: this.authHeaders() });
   }
 
+  private siteHeaders(json = false): Record<string, string> {
+    if (!this.token) throw new JobError("INTERNAL", "Sign in first.");
+    return json
+      ? { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json" }
+      : { Authorization: `Bearer ${this.token}` };
+  }
+
   private site<T>(path: string, body: unknown): Promise<T> {
     const base = this.cfg().websiteUrl.replace(/\/$/, "");
     return this.call<T>(`${base}${path}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${this.token ?? ""}`, "Content-Type": "application/json" },
+      headers: this.siteHeaders(true),
       body: JSON.stringify(body),
     });
   }
@@ -97,60 +134,60 @@ export class AdminApi {
   private siteGet<T>(path: string): Promise<T> {
     const base = this.cfg().websiteUrl.replace(/\/$/, "");
     return this.call<T>(`${base}${path}`, {
-      headers: { Authorization: `Bearer ${this.token ?? ""}` },
+      headers: this.siteHeaders(false),
     });
   }
 
-  /** Role of the signed-in user; the app only works for staff roles. */
-  async myRole(userId: string): Promise<string | null> {
-    const rows = await this.rest<Array<{ role: string }>>(`profiles?select=role&id=eq.${encodeURIComponent(userId)}`);
-    return rows[0]?.role ?? null;
+  /** Role of the signed-in user; resolved server-side by the website's staff check. */
+  async myRole(_userId: string): Promise<string | null> {
+    const res = await this.siteGet<{ role?: string | null; isStaff?: boolean }>("/api/ops/session");
+    return res.role ?? null;
   }
 
-  listJobs(): Promise<BuildJob[]> {
-    return this.rest<BuildJob[]>(
-      "build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100",
-    );
+  async listJobs(): Promise<BuildJob[]> {
+    const res = await this.siteGet<{ jobs?: BuildJob[] }>("/api/admin/jobs");
+    return res.jobs ?? [];
   }
 
-  sceneVersions(projectId: string): Promise<SceneVersion[]> {
-    return this.rest<SceneVersion[]>(
-      `scene_versions?select=*&project_id=eq.${encodeURIComponent(projectId)}&order=version.desc&limit=20`,
+  async sceneVersions(projectId: string): Promise<SceneVersion[]> {
+    const res = await this.siteGet<{ scenes?: SceneVersion[] }>(
+      `/api/admin/jobs?projectId=${encodeURIComponent(projectId)}&scenes=1`,
     );
+    return res.scenes ?? [];
   }
 
   async claimNext(renderer: "threejs" | "ue5" | null = "threejs"): Promise<BuildJob | null> {
     const { workerId, leaseSeconds } = this.cfg();
-    const rows = await this.rpc<BuildJob[]>("claim_next_build_job", {
-      p_worker: workerId,
-      p_lease_seconds: leaseSeconds,
-      p_renderer: renderer,
+    const res = await this.site<{ job?: BuildJob | null }>("/api/admin/jobs/claim", {
+      workerId,
+      leaseSeconds,
+      renderer,
     });
-    return rows[0] ?? null;
+    return res.job ?? null;
   }
 
-  advance(jobId: string, status: string, progress: number, message: string): Promise<BuildJob> {
+  async advance(jobId: string, status: string, progress: number, message: string): Promise<BuildJob> {
     const { workerId, leaseSeconds } = this.cfg();
-    return this.rpc<BuildJob>("advance_build_job", {
-      p_job_id: jobId,
-      p_worker: workerId,
-      p_status: status,
-      p_progress: Math.round(progress),
-      p_message: message.slice(0, 500),
-      p_lease_seconds: leaseSeconds,
+    const res = await this.site<{ job: BuildJob }>(`/api/admin/jobs/${encodeURIComponent(jobId)}/advance`, {
+      workerId,
+      status,
+      progress: Math.round(progress),
+      message: message.slice(0, 500),
+      leaseSeconds,
     });
+    return res.job;
   }
 
-  fail(jobId: string, code: JobErrorCode, detail: Record<string, unknown>): Promise<BuildJob> {
-    return this.rpc<BuildJob>("fail_build_job", {
-      p_job_id: jobId,
-      p_worker: this.cfg().workerId,
-      p_error_code: code,
-      p_error_detail: detail,
+  async fail(jobId: string, code: JobErrorCode, detail: Record<string, unknown>): Promise<BuildJob> {
+    const res = await this.site<{ job: BuildJob }>(`/api/admin/jobs/${encodeURIComponent(jobId)}/fail`, {
+      workerId: this.cfg().workerId,
+      code,
+      detail,
     });
+    return res.job;
   }
 
-  complete(args: {
+  async complete(args: {
     jobId: string;
     sceneVersionId: string;
     paths: Record<string, string>;
@@ -159,20 +196,19 @@ export class AdminApi {
     quality: Record<string, unknown>;
     ue5Delivery?: string | null;
   }): Promise<SceneVersion> {
-    return this.rpc<SceneVersion>("complete_build_job", {
-      p_job_id: args.jobId,
-      p_worker: this.cfg().workerId,
-      p_scene_version_id: args.sceneVersionId,
-      p_glb_path: args.paths["scene.glb"] ?? null,
-      p_thumbnail_path: args.paths["thumbnail.webp"] ?? null,
-      p_validation_path: args.paths["validation.json"] ?? null,
-      p_validation_report: args.validationReport,
-      p_scene_spec_path: args.paths["scene_spec.json"] ?? null,
-      p_scene_spec_version: args.sceneSpecVersion,
-      p_quality: args.quality,
-      p_ue5_artifact_path: args.paths["ue5_build.zip"] ?? args.paths["ue5_stream.json"] ?? null,
-      p_ue5_delivery: args.ue5Delivery ?? null,
-    });
+    const res = await this.site<{ sceneVersion: SceneVersion }>(
+      `/api/admin/jobs/${encodeURIComponent(args.jobId)}/complete`,
+      {
+        workerId: this.cfg().workerId,
+        sceneVersionId: args.sceneVersionId,
+        paths: args.paths,
+        validationReport: args.validationReport,
+        sceneSpecVersion: args.sceneSpecVersion,
+        quality: args.quality,
+        ue5Delivery: args.ue5Delivery ?? null,
+      },
+    );
+    return res.sceneVersion;
   }
 
   sources(jobId: string): Promise<{ payload: { files?: Array<{ name: string; signedUrl: string }>; project?: Record<string, unknown> } }> {

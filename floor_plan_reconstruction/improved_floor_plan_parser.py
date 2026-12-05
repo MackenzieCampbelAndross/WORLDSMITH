@@ -1003,6 +1003,9 @@ class ImprovedFloorPlanParser:
             if envelope_analysis.get("applied")
             else built["wall_segments"]
         )
+        wall_segments = self._drop_annotation_walls(
+            wall_segments, rooms, warnings
+        )
 
         scale_calib = self.calibrate_scale(
             walls_bbox,
@@ -2192,6 +2195,89 @@ class ImprovedFloorPlanParser:
                     }
                 )
         return segments
+
+    def _drop_annotation_walls(
+        self,
+        segments: List[Dict],
+        rooms: List[Dict],
+        warnings: List[str],
+    ) -> List[Dict]:
+        """Keep only strokes that separate one space from another.
+
+        Door leaves, dimension lines, room labels and title-block rules are
+        drawn with the same ink as walls, so thickness alone cannot tell them
+        apart: a leaf is often two or three pixels wide, but a genuine 80 mm
+        wall on a 90 px/m sheet is seven.  What does separate a wall from its
+        annotation is topology: a wall has a room on one side and a different
+        room (or the outside) on the other.  A door leaf, a label, a dimension
+        rule or a margin rule has the same room on both sides, or no room at
+        all.  Those strokes are dropped before any metre is derived, so they
+        cannot be clamped to the minimum wall thickness, union with a real wall
+        and fail the built-thickness check.
+
+        """
+        if not segments or not rooms:
+            return segments
+        polygons: List[Tuple[int, np.ndarray]] = []
+        for room in rooms:
+            poly = room.get("polygon_px") or []
+            if len(poly) < 3:
+                continue
+            polygons.append(
+                (
+                    int(room.get("id") or 0),
+                    np.array(poly, dtype=np.float32).reshape(-1, 1, 2),
+                )
+            )
+        if not polygons:
+            return segments
+
+        def room_at(x: float, y: float) -> Optional[int]:
+            point = (float(x), float(y))
+            for room_id, poly in polygons:
+                if cv2.pointPolygonTest(poly, point, False) >= 0:
+                    return room_id
+            return None
+
+        kept: List[Dict] = []
+        dropped: List[Dict] = []
+        for segment in segments:
+            thickness = max(1.0, float(segment.get("thickness_px") or 0.0))
+            start = (float(segment["start_px"][0]), float(segment["start_px"][1]))
+            end = (float(segment["end_px"][0]), float(segment["end_px"][1]))
+            normal = (0.0, 1.0) if segment.get("orientation") == "horizontal" else (1.0, 0.0)
+            separating = 0
+            # A wall run crosses junctions (doors, perpendicular walls) where a
+            # single probe sees no room, so sample along the run.  A door swing
+            # arc or a leader line only clips a wall at one end, so the wall
+            # must separate spaces along most of its run, not at one sample.
+            for fraction in (0.5, 0.3, 0.7, 0.15, 0.85):
+                x = start[0] + (end[0] - start[0]) * fraction
+                y = start[1] + (end[1] - start[1]) * fraction
+                sides: List[Optional[int]] = []
+                for sign in (1.0, -1.0):
+                    room = None
+                    for extra in (2.0, 6.0, 14.0):
+                        offset = sign * (thickness / 2.0 + extra)
+                        room = room_at(x + normal[0] * offset, y + normal[1] * offset)
+                        if room is not None:
+                            break
+                    sides.append(room)
+                if sides[0] is None and sides[1] is None:
+                    continue
+                if sides[0] is not None and sides[0] == sides[1]:
+                    continue
+                separating += 1
+            if separating >= 2:
+                kept.append(segment)
+            else:
+                dropped.append(segment)
+        if dropped:
+            warnings.append(
+                f"{len(dropped)} wall-like stroke(s) inside a room or outside the "
+                "building separate no spaces and were treated as drawing annotation."
+            )
+        return kept
 
     # ------------------------------------------------------------------
     # Barrier and adaptive segmentation
