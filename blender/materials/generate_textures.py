@@ -159,26 +159,57 @@ def pattern_maps(g: Gen, pattern: str, params: dict, tile_m: float):
         h = np.where(in_grout, 0.0, 0.6 + 0.4 * bevel) + 0.02 * g.fbm(1.5, 20)
         rough = np.where(in_grout, 0.35, 0.0)
         return h, alb, rough
+    if pattern == "lacquer":
+        micro = g.fbm(1.1, 45, high=n / 5)
+        h = 0.25 * micro
+        return h, 1 + 0.008 * (g.fbm(2.2, 1) - 0.5), 0.025 * (micro - 0.5)
+    if pattern == "travertine":
+        turb = g.fbm(2.0, 2)
+        bands = 0.5 + 0.5 * np.sin((g.v * 7.0 + 2.5 * turb) * np.pi * 2)
+        pores = (g.fbm(1.2, 65, stretch=(0.25, 1.0)) > 0.78).astype(float)
+        h = 0.65 + 0.15 * bands - 0.45 * pores + 0.05 * g.fbm(1.8, 12)
+        alb = 1 + 0.08 * (bands - 0.5) + 0.04 * (turb - 0.5) - 0.12 * pores
+        rough = 0.05 * (bands - 0.5) + 0.18 * pores
+        return h, alb, rough
+    if pattern == "fluted":
+        count = float(params.get("flutes_per_tile", 24))
+        flute = 0.5 + 0.5 * np.sin(g.u * count * np.pi * 2)
+        grain = g.fbm(2.0, 2, stretch=(1.0, 0.08))
+        h = 0.2 + 0.7 * flute + 0.1 * grain
+        alb = (0.86 + 0.18 * flute) * (1 + 0.12 * (grain - 0.5))
+        rough = 0.08 * (1 - flute) + 0.04 * (grain - 0.5)
+        return h, alb, rough
+    if pattern == "rug_tufted":
+        tuft = g.fbm(0.7, 85, high=n / 4)
+        tuft = np.power(tuft, 0.65)
+        backing = g.fbm(1.6, 18)
+        h = 0.25 + 0.65 * tuft + 0.1 * backing
+        alb = 1 + 0.14 * (tuft - 0.5) + 0.06 * (backing - 0.5)
+        return h, alb, 0.06 * (tuft - 0.5)
     if pattern == "planks":
         pw = float(params.get("plank_width_m", 0.19)) / tile_m
         pl = float(params.get("plank_length_m", 1.8)) / tile_m
         rows = max(1, round(1 / pw))
         pw = 1 / rows
         row = np.floor(g.v / pw)
-        offset = ((row * 0.618) % 1.0) * pl
+        offset = ((row * 0.6180339887) % 1.0) * pl
         plank_u = (g.u + offset) / pl
         plank_idx = np.floor(plank_u) + row * 31
         within_u = plank_u % 1.0
         within_v = (g.v / pw) % 1.0
-        seam = np.minimum(np.minimum(within_v, 1 - within_v) * pw * tile_m, np.minimum(within_u, 1 - within_u) * pl * tile_m)
-        groove = np.clip(seam / 0.0015, 0, 1)
+        seam_v = np.minimum(within_v, 1 - within_v) * pw * tile_m
+        seam_u = np.minimum(within_u, 1 - within_u) * pl * tile_m
+        seam = np.minimum(seam_v, seam_u)
+        groove = np.clip(seam / 0.0022, 0, 1)
         tone = (np.sin(plank_idx * 78.233) * 43758.5453) % 1.0
-        grain = g.fbm(2.0, 1, stretch=(0.08, 1.0))
-        rings = 0.5 + 0.5 * np.sin((g.v * rows * 6 + 4 * grain) * np.pi * 2)
-        alb = 1 + 0.16 * (tone - 0.5) + 0.12 * (grain - 0.5) - 0.06 * rings
-        alb = alb * (0.85 + 0.15 * groove)
-        h = 0.3 + 0.6 * groove + 0.1 * grain
-        return h, alb, 0.08 * (rings - 0.5)
+        grain = g.fbm(2.0, 1, stretch=(0.06, 1.0))
+        pores = g.fbm(1.2, 48, stretch=(0.04, 1.0))
+        rings = 0.5 + 0.5 * np.sin((g.v * rows * 6.5 + 4.5 * grain + tone * 3.0) * np.pi * 2)
+        alb = 1 + 0.18 * (tone - 0.5) + 0.13 * (grain - 0.5) - 0.07 * rings - 0.05 * (pores - 0.5)
+        alb = alb * (0.78 + 0.22 * groove)
+        h = 0.22 + 0.65 * groove + 0.09 * grain + 0.04 * (1 - pores)
+        rough = 0.08 * (rings - 0.5) + 0.09 * (pores - 0.5) + 0.18 * (1 - groove)
+        return h, alb, rough
     if pattern == "grain":
         grain = g.fbm(2.0, 1, stretch=(0.06, 1.0))
         rings = 0.5 + 0.5 * np.sin((g.v * 18 + 5 * grain) * np.pi * 2)

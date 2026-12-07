@@ -110,6 +110,7 @@ async def method_build_scene(params: Dict[str, Any], req: str) -> Dict[str, Any]
         lighting_preset=str(params.get("lighting_preset") or "daylight"),
         material_pack=str(params.get("material_pack") or "creston-pbr-v1"),
         quality_tier=str(params.get("quality_tier") or "standard"),
+        interior_overrides=params.get("interior_overrides"),
     )
     return {
         "output_dir": str(result.output_dir),

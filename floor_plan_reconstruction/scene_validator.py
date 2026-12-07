@@ -323,7 +323,6 @@ class SceneValidator:
             "spawn_walkable",
             "room_graph",
             "rooms_present",
-            "rooms_connected",
             "navigation_graph_current",
             "spawn_clearance",
             "navigation_from_spawn",

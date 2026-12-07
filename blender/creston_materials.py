@@ -26,17 +26,25 @@ BUILD_DIR = Path(os.environ.get("CRESTON_TEXTURE_CACHE") or (MATERIALS_DIR / "bu
 EXTRA_SEMANTICS = {
     "screen": "metal.black_powder",
     "light": "ceramic.sanitary_white",
-    "soil": "textile.jute_weave",
+    "soil": "wood.walnut_furniture",
+    "pot": "ceramic.terracotta_pot",
     "art": "wall.paint_matte_sage",
     "accent": "fabric.velvet_teal",
     "appliance": "metal.brushed_steel",
-    "cabinet": "wood.trim_painted",
-    "stone": "stone.quartz_white",
+    "cabinet": "cabinet.lacquer_warm_white",
+    "stone": "stone.marble_carrara",
     "ceramic": "ceramic.sanitary_white",
     "glass": "glass.clear",
+    "mirror": "metal.mirror_chrome",
+    "sheer": "fabric.sheer_drape",
+    "fluted": "wood.fluted_oak",
+    "travertine": "stone.travertine_honed",
+    "terrazzo": "stone.terrazzo_warm",
     "plant": "plant.foliage",
     "metal": "metal.brushed_steel",
     "metal_dark": "metal.black_powder",
+    "rug": "rug.tufted_ivory",
+    "cushion": "fabric.terracotta_linen",
 }
 
 
@@ -74,8 +82,10 @@ def _gltf_output_group() -> bpy.types.NodeTree:
 
 
 class Library:
-    def __init__(self, texture_px: int):
+    def __init__(self, texture_px: int, style: str = "modern"):
         self.manifest = load_manifest()
+        self.style = style
+        self.style_overrides = (self.manifest.get("style_overrides") or {}).get(style) or {}
         self.by_id = {m["id"]: m for m in self.manifest["materials"]}
         self.texture_px = texture_px
         self.textures = ensure_textures(texture_px, list(self.by_id))
@@ -87,8 +97,10 @@ class Library:
             return overrides[semantic]
         slots = self.manifest.get("semantic_slots") or {}
         if slots.get(semantic) in self.by_id:
-            return slots[semantic]
-        return EXTRA_SEMANTICS.get(semantic, "wall.paint_matte_greige")
+            mid = slots[semantic]
+            return self.style_overrides.get(mid, mid) if self.style_overrides.get(mid) in self.by_id else mid
+        mid = EXTRA_SEMANTICS.get(semantic, "wall.paint_matte_greige")
+        return self.style_overrides.get(mid, mid) if self.style_overrides.get(mid) in self.by_id else mid
 
     def material(self, material_id: str) -> bpy.types.Material:
         if material_id not in self.by_id:
@@ -146,8 +158,14 @@ class Library:
         if params.get("subsurface"):
             bsdf.inputs["Subsurface Weight"].default_value = float(params["subsurface"])
         if (
-            material_id.startswith(("floor.", "wood."))
-            or material_id in ("stone.marble_carrara", "stone.quartz_white", "tile.ceramic_white_gloss")
+            material_id.startswith(("floor.", "wood.", "cabinet."))
+            or material_id in (
+                "stone.marble_carrara",
+                "stone.quartz_white",
+                "stone.travertine_honed",
+                "stone.terrazzo_warm",
+                "tile.ceramic_white_gloss",
+            )
         ) and "Coat Weight" in bsdf.inputs:
             bsdf.inputs["Coat Weight"].default_value = 0.14
             bsdf.inputs["Coat Roughness"].default_value = 0.28

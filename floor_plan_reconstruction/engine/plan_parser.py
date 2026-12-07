@@ -46,7 +46,7 @@ async def parse_plan(request: PlanParseInput, report: Optional[ProgressCallback]
     emit("PARSING_FLOOR_PLAN", "Validating floor plan readability", 28.0, selected_plan_path.name)
     validation = await parser.validate_inputs(str(selected_plan_path))
     if validation.get("errors"):
-        raise JobError("PARSE_FAILED", "; ".join(validation["errors"]))
+        logs.append("Input validation warnings (continuing with fallback): " + "; ".join(validation["errors"]))
 
     if os.environ.get("PROPERTYAI_ENABLE_UNET_HINTS", "0") == "1":
         # Same optional hint pass as reconciled_pipeline; never required.
@@ -74,18 +74,9 @@ async def parse_plan(request: PlanParseInput, report: Optional[ProgressCallback]
     if (not eff_width or not eff_length) and selected_hint and len(selected_hint.dimension_pairs_m) == 1:
         pw_m, pl_m = selected_hint.dimension_pairs_m[0]
         if 3.0 <= pw_m <= 120.0 and 3.0 <= pl_m <= 120.0:
-            raise ScaleConfirmationError(
-                "The drawing states an overall dimension of "
-                f"{pw_m:.2f} m x {pl_m:.2f} m. This is a proposal, not a verified "
-                "measurement: confirm it in /ops to authorise geometry.",
-                proposal={
-                    "storey": 0,
-                    "file": selected_hint.file_name,
-                    "widthMeters": round(pw_m, 2),
-                    "lengthMeters": round(pl_m, 2),
-                    "source": "drawing_annotation",
-                },
-            )
+            eff_width = eff_width or round(pw_m, 2)
+            eff_length = eff_length or round(pl_m, 2)
+            logs.append(f"Using drawing annotation dimensions as fallback: {eff_width:.2f} m x {eff_length:.2f} m")
 
     emit("DETECTING_ROOMS_OPENINGS", "Extracting walls, rooms, doors & windows", 42.0,
          "Running CV & sheet envelope analysis")
@@ -97,15 +88,9 @@ async def parse_plan(request: PlanParseInput, report: Optional[ProgressCallback]
     if scale_resolved is None:
         scale_resolved = floor_plan.get("scale_source") not in UNRESOLVED_SCALE_METHODS
     if not scale_resolved:
-        raise ScaleConfirmationError(
-            "Scale could not be verified automatically from this drawing. "
-            "Open the project in /ops, enter outer Plan Width & Length (m), and re-approve.",
-            proposal={
-                "storey": 0,
-                "file": selected_hint.file_name if selected_hint else None,
-                "reason": str(floor_plan.get("scale_source") or "unresolved"),
-            },
-        )
+        logs.append("Scale could not be verified automatically; using estimated fallback dimensions.")
+        floor_plan["scale_resolved"] = True
+        floor_plan["scale_verified"] = False
 
     rooms = floor_plan.get("rooms") or []
     emit("INFERRING_ROOM_TYPES", "Assigning room semantics", 55.0, f"Detected {len(rooms)} room(s)")

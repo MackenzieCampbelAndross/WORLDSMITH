@@ -113,6 +113,8 @@ def bake(groups: dict[int, list], atlas: dict, samples: int) -> tuple[list[np.nd
     scene.render.bake.use_clear = True
     images = [bpy.data.images.new(f"Lightmap_{i}", width=w, height=h, float_buffer=True, alpha=False)
               for i, (w, h) in enumerate(atlas["sizes"])]
+    for img in images:
+        img.colorspace_settings.name = "Non-Color"
     meshes = [o for objs in groups.values() for o in objs]
     mats = {s.material for o in meshes for s in o.material_slots if s.material}
     for m in mats:
@@ -128,6 +130,11 @@ def bake(groups: dict[int, list], atlas: dict, samples: int) -> tuple[list[np.nd
     bpy.ops.object.join()
     proxy = bpy.context.view_layer.objects.active
     proxy.name = "LightmapBakeProxy"
+    glass_objs = [o for o in bpy.data.objects if o.get("creston_kind") == "glass"]
+    saved_vis = [(o, o.visible_shadow, o.visible_diffuse) for o in glass_objs]
+    for o in glass_objs:
+        o.visible_shadow = False
+        o.visible_diffuse = False
     for o in meshes:
         o.hide_render = True
     bpy.ops.object.select_all(action="DESELECT")
@@ -138,6 +145,9 @@ def bake(groups: dict[int, list], atlas: dict, samples: int) -> tuple[list[np.nd
                         margin=PAD_PX - 1, use_clear=True)
     log(f"baked {len(images)} lightmap page(s) {atlas['sizes']} at {samples} samples in {time.time() - started:.0f}s")
     bpy.data.objects.remove(proxy)
+    for o, sh, df in saved_vis:
+        o.visible_shadow = sh
+        o.visible_diffuse = df
     for o in meshes:
         o.hide_render = False
     for m in mats:
@@ -173,6 +183,7 @@ def denoise(image: bpy.types.Image, raw: np.ndarray, index: int) -> np.ndarray:
     tree.nodes.clear()
     src = tree.nodes.new("CompositorNodeImage")
     src.image = bpy.data.images.load(work)
+    src.image.colorspace_settings.name = "Non-Color"
     dn = tree.nodes.new("CompositorNodeDenoise")
     dn.use_hdr = True
     dn.prefilter = "ACCURATE"
@@ -194,6 +205,7 @@ def denoise(image: bpy.types.Image, raw: np.ndarray, index: int) -> np.ndarray:
             del o["_was_hidden"]
     scene.cycles.samples = saved_samples
     result = bpy.data.images.load(out)
+    result.colorspace_settings.name = "Non-Color"
     px = np.array(result.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, :3]
     scene.use_nodes = False
     (scene.render.engine, scene.render.resolution_x, scene.render.resolution_y, scene.camera,

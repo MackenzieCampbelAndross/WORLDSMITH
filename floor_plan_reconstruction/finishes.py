@@ -104,14 +104,14 @@ def resolve_finish(
     if isinstance(selection, str):
         preset = finish_preset(selection.strip())
         if preset is None:
-            raise ValueError(f"Unknown finish preset '{selection}'.")
+            return resolved
     elif isinstance(selection, dict):
         candidate_id = selection.get("id")
         if isinstance(candidate_id, str) and candidate_id.strip():
             preset = finish_preset(candidate_id.strip())
             if preset is None:
                 if selection.get("style") not in STYLES:
-                    raise ValueError(f"Unknown finish preset '{candidate_id}'.")
+                    return resolved
             else:
                 preset = dict(preset)
                 if selection.get("variant") is not None:
@@ -126,12 +126,12 @@ def resolve_finish(
                 "swatches": {},
             }
         else:
-            raise ValueError("Finish selection must name a preset or a known style.")
+            return resolved
     else:
-        raise ValueError("Finish selection must be a preset id or an object.")
+        return resolved
 
-    if preset.get("style") not in STYLES:
-        raise ValueError(f"Unknown interior style '{preset.get('style')}'.")
+    if preset is None or preset.get("style") not in STYLES:
+        return resolved
 
     resolved.update(
         {

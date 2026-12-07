@@ -90,14 +90,19 @@ def reset_scene(tier: str) -> bpy.types.Scene:
     cycles.use_adaptive_sampling = False
     cycles.use_denoising = True
     cycles.denoiser = "OPENIMAGEDENOISE"
-    cycles.max_bounces = 8
-    cycles.diffuse_bounces = 4
-    cycles.glossy_bounces = 3
-    cycles.transmission_bounces = 6
+    cycles.max_bounces = 6
+    cycles.diffuse_bounces = 3
+    cycles.glossy_bounces = 2
+    cycles.transmission_bounces = 4
     cycles.caustics_reflective = False
     cycles.caustics_refractive = False
-    cycles.sample_clamp_direct = 15.0
-    cycles.sample_clamp_indirect = 6.0
+    if hasattr(cycles, "filter_glossy"):
+        cycles.filter_glossy = 1.0
+    elif hasattr(cycles, "blur_glossy"):
+        cycles.blur_glossy = 1.0
+    cycles.light_sampling_threshold = 0.0
+    cycles.sample_clamp_direct = 10.0
+    cycles.sample_clamp_indirect = 2.5
     scene.render.film_transparent = False
     return scene
 
@@ -219,12 +224,12 @@ def build_lighting(spec: dict, preset_name: str, windows: list[dict], rooms_with
         if preset.fill_w_per_m2 > 0:
             fill = bpy.data.lights.new(f"Fill_{room['id']}", type="AREA")
             fill.shape = "RECTANGLE"
-            fill.size = max(0.5, (max(xs) - min(xs)) * 0.6)
-            fill.size_y = max(0.5, (max(ys) - min(ys)) * 0.6)
+            fill.size = max(0.7, (max(xs) - min(xs)) * 0.72)
+            fill.size_y = max(0.7, (max(ys) - min(ys)) * 0.72)
             fill.energy = preset.fill_w_per_m2 * area
             fill.color = (1.0, 0.97, 0.93)
             obj = bpy.data.objects.new(fill.name, fill)
-            obj.location = plan_to_blender(cx, cy, z0 + height - 0.05)
+            obj.location = plan_to_blender(cx, cy, z0 + height - 0.14)
             scene.collection.objects.link(obj)
             rig.objects.append(obj)
         # A room with no window has its lights on whatever the time of day.

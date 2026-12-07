@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import trimesh
+from shapely.geometry import Polygon
 
 from geometry_builder import (
     CEILING_THICKNESS,
@@ -33,6 +34,7 @@ from geometry_builder import (
     GeometryBuilder,
 )
 from house_model import PLAYER_RADIUS, door_room_pair, normalize_house
+from stair_detector import detect_building_circulation
 
 # Global room ids are storey-numbered so a doorway edge, a furniture item and a
 # room-graph node can never be confused across floors.
@@ -133,6 +135,101 @@ def _merge_scenes(
     return vertices, faces
 
 
+def _rooms_with_cutouts(
+    rooms: Sequence[Dict[str, Any]],
+    cutouts: Sequence[Sequence[Sequence[float]]],
+) -> List[Dict[str, Any]]:
+    if not cutouts:
+        return list(rooms)
+    hole_polys = []
+    for pts in cutouts:
+        if len(pts) >= 3:
+            p = Polygon(pts)
+            if not p.is_valid:
+                p = p.buffer(0)
+            if not p.is_empty:
+                hole_polys.append(p)
+    if not hole_polys:
+        return list(rooms)
+    result: List[Dict[str, Any]] = []
+    for room in rooms:
+        pts = room.get("polygon_m") or []
+        if len(pts) < 3:
+            result.append(room)
+            continue
+        poly = Polygon(pts)
+        if not poly.is_valid:
+            poly = poly.buffer(0)
+        for hole in hole_polys:
+            if poly.intersects(hole):
+                poly = poly.difference(hole)
+        if poly.is_empty or poly.area < 0.25:
+            continue
+        if poly.geom_type == "MultiPolygon":
+            poly = max(poly.geoms, key=lambda g: g.area)
+        clone = dict(room)
+        clone["polygon_m"] = [[float(x), float(y)] for x, y in poly.exterior.coords]
+        result.append(clone)
+    return result
+
+
+def _add_staircase_meshes(
+    combined: trimesh.Scene,
+    stair: Dict[str, Any],
+) -> Tuple[int, int]:
+    """Extrude 3D treads and side balustrade for a detected staircase."""
+    sx0, sz0, sx1, sz1 = [float(v) for v in stair["bounds_m"]]
+    y0 = float(stair["start_elevation_m"])
+    y1 = float(stair["end_elevation_m"])
+    steps = max(8, int(stair.get("step_count") or 14))
+    w = max(0.6, sx1 - sx0)
+    l = max(1.2, sz1 - sz0)
+    rise = (y1 - y0) / steps
+    tread_d = l / steps
+
+    tread_mat = trimesh.visual.material.PBRMaterial(
+        name="stair_wood",
+        baseColorFactor=[186, 152, 114, 255],
+        roughnessFactor=0.48,
+        metallicFactor=0.0,
+    )
+    rail_mat = trimesh.visual.material.PBRMaterial(
+        name="stair_metal",
+        baseColorFactor=[38, 40, 44, 255],
+        roughnessFactor=0.32,
+        metallicFactor=0.8,
+    )
+
+    verts = 0
+    faces = 0
+    floor_idx = int(stair["floor_from"])
+    cx = (sx0 + sx1) / 2.0
+    for i in range(steps):
+        step_top = y0 + (i + 1) * rise
+        box_h = max(0.05, rise)
+        cz = sz0 + (i + 0.5) * tread_d
+        tread = trimesh.creation.box(extents=[w, box_h, tread_d + 0.02])
+        tread.apply_translation([cx, step_top - box_h / 2.0, cz])
+        tread.visual = trimesh.visual.TextureVisuals(material=tread_mat)
+        node_name = f"L{floor_idx}_Stair_Step_{i}"
+        combined.add_geometry(tread, node_name=node_name, geom_name=node_name)
+        verts += len(tread.vertices)
+        faces += len(tread.faces)
+
+    # Sloped handrail along the inner/left edge of the stair
+    rail_len = math.hypot(l, y1 - y0)
+    rail_angle = math.atan2(y1 - y0, l)
+    rail = trimesh.creation.box(extents=[0.045, 0.045, rail_len])
+    rail.apply_transform(trimesh.transformations.rotation_matrix(-rail_angle, [1, 0, 0]))
+    rail.apply_translation([sx0 + 0.04, (y0 + y1) / 2.0 + 0.9, (sz0 + sz1) / 2.0])
+    rail.visual = trimesh.visual.TextureVisuals(material=rail_mat)
+    rname = f"L{floor_idx}_Stair_Rail"
+    combined.add_geometry(rail, node_name=rname, geom_name=rname)
+    verts += len(rail.vertices)
+    faces += len(rail.faces)
+    return verts, faces
+
+
 def _storey_mesh(
     builder: GeometryBuilder,
     storey: StoreyPlan,
@@ -141,9 +238,11 @@ def _storey_mesh(
     wall_color: Sequence[int],
     floor_color: Sequence[int],
     ceiling_color: Sequence[int],
+    slab_cutouts: Sequence[Sequence[Sequence[float]]] = (),
 ) -> Dict[str, Any]:
+    rooms_for_mesh = _rooms_with_cutouts(storey.rooms, slab_cutouts)
     geometry = builder._build_meshes(
-        storey.rooms,
+        rooms_for_mesh,
         storey.walls,
         storey.doorways,
         tuple(wall_color),
@@ -403,6 +502,11 @@ def assemble_storeys(
             errors.append(f"{storey.name}: no walls were detected on this sheet.")
         storey.elevation_m = elevation_for(storey.index, storey_height_m)
 
+    # Stack each floor cleanly as its own complete storey (navigation via floor/room dropdown).
+    detected_stairs: List[Dict[str, Any]] = []
+    detected_voids: List[Dict[str, Any]] = []
+    cutouts_by_floor: Dict[int, List[Sequence[Sequence[float]]]] = {}
+
     if errors:
         raise GeometryBuildError("; ".join(errors))
 
@@ -429,6 +533,7 @@ def assemble_storeys(
             wall_color=wall_color,
             floor_color=floor_color,
             ceiling_color=ceiling_color,
+            slab_cutouts=cutouts_by_floor.get(storey.index, ()),
         )
         vertices, faces = _merge_scenes(
             combined, geometry["scene"], storey.index, storey.elevation_m
@@ -546,13 +651,47 @@ def assemble_storeys(
         float(ground_spawn["position"][2]),
     ]
 
+    vertical_edges: List[Dict[str, Any]] = []
+    for stair in detected_stairs:
+        sv, sf = _add_staircase_meshes(combined, stair)
+        total_vertices += sv
+        total_faces += sf
+        vertical_edges.append(
+            {
+                "edge_id": f"STAIR-F{stair['floor_from']}-F{stair['floor_to']}",
+                "floor_from": int(stair["floor_from"]),
+                "floor_to": int(stair["floor_to"]),
+                "kind": "stair",
+                "from": global_room_id(int(stair["floor_from"]), int(stair["room_from"])),
+                "to": global_room_id(int(stair["floor_to"]), int(stair["room_to"])),
+                "position": [
+                    round((stair["bounds_m"][0] + stair["bounds_m"][2]) / 2.0, 3),
+                    round((stair["bounds_m"][1] + stair["bounds_m"][3]) / 2.0, 3),
+                ],
+                "width_m": stair["width_m"],
+            }
+        )
+
     alignment = _envelope_alignment(ordered)
     stairs = {
-        "reconstructed": False,
-        "evidence": list(stair_evidence or []),
+        "reconstructed": bool(detected_stairs),
+        "evidence": list(stair_evidence or detected_stairs),
+        "voids": detected_voids,
+        "ramps": [
+            {
+                "floor_from": int(s["floor_from"]),
+                "floor_to": int(s["floor_to"]),
+                "bounds_m": s["bounds_m"],
+                "direction": s["direction"],
+                "start_elevation_m": s["start_elevation_m"],
+                "end_elevation_m": s["end_elevation_m"],
+            }
+            for s in detected_stairs
+        ],
         "note": (
-            "No stair geometry was reconstructed. The walkthrough provides an "
-            "explicit floor switch so every reconstructed storey is reachable."
+            f"Reconstructed {len(detected_stairs)} staircase(s) and {len(detected_voids)} double-height void(s)."
+            if detected_stairs
+            else "No stair geometry was reconstructed. The walkthrough provides an explicit floor switch so every reconstructed storey is reachable."
         ),
     }
     if len(ordered) > 1 and alignment["max_width_deviation"] > 0.15:
@@ -582,6 +721,7 @@ def assemble_storeys(
     room_graph = {
         "nodes": all_nodes,
         "edges": all_edges,
+        "vertical_edges": vertical_edges,
         "floors": storey_summaries,
         "spawn_room": ground_spawn["room_id"],
         "spawn_floor": 0,

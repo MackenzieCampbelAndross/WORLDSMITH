@@ -52,6 +52,8 @@ PALETTES: Dict[str, Dict[str, str]] = {
         "art": "#496b7a",
         "accent": "#2f6f6f",
         "light": "#f6e6c8",
+        "mirror": "#d6d8da",
+        "pot": "#9e5d44",
     },
     "minimalist": {
         "wood": "#b6a187",
@@ -77,6 +79,8 @@ PALETTES: Dict[str, Dict[str, str]] = {
         "art": "#9ba9a2",
         "accent": "#d9d2c4",
         "light": "#fbf2df",
+        "mirror": "#d6d8da",
+        "pot": "#9e5d44",
     },
     "scandinavian": {
         "wood": "#c49a6c",
@@ -102,6 +106,8 @@ PALETTES: Dict[str, Dict[str, str]] = {
         "art": "#8ea79a",
         "accent": "#9fb3a3",
         "light": "#fbf0d8",
+        "mirror": "#d6d8da",
+        "pot": "#9e5d44",
     },
     "warm_luxury": {
         "wood": "#6b4a2f",
@@ -127,6 +133,8 @@ PALETTES: Dict[str, Dict[str, str]] = {
         "art": "#7c5a3a",
         "accent": "#9a6b3f",
         "light": "#ffe2b0",
+        "mirror": "#d6d8da",
+        "pot": "#8e513a",
     },
 }
 
@@ -335,12 +343,13 @@ def _build_sofa(style: str) -> List[Part]:
     _box(parts, "base", "fabric", (width, 0.24, depth), (0, 0.24, 0))
     _box(parts, "back_frame", "fabric", (width, 0.58, 0.18), (0, 0.58, -depth / 2 + 0.09))
     for side in (-1, 1):
-        _box(
+        _cushion(
             parts,
             f"arm_{'l' if side < 0 else 'r'}",
             "fabric_dark",
             (0.17, 0.46, depth),
             (side * (width / 2 - 0.085), 0.47, 0),
+            exponent=0.28,
         )
     for index, offset in enumerate((-0.53, 0.53)):
         _cushion(
@@ -377,8 +386,8 @@ def _build_sectional(style: str) -> List[Part]:
     _box(parts, "base_main", "fabric", (2.2, 0.24, 0.95), (-0.35, 0.24, -0.4))
     _box(parts, "base_chaise", "fabric", (0.85, 0.24, 1.7), (0.98, 0.24, 0.03))
     _box(parts, "back", "fabric", (2.2, 0.58, 0.18), (-0.35, 0.58, -0.79))
-    _box(parts, "arm_left", "fabric_dark", (0.17, 0.46, 0.95), (-1.37, 0.47, -0.4))
-    _box(parts, "arm_right", "fabric_dark", (0.17, 0.46, 0.95), (0.72, 0.47, -0.4))
+    _cushion(parts, "arm_left", "fabric_dark", (0.17, 0.46, 0.95), (-1.37, 0.47, -0.4), exponent=0.28)
+    _cushion(parts, "arm_right", "fabric_dark", (0.17, 0.46, 0.95), (0.72, 0.47, -0.4), exponent=0.28)
     for index, offset in enumerate((-0.85, -0.35)):
         _cushion(
             parts,
@@ -488,13 +497,28 @@ def _build_floor_lamp(style: str) -> List[Part]:
 
 def _build_plant(style: str) -> List[Part]:
     parts: List[Part] = []
-    _cylinder(parts, "pot", "ceramic", 0.19, 0.32, (0, 0.16, 0), sections=18)
-    _cylinder(parts, "soil", "soil", 0.16, 0.02, (0, 0.325, 0), sections=18)
-    _cylinder(parts, "stem", "wood_dark", 0.018, 0.55, (0, 0.6, 0), sections=8)
-    for index, (x, z, y, sx) in enumerate(
-        [(-0.12, 0.02, 0.78, 0.2), (0.12, -0.05, 0.9, 0.22), (0.02, 0.12, 1.02, 0.18)]
-    ):
-        _ellipsoid(parts, f"leaf_{index}", "plant", (sx, 0.06, sx * 0.7), (x, y, z))
+    _cylinder(parts, "pot", "pot", 0.19, 0.30, (0, 0.15, 0), sections=20)
+    _cylinder(parts, "pot_rim", "pot", 0.198, 0.035, (0, 0.295, 0), sections=20)
+    _cylinder(parts, "soil", "soil", 0.165, 0.02, (0, 0.312, 0), sections=18)
+    _cylinder(parts, "stem_main", "wood_dark", 0.018, 0.58, (0, 0.60, 0), sections=8)
+    _cylinder(parts, "stem_b", "wood_dark", 0.012, 0.38, (-0.04, 0.66, 0.03), sections=6)
+    leaf_specs = [
+        (-0.10, 0.04, 0.66, 0.16, 0.4, 0.35),
+        (0.11, -0.04, 0.72, 0.17, -0.4, -0.35),
+        (0.02, 0.11, 0.78, 0.16, 1.5, 0.4),
+        (-0.08, -0.10, 0.84, 0.17, -1.2, -0.45),
+        (0.10, 0.07, 0.90, 0.15, 0.7, 0.3),
+        (-0.11, 0.00, 0.96, 0.16, 2.8, 0.38),
+        (0.04, -0.09, 1.04, 0.15, -2.0, -0.32),
+        (0.00, 0.06, 1.14, 0.14, 0.3, 0.22),
+    ]
+    for index, (x, z, y, sx, yaw, tilt) in enumerate(leaf_specs):
+        mesh = trimesh.creation.icosphere(subdivisions=1, radius=1.0)
+        mesh.apply_scale([sx * 0.55, 0.014, sx * 0.38])
+        mesh.apply_transform(trimesh.transformations.rotation_matrix(tilt, [1, 0, 0]))
+        mesh.apply_transform(trimesh.transformations.rotation_matrix(yaw, [0, 1, 0]))
+        mesh.apply_translation((x, y, z))
+        parts.append(Part(name=f"leaf_{index}", mesh=mesh, material="plant"))
     return parts
 
 
@@ -638,6 +662,7 @@ def _build_kitchen_counter(width: float):
         depth = 0.62
         _box(parts, "base", "cabinet", (width, 0.82, depth), (0, 0.46, 0))
         _box(parts, "toe_kick", "wood_dark", (width - 0.04, 0.1, depth - 0.08), (0, 0.05, 0.03))
+        _box(parts, "shadow_reveal", "metal_dark", (width - 0.01, 0.014, depth + 0.008), (0, 0.866, 0.004))
         _box(parts, "countertop", "stone", (width + 0.04, 0.045, depth + 0.03), (0, 0.895, 0))
         modules = max(2, int(round(width / 0.6)))
         module_width = (width - 0.06) / modules
@@ -808,7 +833,7 @@ def _build_vanity(style: str) -> List[Part]:
 def _build_wall_mirror(style: str) -> List[Part]:
     parts: List[Part] = []
     _box(parts, "frame", "metal", (0.72, 0.92, 0.035), (0, 0.46, 0))
-    _box(parts, "glass", "glass", (0.66, 0.86, 0.01), (0, 0.46, 0.024))
+    _box(parts, "glass", "mirror", (0.66, 0.86, 0.01), (0, 0.46, 0.024))
     return parts
 
 
@@ -1096,8 +1121,12 @@ def _material_finish(material: str) -> Tuple[float, float, float]:
     """
     if material == "glass":
         return 0.22, 0.0, 0.05
-    if material in {"metal", "metal_dark"}:
+    if material in {"metal", "metal_dark", "mirror"}:
+        if material == "mirror":
+            return 1.0, 0.85, 0.05
         return 1.0, 0.72, 0.32 if material == "metal" else 0.4
+    if material in {"pot"}:
+        return 1.0, 0.0, 0.72
     if material == "appliance":
         return 1.0, 0.35, 0.3
     if material == "screen":

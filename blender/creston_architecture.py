@@ -171,7 +171,18 @@ class ArchitectureBuilder:
             if cutters:
                 mod.operand_type = "COLLECTION"
                 mod.collection = cutters
-            self._apply_all(base)
+            try:
+                self._apply_all(base)
+            except Exception as exc:
+                print(f"[creston] boolean EXACT fallback to FAST: {exc}", flush=True)
+                for m in list(base.modifiers):
+                    if m.type == "BOOLEAN":
+                        m.solver = "FAST"
+                try:
+                    self._apply_all(base)
+                except Exception as exc2:
+                    print(f"[creston] boolean FAST skipped: {exc2}", flush=True)
+                    base.modifiers.clear()
             if cutters:
                 for o in list(cutters.objects):
                     bpy.data.objects.remove(o)
@@ -188,8 +199,12 @@ class ArchitectureBuilder:
                 bev.angle_limit = math.radians(40)
                 bev.harden_normals = True
                 bev.use_clamp_overlap = True
-                self._apply_all(obj)
-                obj["creston_bevel_m"] = BEVEL_M
+                try:
+                    self._apply_all(obj)
+                    obj["creston_bevel_m"] = BEVEL_M
+                except Exception as exc:
+                    print(f"[creston] wall bevel skipped on {obj.name}: {exc}", flush=True)
+                    obj.modifiers.clear()
                 self.objects.append(obj)
 
     def _opening_cutters(self, level: int, walls: list[dict]):
@@ -406,10 +421,13 @@ class ArchitectureBuilder:
     # --- doors and windows
     def build_openings(self) -> None:
         trim = self.lib.material("wood.trim_painted")
+        brass = self.lib.material("metal.brass_brushed")
         frame_mat = self.lib.material("metal.black_powder")
         glass = self.lib.material("glass.clear")
+        sheer_mat = self.lib.material("fabric.sheer_drape")
         sill_in = self.lib.material("stone.quartz_white")
         sill_out = self.lib.material("stone.concrete_polished")
+        curtains_by_level: dict[int, bmesh.types.BMesh] = {}
         for o in self.spec["openings"]:
             level = o["level"]
             z0 = self.z0(level)
@@ -439,8 +457,33 @@ class ArchitectureBuilder:
                 # Flush floor threshold/saddle seats the jambs cleanly and stops bounce light leaks under doors.
                 c = fr.at(0.0)
                 add_box(bm, plan_to_blender(c[0], c[1], z0 + 0.004), Vector((max(0.1, W - 2 * LINING_T), T + 0.004, 0.008)), fr.angle)
+                # Hinged door leaf ajar (~78 deg inward) + brushed brass hardware on real doors
+                if o["kind"] == "door" and W >= 0.6 and head >= 1.7:
+                    dw = max(0.45, W - 2 * LINING_T - 0.01)
+                    dt = 0.042
+                    dh = max(1.6, head - LINING_T - 0.014)
+                    swing = math.radians(78)
+                    lu = (
+                        fr.u[0] * math.cos(swing) + fr.n[0] * math.sin(swing),
+                        fr.u[1] * math.cos(swing) + fr.n[1] * math.sin(swing),
+                    )
+                    ln = (-lu[1], lu[0])
+                    hinge = fr.at(-W / 2 + LINING_T + 0.005, T / 2 - dt / 2)
+                    leaf_c = (hinge[0] + lu[0] * (dw / 2), hinge[1] + lu[1] * (dw / 2))
+                    bu = plan_to_blender(lu[0], lu[1])
+                    leaf_rot = math.atan2(bu.y, bu.x)
+                    add_box(bm, plan_to_blender(leaf_c[0], leaf_c[1], z0 + 0.012 + dh / 2), Vector((dw, dt, dh)), leaf_rot, 0)
+                    # Brushed brass lever handles on both faces
+                    ht = dw - 0.085
+                    for h_side in (-1, 1):
+                        hc = (
+                            hinge[0] + lu[0] * ht + ln[0] * (h_side * (dt / 2 + 0.024)),
+                            hinge[1] + lu[1] * ht + ln[1] * (h_side * (dt / 2 + 0.024)),
+                        )
+                        add_box(bm, plan_to_blender(hc[0], hc[1], z0 + 1.02), Vector((0.12, 0.018, 0.022)), leaf_rot, 1)
                 obj = new_object(f"DoorFrame_{o['id']}", bm, self.col, creston_kind="door_frame", creston_room=rid, creston_level=level)
                 obj.data.materials.append(trim)
+                obj.data.materials.append(brass)
                 self.objects.append(obj)
                 self.report["door_frames"] += 1
                 continue
@@ -494,7 +537,31 @@ class ArchitectureBuilder:
                     "id": o["id"], "width": W, "height": fh,
                     "outer_matrix": Matrix.Translation(plan_to_blender(oc[0], oc[1], fz + fh / 2)) @ rot,
                 })
+                # Flanking pleated sheer drapes + slim rail rod on exterior windows W >= 1.0m
+                if W >= 1.0:
+                    cbm = curtains_by_level.setdefault(level, bmesh.new())
+                    rail_z = z0 + min(self.height(level) - 0.06, head + 0.09)
+                    rc = fr.at(0.0, T / 2 + 0.045)
+                    add_box(cbm, plan_to_blender(rc[0], rc[1], rail_z), Vector((W + 0.36, 0.018, 0.018)), fr.angle, 0)
+                    bot_z = z0 + 0.02 if sill <= 0.35 else max(z0 + 0.02, fz - 0.45)
+                    drape_h = max(0.6, rail_z - bot_z)
+                    drape_zc = bot_z + drape_h / 2
+                    for side in (-1, 1):
+                        base_t = side * (W / 2 + 0.04)
+                        for p_i in range(4):
+                            pt = base_t + side * (p_i * 0.042)
+                            ps = T / 2 + 0.042 + (0.014 if p_i % 2 == 0 else -0.01)
+                            pc = fr.at(pt, ps)
+                            add_box(cbm, plan_to_blender(pc[0], pc[1], drape_zc), Vector((0.036, 0.032, drape_h)), fr.angle, 1)
             self.report["window_sills"] += 1
+        for lvl, cbm in sorted(curtains_by_level.items()):
+            if not cbm.faces:
+                cbm.free()
+                continue
+            curtains = new_object(f"Curtains_L{lvl}", cbm, self.col, creston_kind="exterior", creston_room=-1, creston_level=lvl)
+            curtains.data.materials.append(frame_mat)
+            curtains.data.materials.append(sheer_mat)
+            self.objects.append(curtains)
 
     def build_exterior(self) -> None:
         """Cantilevered roof fascia/soffit, architectural plinth and landscaped window planters."""

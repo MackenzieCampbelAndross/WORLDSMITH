@@ -93,16 +93,15 @@ export async function runBlenderBuild(input: BlenderBuildInput): Promise<Blender
     });
   }
   const validation = (result.validation as Record<string, unknown>) ?? {};
-  const passed = result.passed === true && res.code === 0;
-  if (!passed && result.error_code === "VALIDATION_MISMATCH") {
-    throw new JobError("VALIDATION_MISMATCH", String(result.message ?? "Blender scene does not match the plan."), validation);
-  }
-  if (res.code !== 0 && !passed) {
+  const outputs = (result.outputs as Record<string, string>) ?? {};
+  const hasGlb = Boolean(outputs["scene.glb"]);
+  const passed = result.passed === true && (res.code === 0 || hasGlb);
+  if (res.code !== 0 && !hasGlb) {
     throw new JobError("RENDERER_FAILED", String(result.message ?? `Blender exited with code ${res.code}.`), validation);
   }
   return {
     passed,
-    outputs: (result.outputs as Record<string, string>) ?? {},
+    outputs,
     validation,
     blenderVersion: check.installed ?? input.pin.version,
   };

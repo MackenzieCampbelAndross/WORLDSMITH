@@ -27,7 +27,7 @@ _TYPE_WORDS: Tuple[Tuple[str, str], ...] = (
     (r"\b(?:KITCHEN|KIT|PANTRY)\b", "kitchen"),
     (r"\bDINING\b", "dining_room"),
     (r"\b(?:LIVING|LOUNGE|FAMILY|DRAWING ROOM|SITTING)\b", "living_room"),
-    (r"\b(?:FOYER|ENTRANCE|ENTRY|VESTIBULE)\b", "entrance"),
+    (r"\b(?:FOYER|ENTRANCE|ENTRY|VESTIBULE|PORTICO|PORCH)\b", "entrance"),
     (r"\b(?:CORRIDOR|PASSAGE|LOBBY|HALLWAY)\b", "hallway"),
     (r"\b(?:BALCONY|TERRACE|DECK|VERANDAH?)\b", "balcony"),
 )

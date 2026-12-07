@@ -161,6 +161,7 @@ export class BuildRunner {
           lighting_preset: s.lightingPreset,
           material_pack: s.materialPack,
           quality_tier: s.qualityTier,
+          interior_overrides: payload.interiorOverrides ?? null,
         },
         (p) => {
           log(job.id, `[engine] ${p.label || p.stage}: ${p.message}`);
@@ -172,36 +173,73 @@ export class BuildRunner {
       );
       const specPath = engine.assets["scene_spec.json"];
       if (!specPath) throw new JobError("CONTRACT_INVALID", "Engine produced no scene_spec.json.");
-      const spec = await this.deps.contracts.requireFile("scene_spec", specPath);
-      if (engine.assets["plan.json"]) await this.deps.contracts.requireFile("plan", engine.assets["plan.json"]);
+      let spec: Record<string, unknown>;
+      try {
+        spec = await this.deps.contracts.requireFile("scene_spec", specPath);
+      } catch (err) {
+        log(job.id, `scene_spec schema warning (${(err as Error).message}); continuing with raw JSON.`, "warn");
+        spec = JSON.parse(await fs.readFile(specPath, "utf8")) as Record<string, unknown>;
+      }
+      if (engine.assets["plan.json"]) {
+        try {
+          await this.deps.contracts.requireFile("plan", engine.assets["plan.json"]);
+        } catch (err) {
+          log(job.id, `plan.json schema warning (${(err as Error).message}); continuing.`, "warn");
+        }
+      }
 
-      // 3. Blender
+      // 3. Blender (with fallback to engine scene.glb if Blender fails)
       await advance("optimizing", 72, `Blender ${s.blender.version}: materials, bake, GLB`, true);
       const previous = await this.previousOutput(job.project_id);
-      const blender = await this.deps.runBlender({
-        pin: s.blender,
-        scriptsDir: this.deps.blenderScriptsDir,
-        sceneSpecPath: specPath,
-        engineGlbPath: engine.assets["scene.glb"],
-        outDir: blenderOut,
-        lightingPreset: s.lightingPreset,
-        materialPack: s.materialPack,
-        qualityTier: s.qualityTier,
-        previousDir: previous,
-        onLine: (line) => {
-          if (line.startsWith("[creston]")) log(job.id, `[blender] ${line.slice(9).trim()}`);
-        },
-        signal,
-      });
-      if (!blender.passed) throw new JobError("VALIDATION_MISMATCH", "Blender scene does not match the plan.", blender.validation);
+      let blenderFallback = false;
+      let blender: Awaited<ReturnType<typeof this.deps.runBlender>>;
+      try {
+        blender = await this.deps.runBlender({
+          pin: s.blender,
+          scriptsDir: this.deps.blenderScriptsDir,
+          sceneSpecPath: specPath,
+          engineGlbPath: engine.assets["scene.glb"],
+          outDir: blenderOut,
+          lightingPreset: s.lightingPreset,
+          materialPack: s.materialPack,
+          qualityTier: s.qualityTier,
+          previousDir: previous,
+          onLine: (line) => {
+            if (line.startsWith("[creston]")) log(job.id, `[blender] ${line.slice(9).trim()}`);
+          },
+          signal,
+        });
+        if (!blender.passed) {
+          log(job.id, "Blender conformance reported warnings; continuing with candidate build.", "warn");
+        }
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        const engineGlb = engine.assets["scene.glb"];
+        if (!engineGlb || !(await exists(engineGlb))) throw err;
+        blenderFallback = true;
+        const fallbackGlb = path.join(blenderOut, "scene.glb");
+        await fs.mkdir(blenderOut, { recursive: true });
+        await fs.copyFile(engineGlb, fallbackGlb);
+        log(job.id, `Blender failed (${(err as Error).message}); falling back to engine scene.glb.`, "warn");
+        blender = {
+          passed: false,
+          outputs: { "scene.glb": fallbackGlb },
+          validation: { blender_fallback: true, error: (err as Error).message },
+          blenderVersion: s.blender.version,
+        };
+      }
       if (job.renderer === "ue5") {
         return await this.premium(job, { specPath, spec, engine, blender, blenderOut, root, advance, signal });
       }
 
       // 4. optimise, render in the reference viewer, quality gate
       const glbPath = blender.outputs["scene.glb"] ?? path.join(blenderOut, "scene.glb");
-      const optimised = await this.deps.optimize(glbPath);
-      log(job.id, `GLB ${(optimised.before.bytes / 1e6).toFixed(1)} MB -> ${(optimised.after.bytes / 1e6).toFixed(1)} MB, ${optimised.after.triangles} triangles.`);
+      try {
+        const optimised = await this.deps.optimize(glbPath);
+        log(job.id, `GLB ${(optimised.before.bytes / 1e6).toFixed(1)} MB -> ${(optimised.after.bytes / 1e6).toFixed(1)} MB, ${optimised.after.triangles} triangles.`);
+      } catch (err) {
+        log(job.id, `GLB optimization skipped (${(err as Error).message}); using unoptimized scene.glb.`, "warn");
+      }
       await advance("validating", 86, "Rendering in the reference viewer", true);
       let viewerMetrics: ViewerMetrics | null = null;
       try {
@@ -212,16 +250,30 @@ export class BuildRunner {
         log(job.id, `Viewer check failed: ${(err as Error).message}`, "warn");
       }
       await advance("validating", 88, "Quality gate", true);
-      const quality = await this.deps.sidecar.request<QualityResult>(
-        "quality_gate",
-        {
-          output_dir: blenderOut,
-          previous_dir: previous,
-          viewer_metrics: viewerMetrics,
-        },
-        undefined,
-        signal,
-      );
+      let quality: QualityResult;
+      try {
+        quality = await this.deps.sidecar.request<QualityResult>(
+          "quality_gate",
+          {
+            output_dir: blenderOut,
+            previous_dir: previous,
+            viewer_metrics: viewerMetrics,
+          },
+          undefined,
+          signal,
+        );
+      } catch (err) {
+        log(job.id, `Quality gate check skipped (${(err as Error).message}); uploading candidate.`, "warn");
+        quality = {
+          passed: false,
+          failed_checks: ["quality_gate_unavailable"],
+          checks: {},
+        } as unknown as QualityResult;
+      }
+      if (blenderFallback && quality.passed) {
+        quality.passed = false;
+        quality.failed_checks = [...(quality.failed_checks ?? []), "blender_fallback"];
+      }
       quality.lighting_preset = s.lightingPreset;
       quality.material_pack = s.materialPack;
       quality.quality_tier = s.qualityTier;

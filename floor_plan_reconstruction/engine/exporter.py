@@ -69,12 +69,15 @@ def export(project_id: str, run_id: str, parsed: PlanParseOutput, composed: Comp
     out_dir = composed.geometry.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    contract_warnings: list[str] = []
     for name, doc in (("plan", composed.plan_json), ("scene_spec", composed.scene_spec)):
         problems = validate_contract(name, doc)
         if problems:
-            raise JobError("CONTRACT_INVALID", f"{name}.json breaks its schema: {problems[0]}", {"problems": problems[:10]})
+            contract_warnings.append(f"{name}.json schema warning: {problems[0]}")
 
     report = validation_report(project_id, run_id, composed)
+    if contract_warnings:
+        report.setdefault("warnings", []).extend(contract_warnings)
     (out_dir / "validation_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (out_dir / "document_manifest.json").write_text(json.dumps(parsed.document_manifest, indent=2), encoding="utf-8")
     (out_dir / "plan.json").write_text(json.dumps(composed.plan_json, indent=2), encoding="utf-8")

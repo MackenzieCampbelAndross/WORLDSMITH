@@ -288,15 +288,23 @@ def scene_spec_from_internal(
     lighting_preset: str = "daylight",
     material_pack: str = "creston-pbr-v1",
     quality_tier: str = "standard",
+    interior_overrides: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    from finishes import finish_preset
+
     lib = material_library()
     defaults = lib.get("room_defaults") or {}
     floor_defaults = defaults.get("floor") or {}
     wall_defaults = defaults.get("wall") or {}
     used: Dict[str, Dict[str, Any]] = {}
+    room_cfg_by_id = {
+        int(cfg["room_id"]): cfg
+        for cfg in (interior_overrides or {}).get("roomConfigs") or []
+        if cfg.get("room_id") is not None
+    }
 
-    def use(material_id: str) -> str:
-        mid = _styled(material_id, style)
+    def use(material_id: str, room_style: str | None = None) -> str:
+        mid = _styled(material_id, room_style or style)
         used.setdefault(mid, _material_block(mid))
         return mid
 
@@ -343,9 +351,22 @@ def scene_spec_from_internal(
 
     rooms, slabs = [], []
     for room in plan_json["rooms"]:
-        floor_mat = use(floor_defaults.get(room["type"], floor_defaults.get("unknown", "floor.oak_natural")))
-        wall_mat = use(wall_defaults.get(room["type"], wall_defaults.get("default", "wall.plaster_warm_white")))
-        ceiling_mat = use(defaults.get("ceiling", "ceiling.paint_flat_white"))
+        cfg = room_cfg_by_id.get(int(room["id"])) or {}
+        f_preset = finish_preset(cfg.get("floor_finish_id")) if cfg.get("floor_finish_id") else None
+        w_preset = finish_preset(cfg.get("wall_finish_id")) if cfg.get("wall_finish_id") else None
+        c_preset = finish_preset(cfg.get("ceiling_finish_id")) if cfg.get("ceiling_finish_id") else None
+        floor_mat = use(
+            floor_defaults.get(room["type"], floor_defaults.get("unknown", "floor.oak_natural")),
+            f_preset["style"] if f_preset else None,
+        )
+        wall_mat = use(
+            wall_defaults.get(room["type"], wall_defaults.get("default", "wall.plaster_warm_white")),
+            w_preset["style"] if w_preset else None,
+        )
+        ceiling_mat = use(
+            defaults.get("ceiling", "ceiling.paint_flat_white"),
+            c_preset["style"] if c_preset else None,
+        )
         spec_room = {
             "id": room["id"], "level": room["level"], "type": room["type"], "name": room["name"],
             "polygon": room["polygon"], "area_m2": room["area_m2"],

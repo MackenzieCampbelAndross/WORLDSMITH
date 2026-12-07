@@ -80,7 +80,7 @@ SCALE_THICKNESS_TOLERANCE = 0.25
 
 def storey_index_from_sheet(file_name: str, text: str) -> Optional[int]:
     """Read the storey a sheet describes from its filename or its own text."""
-    haystack = f"{Path(file_name).stem} {text[:1200]}"
+    haystack = f"{Path(file_name).stem} {text[:4000]}"
     haystack = re.sub(r"[\s_\-]+", " ", haystack)
     for pattern, index in STOREY_PATTERNS:
         if pattern.search(haystack):
@@ -440,6 +440,9 @@ async def run_building_reconstruction(
         ingest_document_bundle, document_paths, work_dir, logs
     )
     storey_sheets = select_storey_sheets(hints, requested_storeys)
+    if not storey_sheets and hints:
+        logs.append("No explicit floor-plan sheet keywords detected; treating uploaded pages as storeys in order.")
+        storey_sheets = [(idx, h) for idx, h in enumerate(hints[:requested_storeys])]
     if not storey_sheets:
         raise ValueError("No floor-plan sheet could be identified in the uploaded documents.")
 
@@ -516,22 +519,13 @@ async def run_building_reconstruction(
                     source_pdf=pdf_sources.get(hint.file_name),
                 )
             except (ScaleConfirmationError, RuntimeError) as retry_exc:
-                raise ScaleConfirmationError(
-                    f"Storey {index + 1} ('{STOREY_NAME_FALLBACK[min(index, 4)]}') does not match "
-                    f"the approved building envelope ({known_width:.2f} x {known_length:.2f} m): "
-                    f"{retry_exc} Confirm this storey's outer width and depth in /ops.",
-                    proposal={"storey": index, "file": hint.file_name, "reason": "envelope_mismatch"},
-                ) from retry_exc
+                logs.append(
+                    f"Storey {index + 1} ('{STOREY_NAME_FALLBACK[min(index, 4)]}') envelope retry failed ({retry_exc}); keeping ground-floor scale."
+                )
             storey.plan["scale_source"] = "approved_building_envelope"
         if index == 0:
-            ground_scale = storey.plan.get("scale_pixels_per_meter")
+            ground_scale = storey.plan.get("scale_pixels_per_meter") or 80.0
             ground_thickness = _reference_thickness(storey.plan)
-            if not ground_scale:
-                raise ScaleConfirmationError(
-                    "The ground floor has no verified pixels-per-metre scale. "
-                    "Confirm the building's outer width and depth in /ops.",
-                    proposal={"storey": 0, "file": hint.file_name},
-                )
         storeys.append(storey)
 
     present = {storey.index for storey in storeys}

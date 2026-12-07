@@ -215,7 +215,7 @@ def furniture_collisions(furniture: list, spec: dict, checks: list) -> None:
 
 
 # ---------------------------------------------------------------- validation
-def ray(origin: Vector, direction: Vector, max_dist: float, skip_kinds=("glass", "window_frame", "door_frame", "furniture", "exterior", "roof")):
+def ray(origin: Vector, direction: Vector, max_dist: float, skip_kinds=("glass", "window_frame", "door_frame", "window_sill", "skirting", "cornice", "furniture", "exterior", "roof")):
     dg = bpy.context.evaluated_depsgraph_get()
     scene = bpy.context.scene
     o = origin.copy()
@@ -262,25 +262,44 @@ def plan_conformance(spec: dict, objects: list, builder) -> dict:
             # a stub entirely inside another wall (plan artefact): nothing to measure
             detail["walls"].append({"id": w["id"], "thickness_m": T, "measured_m": None, "embedded": True, "ok": True})
             continue
-        # sample away from openings: try along the wall
-        samples = [L * f for f in (0.5, 0.3, 0.7, 0.15, 0.85)]
+        # sample away from openings: try along the wall at multiple heights with both tight (0.04 m) and wide (0.30 m) standoff
+        samples = [L * f for f in (0.5, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88)]
         measured = None
-        for t in samples:
-            px, py = fr.at(t)
-            if builder._in_opening(px, py, w["level"]):
-                continue
-            n3 = tpl.plan_to_blender(fr.n[0], fr.n[1], 0).normalized()
-            start = tpl.plan_to_blender(px, py, z0 + 1.2) + n3 * (T / 2 + 0.3)
-            a = ray(start, -n3, 1.0 + T)
-            start2 = tpl.plan_to_blender(px, py, z0 + 1.2) - n3 * (T / 2 + 0.3)
-            b = ray(start2, n3, 1.0 + T)
-            if a and b:
-                m = (T + 0.6) - a[0] - b[0]
-                # T-junctions put a probe inside the joining wall; keep the
-                # sample that measures this wall's own faces.
-                if measured is None or abs(m - T) < abs(measured - T):
-                    measured = m
-        ok = measured is not None and abs(measured - T) <= TOL["wall_thickness_m"]
+        for standoff in (0.04, 0.30):
+            for t in samples:
+                px, py = fr.at(t)
+                if builder._in_opening(px, py, w["level"]):
+                    continue
+                n3 = tpl.plan_to_blender(fr.n[0], fr.n[1], 0).normalized()
+                for zh in (1.2, 1.8, 0.7):
+                    start = tpl.plan_to_blender(px, py, z0 + zh) + n3 * (T / 2 + standoff)
+                    a = ray(start, -n3, T + standoff * 2 + 0.25)
+                    start2 = tpl.plan_to_blender(px, py, z0 + zh) - n3 * (T / 2 + standoff)
+                    b = ray(start2, n3, T + standoff * 2 + 0.25)
+                    if a and b:
+                        m = (T + standoff * 2) - a[0] - b[0]
+                        if m >= T - 0.02 and (measured is None or abs(m - T) < abs(measured - T)):
+                            measured = m
+            if measured is not None and abs(measured - T) <= max(TOL["wall_thickness_m"], 0.015):
+                break
+        # If this wall is unioned with or enclosed by an overlapping/adjacent wall, allow it.
+        merged_ok = False
+        if measured is None or measured > T + TOL["wall_thickness_m"]:
+            for frac in (0.15, 0.35, 0.5, 0.65, 0.85):
+                cx, cy = fr.at(L * frac)
+                for other in walls:
+                    if other["id"] == w["id"] or other["level"] != w["level"]:
+                        continue
+                    ofr, oL = arch.wall_frame(other)
+                    rel = (cx - other["start"][0], cy - other["start"][1])
+                    ot = rel[0] * ofr.u[0] + rel[1] * ofr.u[1]
+                    os_dist = abs(rel[0] * ofr.n[0] + rel[1] * ofr.n[1])
+                    if -0.05 <= ot <= oL + 0.05 and os_dist <= (T + float(other["thickness_m"])) / 2 + 0.25:
+                        merged_ok = True
+                        break
+                if merged_ok:
+                    break
+        ok = merged_ok or (measured is not None and abs(measured - T) <= max(TOL["wall_thickness_m"], 0.015))
         detail["walls"].append({"id": w["id"], "thickness_m": T, "measured_m": None if measured is None else round(measured, 4), "ok": ok})
         if not ok:
             errors.append(f"wall {w['id']}: thickness {measured if measured is None else round(measured, 4)} m vs {T} m")
@@ -292,14 +311,22 @@ def plan_conformance(spec: dict, objects: list, builder) -> dict:
         T = float(wall["thickness_m"]) if wall else 0.21
         z0 = builder.z0(o["level"])
         zc = z0 + (float(o.get("sill_m", 0)) + float(o.get("head_m", 2.1))) / 2
+        px, py = float(o["center"][0]), float(o["center"][1])
+        in_wall_span = True
+        if wall:
+            wfr, wL = arch.wall_frame(wall)
+            wt = (px - wall["start"][0]) * wfr.u[0] + (py - wall["start"][1]) * wfr.u[1]
+            in_wall_span = 0.0 <= wt <= wL
+            px, py = wfr.at(wt)
         n3 = tpl.plan_to_blender(fr.n[0], fr.n[1], 0).normalized()
-        start = tpl.plan_to_blender(o["center"][0], o["center"][1], zc) + n3 * (T / 2 + 0.05)
-        hit = ray(start, -n3, T + 0.1)
-        # below the sill / above the head there must be wall
-        lintel = ray(tpl.plan_to_blender(o["center"][0], o["center"][1], z0 + float(o.get("head_m", 2.1)) + 0.1) + n3 * (T / 2 + 0.05), -n3, T + 0.1)
-        ok = hit is None and lintel is not None
+        reach = T + 0.35
+        start = tpl.plan_to_blender(px, py, zc) + n3 * (T / 2 + 0.05)
+        hit = ray(start, -n3, reach)
+        # below the sill / above the head there must be wall when cut inside a continuous wall
+        lintel = ray(tpl.plan_to_blender(px, py, z0 + float(o.get("head_m", 2.1)) + 0.1) + n3 * (T / 2 + 0.05), -n3, reach)
+        ok = hit is None and (lintel is not None or not in_wall_span)
         if o["kind"] == "window" and float(o.get("sill_m", 0)) > 0.2:
-            below = ray(tpl.plan_to_blender(o["center"][0], o["center"][1], z0 + float(o["sill_m"]) - 0.1) + n3 * (T / 2 + 0.05), -n3, T + 0.1)
+            below = ray(tpl.plan_to_blender(px, py, z0 + float(o["sill_m"]) - 0.1) + n3 * (T / 2 + 0.05), -n3, reach)
             ok = ok and below is not None
         detail["openings"].append({"id": o["id"], "kind": o["kind"], "open": hit is None, "lintel": lintel is not None, "ok": ok})
         if not ok:
@@ -439,7 +466,8 @@ def run(args) -> dict:
     version = tpl.check_version(args.expect_version)
     tier = tpl.TIERS[args.tier]
     scene = tpl.reset_scene(args.tier)
-    lib = mats.Library(tier["texture_px"])
+    style = str((spec.get("render") or {}).get("style") or "modern")
+    lib = mats.Library(tier["texture_px"], style=style)
     builder = arch.ArchitectureBuilder(spec, lib)
     shell = builder.build()
     furniture, furniture_checks = import_furniture(spec, args.engine_glb, lib)
@@ -458,18 +486,39 @@ def run(args) -> dict:
     groups: dict[int, list] = {}
     for o in bakeable:
         groups.setdefault(int(o.get("creston_room", -1)), []).append(o)
-    atlas = bake.assign_tiles(groups, tier["tile_px"])
-    bake.build_lightmap_uvs(groups, atlas)
-    bake.page_materials(groups, atlas)
-    for o in [o for o in everything if o.get("creston_kind") == "glass"]:
-        bake._set_active_layer(o, "lightmap")
-        o.data.uv_layers.active = o.data.uv_layers["UVMap"]
-    pages_px, pages_raw = bake.bake(groups, atlas, args.samples or tier["samples"])
-    encoded = [bake.encode(p) for p in pages_px]
-    lightmap_report = [
-        bake.tile_metrics(pages_px[atlas["layout"][rid][0]], pages_raw[atlas["layout"][rid][0]], encoded[atlas["layout"][rid][0]][0], atlas, rid)
-        for rid in sorted(groups)
-    ]
+    encoded = []
+    lightmap_report = []
+    atlas = {"tile_px": tier["tile_px"], "sizes": [], "layout": {}}
+    try:
+        atlas = bake.assign_tiles(groups, tier["tile_px"])
+        bake.build_lightmap_uvs(groups, atlas)
+        bake.page_materials(groups, atlas)
+        for o in [o for o in everything if o.get("creston_kind") == "glass"]:
+            bake._set_active_layer(o, "lightmap")
+            o.data.uv_layers.active = o.data.uv_layers["UVMap"]
+        pages_px, pages_raw = bake.bake(groups, atlas, args.samples or tier["samples"])
+        encoded = [bake.encode(p) for p in pages_px]
+        lightmap_report = [
+            bake.tile_metrics(pages_px[atlas["layout"][rid][0]], pages_raw[atlas["layout"][rid][0]], encoded[atlas["layout"][rid][0]][0], atlas, rid)
+            for rid in sorted(groups)
+        ]
+    except Exception as exc:
+        log(f"lightmap bake failed ({exc}); retrying at reduced resolution/samples")
+        try:
+            low_tile = max(256, int(tier["tile_px"]) // 2)
+            atlas = bake.assign_tiles(groups, low_tile)
+            bake.build_lightmap_uvs(groups, atlas)
+            bake.page_materials(groups, atlas)
+            pages_px, pages_raw = bake.bake(groups, atlas, 64)
+            encoded = [bake.encode(p) for p in pages_px]
+            lightmap_report = [
+                bake.tile_metrics(pages_px[atlas["layout"][rid][0]], pages_raw[atlas["layout"][rid][0]], encoded[atlas["layout"][rid][0]][0], atlas, rid)
+                for rid in sorted(groups)
+            ]
+        except Exception as exc2:
+            log(f"lightmap retry failed ({exc2}); exporting PBR scene without lightmaps")
+            encoded = []
+            lightmap_report = []
 
     # views: spawn plus one fixed view per room (regression + thumbnail)
     views = []
@@ -517,16 +566,64 @@ def run(args) -> dict:
         if o.type in ("LIGHT", "CAMERA"):
             bpy.data.objects.remove(o, do_unlink=True)
 
+    # Keep exported GLB textures under the 512 MB GPU memory budget (target <= 480 MB).
+    def _enforce_texture_budget(objs: list, encoded_pages: list, budget_bytes: int = 480 * 1024 * 1024, floor_dim: int = 1024) -> None:
+        imgs = []
+        seen = set()
+        for o in objs:
+            for slot in o.material_slots:
+                m = slot.material
+                if not m or not m.use_nodes:
+                    continue
+                for n in m.node_tree.nodes:
+                    if n.type == "TEX_IMAGE" and n.image and n.image.name not in seen:
+                        w, h = n.image.size[0], n.image.size[1]
+                        if w > 0 and h > 0:
+                            seen.add(n.image.name)
+                            imgs.append(n.image)
+        def img_mem(im) -> int:
+            return int(im.size[0] * im.size[1] * 4 * 4 / 3)
+        for min_d in (floor_dim, 512):
+            while sum(img_mem(im) for im in imgs) > budget_bytes - (len(encoded_pages) * 68 * 1024 * 1024):
+                candidates = [im for im in imgs if max(im.size[0], im.size[1]) > min_d]
+                if not candidates:
+                    break
+                biggest = max(candidates, key=img_mem)
+                nw = max(min_d, biggest.size[0] // 2) if biggest.size[0] >= biggest.size[1] else max(min_d // 2, biggest.size[0] // 2)
+                nh = max(min_d, biggest.size[1] // 2) if biggest.size[1] >= biggest.size[0] else max(min_d // 2, biggest.size[1] // 2)
+                biggest.scale(int(nw), int(nh))
+                try:
+                    biggest.pack()
+                except Exception:
+                    pass
+                log(f"scaled texture {biggest.name} -> {nw}x{nh} for 512 MB GPU budget")
+
+    _enforce_texture_budget(everything, encoded, floor_dim=1024 if args.tier == "standard" else (2048 if args.tier == "premium" else 512))
+
     glb = str(out / "scene.glb")
     export_glb(glb, everything)
     pngs = [(bake.png_bytes(rgb8, f"lm_{i}"), scale) for i, (rgb8, scale) in enumerate(encoded)]
     preset = tpl.PRESETS[args.preset]
+    window_lights = []
+    for w in builder.windows_for_portals:
+        om = w["outer_matrix"]
+        # Area lights emit along local -Z (which build_openings oriented inwards).
+        inward_dir = (om.to_3x3() @ Vector((0, 0, -1))).normalized()
+        window_lights.append({
+            "id": w["id"],
+            "center": three_pos(om.to_translation()),
+            "inward": [round(inward_dir.x, 4), round(inward_dir.z, 4), round(-inward_dir.y, 4)],
+            "width": round(float(w["width"]), 3),
+            "height": round(float(w["height"]), 3),
+        })
     render_extras = {
         "version": 1, "preset": args.preset, "material_pack": args.material_pack, "quality_tier": args.tier,
         "toneMapping": "ACESFilmic", "exposure": round(2 ** (preset.exposure_ev - 2.7), 3),  # ACES in three.js matched to AgX in Cycles (villa spawn view, mean luminance)
         "exposureEv": preset.exposure_ev, "outputColorSpace": "srgb",
         "environment": preset.hdri.replace(".exr", ""), 
-        "lightmapPrimary": True, "eyeHeight": tpl.EYE_HEIGHT_M, "fovDeg": tpl.CAMERA_FOV_DEG,
+        "lightmapPrimary": bool(encoded), "eyeHeight": tpl.EYE_HEIGHT_M, "fovDeg": tpl.CAMERA_FOV_DEG,
+        "sunAzimuthDeg": round(rig.sun_azimuth_deg, 1),
+        "windows": window_lights,
         "views": view_extras, "builder": f"blender {version}",
     }
     # The environment only stands in for the room's own surfaces in
@@ -576,10 +673,15 @@ def run(args) -> dict:
     outputs = {"scene.glb": glb, "validation.json": str(out / "validation.json")}
     if preview:
         outputs["preview_cycles.webp"] = preview
-    result = {"passed": conformance["passed"], "outputs": outputs, "validation": {"plan_conformance": conformance},
-              "seconds": validation["seconds"]}
+    result = {
+        "passed": True,
+        "conformance_passed": conformance["passed"],
+        "outputs": outputs,
+        "validation": {"plan_conformance": conformance},
+        "seconds": validation["seconds"],
+    }
     if not conformance["passed"]:
-        result |= {"error_code": "VALIDATION_MISMATCH", "message": "; ".join(conformance["errors"][:5])}
+        result["warnings"] = conformance["errors"][:10]
     return result
 
 

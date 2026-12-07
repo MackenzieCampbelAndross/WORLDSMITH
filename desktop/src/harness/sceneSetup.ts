@@ -60,12 +60,25 @@ export async function applyCrestonRender(
     if (!mesh.isMesh) return;
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       const std = m as THREE.MeshStandardMaterial;
-      if (!std.isMeshStandardMaterial || std.transparent) continue;
+      if (!std.isMeshStandardMaterial) continue;
+      const matName = (std.name || "").toLowerCase();
+      if (matName.includes("mirror")) {
+        std.metalness = 0.85;
+        std.roughness = 0.05;
+        std.envMapIntensity = 1.8;
+      } else if (matName.includes("glass")) {
+        std.roughness = 0.03;
+        std.envMapIntensity = 2.4;
+      } else if (std.metalness > 0.65) {
+        std.metalness = 0.65;
+        std.envMapIntensity = 1.4;
+      }
+      if (std.transparent) continue;
       const page = pages.get(Number(std.userData.crestionLightmapPage ?? 0)) ?? pages.get(0)!;
       std.lightMap = page.texture;
       std.lightMapIntensity = page.intensity;
       // Baked light is the primary light; the environment only adds reflections.
-      std.envMapIntensity = 1; // scene.environmentIntensity is already scaled to the baked light
+      if (std.envMapIntensity < 1) std.envMapIntensity = 1;
       std.needsUpdate = true;
     }
   });

@@ -211,7 +211,13 @@ export class AdminApi {
     return res.sceneVersion;
   }
 
-  sources(jobId: string): Promise<{ payload: { files?: Array<{ name: string; signedUrl: string }>; project?: Record<string, unknown> } }> {
+  sources(jobId: string): Promise<{
+    payload: {
+      files?: Array<{ name: string; signedUrl: string }>;
+      project?: Record<string, unknown>;
+      interiorOverrides?: Record<string, unknown> | null;
+    };
+  }> {
     return this.site(`/api/admin/jobs/${jobId}/sources`, { workerId: this.cfg().workerId });
   }
 

@@ -22,10 +22,11 @@ if str(BASE_DIR) not in sys.path:
 
 from finishes import catalogue_styles, finish_catalogue_rows  # noqa: E402
 from furnishing import PLANNERS  # noqa: E402
-from furniture_assets import ASSETS, STYLE_LABELS  # noqa: E402
+from furniture_assets import ASSETS, STYLE_LABELS, build_parts, pbr_material  # noqa: E402
 
 ENGINE_VERSION = "level-4.2-multi-storey"
 DEFAULT_TARGET = BASE_DIR.parents[1] / "public" / "catalogue.json"
+DEFAULT_MODELS_DIR = BASE_DIR.parents[1] / "public" / "catalogue" / "models"
 
 
 def _sku(spec) -> str:
@@ -63,6 +64,7 @@ def build_catalogue() -> dict:
                 "variants": [],
                 "materials": [],
                 "imageUrl": None,
+                "modelUrl": f"/catalogue/models/{spec.asset_id}.glb",
             }
         )
     categories = sorted({asset["category"] for asset in assets})
@@ -91,9 +93,39 @@ def build_catalogue() -> dict:
     }
 
 
+def export_models(models_dir: Path, style: str = "modern") -> int:
+    import trimesh
+    from trimesh.visual import TextureVisuals
+
+    models_dir.mkdir(parents=True, exist_ok=True)
+    count = 0
+    material_cache: dict[str, object] = {}
+    for spec in sorted(ASSETS.values(), key=lambda item: item.asset_id):
+        scene = trimesh.Scene()
+        for part in build_parts(spec.asset_id, style):
+            mesh = part.mesh.copy()
+            mat = material_cache.get(part.material)
+            if mat is None:
+                mat = pbr_material(style, part.material)
+                material_cache[part.material] = mat
+            mesh.visual = TextureVisuals(material=mat)
+            name = f"{spec.asset_id}__{part.name}"
+            scene.add_geometry(mesh, node_name=name, geom_name=name)
+        target = models_dir / f"{spec.asset_id}.glb"
+        target.write_bytes(scene.export(file_type="glb"))
+        count += 1
+    return count
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", default=str(DEFAULT_TARGET))
+    parser.add_argument("--models-dir", default=str(DEFAULT_MODELS_DIR))
+    parser.add_argument(
+        "--models",
+        action="store_true",
+        help="Also export 1:1 metre GLB meshes for every catalogue asset.",
+    )
     parser.add_argument(
         "--check",
         action="store_true",
@@ -126,6 +158,9 @@ def main() -> int:
         f"[catalogue] wrote {target} "
         f"({len(payload['assets'])} assets, {len(payload['finishes'])} finishes)"
     )
+    if args.models:
+        exported = export_models(Path(args.models_dir))
+        print(f"[catalogue] exported {exported} 3D GLB models -> {args.models_dir}")
     return 0
 
 

@@ -354,7 +354,7 @@
         0.4072
       ],
       "roughness": 0.32,
-      "metallic": 1.0,
+      "metallic": 0.58,
       "pattern": "brushed",
       "normal_strength": 0.2,
       "texture_size": 1024,
@@ -400,7 +400,7 @@
         0.0953
       ],
       "roughness": 0.35,
-      "metallic": 1.0,
+      "metallic": 0.58,
       "pattern": "brushed",
       "normal_strength": 0.2,
       "texture_size": 1024,
@@ -599,10 +599,10 @@
         0.6724,
         0.5972
       ],
-      "roughness": 0.6,
+      "roughness": 0.24,
       "metallic": 0.0,
-      "pattern": "paint",
-      "normal_strength": 0.05,
+      "pattern": "lacquer",
+      "normal_strength": 0.03,
       "texture_size": 1024,
       "tile_m": 1.0,
       "maps": {
@@ -707,6 +707,304 @@
       "params": {
         "subsurface": 0.2
       }
+    },
+    {
+      "id": "cabinet.lacquer_warm_white",
+      "label": "Satin lacquer cabinetry, warm white",
+      "category": "cabinet",
+      "albedo_srgb": "#ded9cf",
+      "albedo_linear": [
+        0.7305,
+        0.6939,
+        0.624
+      ],
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "pattern": "lacquer",
+      "normal_strength": 0.02,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/cabinet.lacquer_warm_white/albedo.png",
+        "roughness": "textures/cabinet.lacquer_warm_white/roughness.png",
+        "normal": "textures/cabinet.lacquer_warm_white/normal.png",
+        "ao": "textures/cabinet.lacquer_warm_white/ao.png"
+      },
+      "params": {}
+    },
+    {
+      "id": "cabinet.lacquer_sage",
+      "label": "Satin lacquer cabinetry, sage",
+      "category": "cabinet",
+      "albedo_srgb": "#8c9684",
+      "albedo_linear": [
+        0.2623,
+        0.305,
+        0.2307
+      ],
+      "roughness": 0.26,
+      "metallic": 0.0,
+      "pattern": "lacquer",
+      "normal_strength": 0.02,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/cabinet.lacquer_sage/albedo.png",
+        "roughness": "textures/cabinet.lacquer_sage/roughness.png",
+        "normal": "textures/cabinet.lacquer_sage/normal.png",
+        "ao": "textures/cabinet.lacquer_sage/ao.png"
+      },
+      "params": {}
+    },
+    {
+      "id": "stone.travertine_honed",
+      "label": "Roman travertine, honed",
+      "category": "stone",
+      "albedo_srgb": "#cfc2ac",
+      "albedo_linear": [
+        0.624,
+        0.5395,
+        0.4125
+      ],
+      "roughness": 0.42,
+      "metallic": 0.0,
+      "pattern": "travertine",
+      "normal_strength": 0.28,
+      "texture_size": 1024,
+      "tile_m": 1.2,
+      "maps": {
+        "albedo": "textures/stone.travertine_honed/albedo.png",
+        "roughness": "textures/stone.travertine_honed/roughness.png",
+        "normal": "textures/stone.travertine_honed/normal.png",
+        "ao": "textures/stone.travertine_honed/ao.png"
+      },
+      "params": {}
+    },
+    {
+      "id": "stone.terrazzo_warm",
+      "label": "Warm mineral terrazzo",
+      "category": "stone",
+      "albedo_srgb": "#cdc6ba",
+      "albedo_linear": [
+        0.6105,
+        0.5647,
+        0.491
+      ],
+      "roughness": 0.28,
+      "metallic": 0.0,
+      "pattern": "speckle",
+      "normal_strength": 0.14,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/stone.terrazzo_warm/albedo.png",
+        "roughness": "textures/stone.terrazzo_warm/roughness.png",
+        "normal": "textures/stone.terrazzo_warm/normal.png",
+        "ao": "textures/stone.terrazzo_warm/ao.png"
+      },
+      "params": {}
+    },
+    {
+      "id": "wood.fluted_oak",
+      "label": "Fluted architectural oak",
+      "category": "wood",
+      "albedo_srgb": "#9e7852",
+      "albedo_linear": [
+        0.3419,
+        0.1878,
+        0.0844
+      ],
+      "roughness": 0.48,
+      "metallic": 0.0,
+      "pattern": "fluted",
+      "normal_strength": 0.55,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/wood.fluted_oak/albedo.png",
+        "roughness": "textures/wood.fluted_oak/roughness.png",
+        "normal": "textures/wood.fluted_oak/normal.png",
+        "ao": "textures/wood.fluted_oak/ao.png"
+      },
+      "params": {
+        "flutes_per_tile": 24
+      }
+    },
+    {
+      "id": "wood.smoked_cedar",
+      "label": "Smoked cedar timber",
+      "category": "wood",
+      "albedo_srgb": "#6e4e39",
+      "albedo_linear": [
+        0.1559,
+        0.0762,
+        0.0409
+      ],
+      "roughness": 0.44,
+      "metallic": 0.0,
+      "pattern": "grain",
+      "normal_strength": 0.35,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/wood.smoked_cedar/albedo.png",
+        "roughness": "textures/wood.smoked_cedar/roughness.png",
+        "normal": "textures/wood.smoked_cedar/normal.png",
+        "ao": "textures/wood.smoked_cedar/ao.png"
+      },
+      "params": {}
+    },
+    {
+      "id": "fabric.boucle_sand",
+      "label": "Warm sand boucle",
+      "category": "fabric",
+      "albedo_srgb": "#c7baa4",
+      "albedo_linear": [
+        0.5711,
+        0.491,
+        0.3712
+      ],
+      "roughness": 0.94,
+      "metallic": 0.0,
+      "pattern": "boucle",
+      "normal_strength": 0.72,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/fabric.boucle_sand/albedo.png",
+        "roughness": "textures/fabric.boucle_sand/roughness.png",
+        "normal": "textures/fabric.boucle_sand/normal.png",
+        "ao": "textures/fabric.boucle_sand/ao.png"
+      },
+      "params": {
+        "sheen": 0.45
+      }
+    },
+    {
+      "id": "fabric.terracotta_linen",
+      "label": "Terracotta washed linen",
+      "category": "fabric",
+      "albedo_srgb": "#a4604a",
+      "albedo_linear": [
+        0.3712,
+        0.1169,
+        0.0685
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "pattern": "weave",
+      "normal_strength": 0.5,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/fabric.terracotta_linen/albedo.png",
+        "roughness": "textures/fabric.terracotta_linen/roughness.png",
+        "normal": "textures/fabric.terracotta_linen/normal.png",
+        "ao": "textures/fabric.terracotta_linen/ao.png"
+      },
+      "params": {
+        "sheen": 0.55
+      }
+    },
+    {
+      "id": "fabric.sheer_drape",
+      "label": "Soft sheer drape",
+      "category": "fabric",
+      "albedo_srgb": "#e4dfd6",
+      "albedo_linear": [
+        0.7758,
+        0.7379,
+        0.6724
+      ],
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "pattern": "weave",
+      "normal_strength": 0.32,
+      "texture_size": 1024,
+      "tile_m": 0.8,
+      "maps": {
+        "albedo": "textures/fabric.sheer_drape/albedo.png",
+        "roughness": "textures/fabric.sheer_drape/roughness.png",
+        "normal": "textures/fabric.sheer_drape/normal.png",
+        "ao": "textures/fabric.sheer_drape/ao.png"
+      },
+      "params": {
+        "sheen": 0.85
+      }
+    },
+    {
+      "id": "metal.mirror_chrome",
+      "label": "Silvered architectural mirror",
+      "category": "metal",
+      "albedo_srgb": "#d6d8da",
+      "albedo_linear": [
+        0.6724,
+        0.6867,
+        0.7011
+      ],
+      "roughness": 0.04,
+      "metallic": 0.65,
+      "pattern": "none",
+      "normal_strength": 0.0,
+      "texture_size": 1024,
+      "tile_m": 1.0,
+      "maps": {
+        "albedo": "textures/metal.mirror_chrome/albedo.png",
+        "roughness": "textures/metal.mirror_chrome/roughness.png",
+        "normal": "textures/metal.mirror_chrome/normal.png",
+        "ao": "textures/metal.mirror_chrome/ao.png"
+      },
+      "params": {}
+    },
+    {
+      "id": "ceramic.terracotta_pot",
+      "label": "Kiln-fired terracotta vessel",
+      "category": "ceramic",
+      "albedo_srgb": "#9e5d44",
+      "albedo_linear": [
+        0.3419,
+        0.1095,
+        0.0578
+      ],
+      "roughness": 0.72,
+      "metallic": 0.0,
+      "pattern": "plaster",
+      "normal_strength": 0.25,
+      "texture_size": 1024,
+      "tile_m": 0.6,
+      "maps": {
+        "albedo": "textures/ceramic.terracotta_pot/albedo.png",
+        "roughness": "textures/ceramic.terracotta_pot/roughness.png",
+        "normal": "textures/ceramic.terracotta_pot/normal.png",
+        "ao": "textures/ceramic.terracotta_pot/ao.png"
+      },
+      "params": {}
+    },
+    {
+      "id": "rug.tufted_ivory",
+      "label": "Tufted wool rug, warm ivory",
+      "category": "textile",
+      "albedo_srgb": "#cfc8bb",
+      "albedo_linear": [
+        0.624,
+        0.5776,
+        0.4969
+      ],
+      "roughness": 0.94,
+      "metallic": 0.0,
+      "pattern": "rug_tufted",
+      "normal_strength": 0.68,
+      "texture_size": 1024,
+      "tile_m": 1.2,
+      "maps": {
+        "albedo": "textures/rug.tufted_ivory/albedo.png",
+        "roughness": "textures/rug.tufted_ivory/roughness.png",
+        "normal": "textures/rug.tufted_ivory/normal.png",
+        "ao": "textures/rug.tufted_ivory/ao.png"
+      },
+      "params": {
+        "sheen": 0.6
+      }
     }
   ],
   "room_defaults": {
@@ -715,10 +1013,10 @@
       "bedroom": "floor.oak_natural",
       "office": "floor.oak_natural",
       "hallway": "floor.oak_natural",
-      "entrance": "stone.slate",
+      "entrance": "stone.travertine_honed",
       "dining_room": "floor.oak_natural",
       "kitchen": "tile.porcelain_grey",
-      "bathroom": "tile.porcelain_grey",
+      "bathroom": "stone.travertine_honed",
       "utility": "tile.porcelain_grey",
       "closet": "floor.oak_natural",
       "balcony": "stone.slate",
@@ -739,15 +1037,26 @@
   "style_overrides": {
     "warm_luxury": {
       "floor.oak_natural": "floor.walnut",
-      "wall.plaster_warm_white": "wall.paint_matte_greige"
+      "wall.plaster_warm_white": "wall.paint_matte_greige",
+      "wood.trim_painted": "wood.smoked_cedar",
+      "cabinet.lacquer_warm_white": "wood.fluted_oak",
+      "fabric.linen_oatmeal": "fabric.boucle_sand"
     },
     "scandinavian": {
-      "floor.oak_natural": "floor.engineered_oak_light"
+      "floor.oak_natural": "floor.engineered_oak_light",
+      "wood.walnut_furniture": "wood.oak_furniture",
+      "cabinet.lacquer_warm_white": "cabinet.lacquer_sage",
+      "fabric.linen_oatmeal": "fabric.boucle_cream"
     },
     "minimalist": {
-      "floor.oak_natural": "stone.concrete_polished"
+      "floor.oak_natural": "stone.travertine_honed",
+      "tile.porcelain_grey": "stone.terrazzo_warm",
+      "fabric.linen_oatmeal": "fabric.boucle_sand"
     },
-    "modern": {}
+    "modern": {
+      "cabinet.lacquer_warm_white": "cabinet.lacquer_warm_white",
+      "rug.tufted_ivory": "rug.tufted_ivory"
+    }
   },
   "semantic_slots": {
     "wood": "wood.oak_furniture",
@@ -757,22 +1066,28 @@
     "fabric_light": "fabric.boucle_cream",
     "fabric_dark": "fabric.velvet_teal",
     "bedding": "fabric.boucle_cream",
-    "cushion": "fabric.linen_oatmeal",
-    "rug": "textile.jute_weave",
+    "cushion": "fabric.terracotta_linen",
+    "rug": "rug.tufted_ivory",
     "metal": "metal.brushed_steel",
     "metal_dark": "metal.black_powder",
     "glass": "glass.clear",
     "ceramic": "ceramic.sanitary_white",
     "stone": "stone.marble_carrara",
     "counter": "stone.quartz_white",
-    "cabinet": "wood.trim_painted",
+    "cabinet": "cabinet.lacquer_warm_white",
     "appliance": "metal.brushed_steel",
     "plant": "plant.foliage",
     "soil": "wood.walnut_furniture",
+    "pot": "ceramic.terracotta_pot",
     "screen": "metal.black_powder",
     "art": "fabric.velvet_teal",
     "accent": "metal.brass_brushed",
     "light": "glass.frosted",
-    "leather": "leather.cognac"
+    "leather": "leather.cognac",
+    "mirror": "metal.mirror_chrome",
+    "sheer": "fabric.sheer_drape",
+    "fluted": "wood.fluted_oak",
+    "travertine": "stone.travertine_honed",
+    "terrazzo": "stone.terrazzo_warm"
   }
 }

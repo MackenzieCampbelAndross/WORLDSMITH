@@ -35,7 +35,7 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from building_pipeline import run_building_reconstruction
+from building_pipeline import run_building_reconstruction, storey_index_from_sheet
 from engine.errors import JobError, classify_exception
 from finishes import resolve_finish
 from reconciled_pipeline import ScaleConfirmationError, run_reconciled_reconstruction
@@ -349,6 +349,19 @@ async def process_one_job(client: WorkerApiClient, job_payload: Dict[str, Any], 
         length = ops.get("approvedLengthMeters") or project.get("planLengthMeters")
         style = str(ops.get("approvedFurnishingStyle") or project.get("furnishingStyle") or "modern")
         floors = int(ops.get("approvedNumFloors") or project.get("floors") or 1)
+        if floors <= 1 and len(downloaded_paths) > 1:
+            detected_storeys = {
+                idx
+                for idx in (storey_index_from_sheet(p.name, "") for p in downloaded_paths)
+                if idx is not None
+            }
+            if len(detected_storeys) > 1:
+                floors = max(detected_storeys) + 1
+            elif len(downloaded_paths) >= 2 and all(
+                p.suffix.lower() in (".pdf", ".png", ".jpg", ".jpeg", ".webp")
+                for p in downloaded_paths
+            ):
+                floors = len(downloaded_paths)
         floor_to_floor = (
             ops.get("approvedFloorToFloorMeters")
             or project.get("floorToFloorMeters")
