@@ -5,10 +5,11 @@
       "category": "seating",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/armchair.png",
       "label": "Armchair",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/armchair.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -25,10 +26,11 @@
       "category": "decor",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/art_frame.png",
       "label": "Wall art",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/art_frame.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -45,10 +47,11 @@
       "category": "seating",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/balcony_chair.png",
       "label": "Outdoor chair",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/balcony_chair.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -65,10 +68,11 @@
       "category": "table",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/balcony_table.png",
       "label": "Outdoor table",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/balcony_table.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -85,10 +89,11 @@
       "category": "fixture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/bathtub.png",
       "label": "Bathtub",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/bathtub.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -105,10 +110,11 @@
       "category": "furniture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/bed_double.png",
       "label": "Double bed",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/bed_double.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -125,10 +131,11 @@
       "category": "furniture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/bed_king.png",
       "label": "King bed",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/bed_king.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -145,10 +152,11 @@
       "category": "lighting",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/bed_lamp.png",
       "label": "Bedside lamp",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/bed_lamp.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -165,10 +173,11 @@
       "category": "furniture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/bed_queen.png",
       "label": "Queen bed",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/bed_queen.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -185,10 +194,11 @@
       "category": "furniture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/bed_single.png",
       "label": "Single bed",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/bed_single.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -205,10 +215,11 @@
       "category": "storage",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/coat_rack.png",
       "label": "Coat rack",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/coat_rack.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -225,10 +236,11 @@
       "category": "table",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/coffee_table.png",
       "label": "Coffee table",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/coffee_table.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -245,10 +257,11 @@
       "category": "table",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/desk.png",
       "label": "Desk",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/desk.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -265,10 +278,11 @@
       "category": "seating",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/desk_chair.png",
       "label": "Desk chair",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/desk_chair.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -285,10 +299,11 @@
       "category": "seating",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/dining_chair.png",
       "label": "Dining chair",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/dining_chair.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -305,10 +320,11 @@
       "category": "table",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/dining_table_4.png",
       "label": "Dining table",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/dining_table_4.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -325,16 +341,17 @@
       "category": "table",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/dining_table_6.png",
       "label": "Dining table",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/dining_table_6.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
         1.8,
         0.75,
-        1.0
+        1
       ],
       "sku": "CL-TAB-DINING-TABLE-6",
       "source": "procedural",
@@ -345,10 +362,11 @@
       "category": "table",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/dining_table_round.png",
       "label": "Round dining table",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/dining_table_round.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -365,10 +383,11 @@
       "category": "seating",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/entry_bench.png",
       "label": "Entry bench",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/entry_bench.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -385,10 +404,11 @@
       "category": "lighting",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/floor_lamp.png",
       "label": "Floor lamp",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/floor_lamp.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -405,10 +425,11 @@
       "category": "kitchen",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/kitchen_counter_120.png",
       "label": "Kitchen cabinets",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/kitchen_counter_120.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -425,10 +446,11 @@
       "category": "kitchen",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/kitchen_counter_180.png",
       "label": "Kitchen cabinets",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/kitchen_counter_180.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -445,10 +467,11 @@
       "category": "kitchen",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/kitchen_counter_240.png",
       "label": "Kitchen cabinets",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/kitchen_counter_240.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -465,10 +488,11 @@
       "category": "fixture",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/kitchen_sink.png",
       "label": "Sink",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/kitchen_sink.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -485,10 +509,11 @@
       "category": "appliance",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/kitchen_stove.png",
       "label": "Stove",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/kitchen_stove.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -505,10 +530,11 @@
       "category": "storage",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/nightstand.png",
       "label": "Bedside table",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/nightstand.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -525,10 +551,11 @@
       "category": "lighting",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/pendant.png",
       "label": "Pendant light",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/pendant.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -545,10 +572,11 @@
       "category": "decor",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/plant.png",
       "label": "Plant",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/plant.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -565,10 +593,11 @@
       "category": "appliance",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/refrigerator.png",
       "label": "Refrigerator",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/refrigerator.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -585,10 +614,11 @@
       "category": "decor",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/rug.png",
       "label": "Rug",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/rug.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -605,10 +635,11 @@
       "category": "seating",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/sectional.png",
       "label": "Sectional sofa",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/sectional.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -625,10 +656,11 @@
       "category": "storage",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/shoe_cabinet.png",
       "label": "Shoe cabinet",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/shoe_cabinet.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -645,10 +677,11 @@
       "category": "fixture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/shower.png",
       "label": "Shower",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/shower.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -665,10 +698,11 @@
       "category": "storage",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/sideboard.png",
       "label": "Sideboard",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/sideboard.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -685,10 +719,11 @@
       "category": "seating",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/sofa.png",
       "label": "Sofa",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/sofa.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -705,10 +740,11 @@
       "category": "appliance",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/television.png",
       "label": "Television",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/television.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -725,10 +761,11 @@
       "category": "fixture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/toilet.png",
       "label": "Toilet",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/toilet.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -745,10 +782,11 @@
       "category": "decor",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/towel_rail.png",
       "label": "Towel rail",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/towel_rail.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -765,10 +803,11 @@
       "category": "storage",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/tv_stand.png",
       "label": "TV stand",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/tv_stand.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -785,10 +824,11 @@
       "category": "fixture",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/vanity.png",
       "label": "Washbasin and vanity",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/vanity.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -805,10 +845,11 @@
       "category": "decor",
       "collision": false,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/wall_mirror.png",
       "label": "Mirror",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/wall_mirror.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -825,10 +866,11 @@
       "category": "storage",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/wardrobe.png",
       "label": "Wardrobe",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/wardrobe.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -845,10 +887,11 @@
       "category": "storage",
       "collision": true,
       "description": "",
-      "imageUrl": null,
+      "imageUrl": "/catalogue/thumbs/wardrobe_wide.png",
       "label": "Wardrobe",
       "manufacturer": null,
       "materials": [],
+      "modelUrl": "/catalogue/models/wardrobe_wide.glb",
       "priceMinor": null,
       "priceStatus": "unconfigured",
       "sizeM": [
@@ -880,135 +923,135 @@
       "label": "Signature Oak",
       "materials": {
         "accent": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6039215686274509,
             0.4196078431372549,
             0.24705882352941178,
-            1.0
+            1
           ],
           "color": "#9a6b3f",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "appliance": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8117647058823529,
             0.8,
             0.7686274509803922,
-            1.0
+            1
           ],
           "color": "#cfccc4",
           "metallic_factor": 0.35,
           "roughness_factor": 0.3
         },
         "art": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.48627450980392156,
             0.35294117647058826,
             0.22745098039215686,
-            1.0
+            1
           ],
           "color": "#7c5a3a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "bedding": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9372549019607843,
             0.9058823529411765,
             0.8392156862745098,
-            1.0
+            1
           ],
           "color": "#efe7d6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "cabinet": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.2,
             0.25882352941176473,
             0.22745098039215686,
-            1.0
+            1
           ],
           "color": "#33423a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "ceramic": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9372549019607843,
             0.9254901960784314,
             0.8901960784313725,
-            1.0
+            1
           ],
           "color": "#efece3",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.2
         },
         "counter": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.1803921568627451,
             0.21568627450980393,
             0.19607843137254902,
-            1.0
+            1
           ],
           "color": "#2e3732",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "cushion": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7176470588235294,
             0.5529411764705883,
             0.36470588235294116,
-            1.0
+            1
           ],
           "color": "#b78d5d",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.3607843137254902,
             0.37254901960784315,
             0.3333333333333333,
-            1.0
+            1
           ],
           "color": "#5c5f55",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.23137254901960785,
             0.25098039215686274,
             0.2196078431372549,
-            1.0
+            1
           ],
           "color": "#3b4038",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8117647058823529,
             0.7647058823529411,
             0.6823529411764706,
-            1.0
+            1
           ],
           "color": "#cfc3ae",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "glass": {
@@ -1020,139 +1063,163 @@
             0.22
           ],
           "color": "#b8cfd1",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.05
         },
         "light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
-            1.0,
+            1,
             0.8862745098039215,
             0.6901960784313725,
-            1.0
+            1
           ],
           "color": "#ffe2b0",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "metal": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7529411764705882,
             0.6274509803921569,
             0.3803921568627451,
-            1.0
+            1
           ],
           "color": "#c0a061",
           "metallic_factor": 0.72,
           "roughness_factor": 0.32
         },
         "metal_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5137254901960784,
             0.41568627450980394,
             0.23921568627450981,
-            1.0
+            1
           ],
           "color": "#836a3d",
           "metallic_factor": 0.72,
           "roughness_factor": 0.4
         },
+        "mirror": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.8392156862745098,
+            0.8470588235294118,
+            0.8549019607843137,
+            1
+          ],
+          "color": "#d6d8da",
+          "metallic_factor": 0.85,
+          "roughness_factor": 0.05
+        },
         "plant": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.23529411764705882,
             0.3843137254901961,
             0.2784313725490196,
-            1.0
+            1
           ],
           "color": "#3c6247",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
+        "pot": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.5568627450980392,
+            0.3176470588235294,
+            0.22745098039215686,
+            1
+          ],
+          "color": "#8e513a",
+          "metallic_factor": 0,
+          "roughness_factor": 0.72
+        },
         "rug": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6588235294117647,
             0.5882352941176471,
             0.48627450980392156,
-            1.0
+            1
           ],
           "color": "#a8967c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "screen": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.047058823529411764,
             0.06666666666666667,
             0.07450980392156863,
-            1.0
+            1
           ],
           "color": "#0c1113",
           "metallic_factor": 0.25,
           "roughness_factor": 0.12
         },
         "soil": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.2627450980392157,
             0.20392156862745098,
             0.16470588235294117,
-            1.0
+            1
           ],
           "color": "#43342a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
         "stone": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.4823529411764706,
             0.4549019607843137,
             0.40784313725490196,
-            1.0
+            1
           ],
           "color": "#7b7468",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "wood": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.4196078431372549,
             0.2901960784313726,
             0.1843137254901961,
-            1.0
+            1
           ],
           "color": "#6b4a2f",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.24705882352941178,
             0.1843137254901961,
             0.12549019607843137,
-            1.0
+            1
           ],
           "color": "#3f2f20",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5529411764705883,
             0.41568627450980394,
             0.27058823529411763,
-            1.0
+            1
           ],
           "color": "#8d6a45",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         }
       },
@@ -1171,135 +1238,135 @@
       "label": "Cool Stone",
       "materials": {
         "accent": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.1843137254901961,
             0.43529411764705883,
             0.43529411764705883,
-            1.0
+            1
           ],
           "color": "#2f6f6f",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "appliance": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.788235294117647,
             0.792156862745098,
             0.7803921568627451,
-            1.0
+            1
           ],
           "color": "#c9cac7",
           "metallic_factor": 0.35,
           "roughness_factor": 0.3
         },
         "art": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.28627450980392155,
             0.4196078431372549,
             0.47843137254901963,
-            1.0
+            1
           ],
           "color": "#496b7a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "bedding": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8705882352941177,
             0.8588235294117647,
             0.8274509803921568,
-            1.0
+            1
           ],
           "color": "#dedbd3",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "cabinet": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.27058823529411763,
             0.30196078431372547,
             0.33725490196078434,
-            1.0
+            1
           ],
           "color": "#454d56",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "ceramic": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9254901960784314,
             0.9176470588235294,
             0.8941176470588236,
-            1.0
+            1
           ],
           "color": "#eceae4",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.2
         },
         "counter": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.24705882352941178,
             0.27450980392156865,
             0.30196078431372547,
-            1.0
+            1
           ],
           "color": "#3f464d",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "cushion": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7176470588235294,
             0.6627450980392157,
             0.5607843137254902,
-            1.0
+            1
           ],
           "color": "#b7a98f",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.34901960784313724,
             0.3803921568627451,
             0.4196078431372549,
-            1.0
+            1
           ],
           "color": "#59616b",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.23921568627450981,
             0.26666666666666666,
             0.2980392156862745,
-            1.0
+            1
           ],
           "color": "#3d444c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5411764705882353,
             0.5725490196078431,
             0.6078431372549019,
-            1.0
+            1
           ],
           "color": "#8a929b",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "glass": {
@@ -1311,139 +1378,163 @@
             0.22
           ],
           "color": "#a9c4d2",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.05
         },
         "light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9647058823529412,
             0.9019607843137255,
             0.7843137254901961,
-            1.0
+            1
           ],
           "color": "#f6e6c8",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "metal": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6039215686274509,
             0.6274509803921569,
             0.6470588235294118,
-            1.0
+            1
           ],
           "color": "#9aa0a5",
           "metallic_factor": 0.72,
           "roughness_factor": 0.32
         },
         "metal_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.29411764705882354,
             0.30980392156862746,
             0.3254901960784314,
-            1.0
+            1
           ],
           "color": "#4b4f53",
           "metallic_factor": 0.72,
           "roughness_factor": 0.4
         },
+        "mirror": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.8392156862745098,
+            0.8470588235294118,
+            0.8549019607843137,
+            1
+          ],
+          "color": "#d6d8da",
+          "metallic_factor": 0.85,
+          "roughness_factor": 0.05
+        },
         "plant": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.24705882352941178,
             0.4196078431372549,
             0.27450980392156865,
-            1.0
+            1
           ],
           "color": "#3f6b46",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
+        "pot": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.6196078431372549,
+            0.36470588235294116,
+            0.26666666666666666,
+            1
+          ],
+          "color": "#9e5d44",
+          "metallic_factor": 0,
+          "roughness_factor": 0.72
+        },
         "rug": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6039215686274509,
             0.5686274509803921,
             0.5254901960784314,
-            1.0
+            1
           ],
           "color": "#9a9186",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "screen": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.054901960784313725,
             0.07058823529411765,
             0.08627450980392157,
-            1.0
+            1
           ],
           "color": "#0e1216",
           "metallic_factor": 0.25,
           "roughness_factor": 0.12
         },
         "soil": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.2901960784313726,
             0.22745098039215686,
             0.17254901960784313,
-            1.0
+            1
           ],
           "color": "#4a3a2c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
         "stone": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.4666666666666667,
             0.4588235294117647,
             0.42745098039215684,
-            1.0
+            1
           ],
           "color": "#77756d",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "wood": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.49019607843137253,
             0.35294117647058826,
             0.23529411764705882,
-            1.0
+            1
           ],
           "color": "#7d5a3c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.30980392156862746,
             0.2196078431372549,
             0.14901960784313725,
-            1.0
+            1
           ],
           "color": "#4f3826",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6627450980392157,
             0.5098039215686274,
             0.3686274509803922,
-            1.0
+            1
           ],
           "color": "#a9825e",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         }
       },
@@ -1462,135 +1553,135 @@
       "label": "Scandi Light",
       "materials": {
         "accent": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6235294117647059,
             0.7019607843137254,
             0.6392156862745098,
-            1.0
+            1
           ],
           "color": "#9fb3a3",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "appliance": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8941176470588236,
             0.8862745098039215,
             0.8627450980392157,
-            1.0
+            1
           ],
           "color": "#e4e2dc",
           "metallic_factor": 0.35,
           "roughness_factor": 0.3
         },
         "art": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5568627450980392,
             0.6549019607843137,
             0.6039215686274509,
-            1.0
+            1
           ],
           "color": "#8ea79a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "bedding": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9529411764705882,
             0.9372549019607843,
             0.9019607843137255,
-            1.0
+            1
           ],
           "color": "#f3efe6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "cabinet": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9411764705882353,
             0.9254901960784314,
             0.8901960784313725,
-            1.0
+            1
           ],
           "color": "#f0ece3",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "ceramic": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9607843137254902,
             0.9490196078431372,
             0.9176470588235294,
-            1.0
+            1
           ],
           "color": "#f5f2ea",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.2
         },
         "counter": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9333333333333333,
             0.9137254901960784,
             0.8745098039215686,
-            1.0
+            1
           ],
           "color": "#eee9df",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "cushion": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7803921568627451,
             0.6941176470588235,
             0.5568627450980392,
-            1.0
+            1
           ],
           "color": "#c7b18e",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8745098039215686,
             0.8901960784313725,
             0.8627450980392157,
-            1.0
+            1
           ],
           "color": "#dfe3dc",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7254901960784313,
             0.7529411764705882,
             0.7137254901960784,
-            1.0
+            1
           ],
           "color": "#b9c0b6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9333333333333333,
             0.9411764705882353,
             0.9176470588235294,
-            1.0
+            1
           ],
           "color": "#eef0ea",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "glass": {
@@ -1602,139 +1693,163 @@
             0.22
           ],
           "color": "#c3d8dd",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.05
         },
         "light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.984313725490196,
             0.9411764705882353,
             0.8470588235294118,
-            1.0
+            1
           ],
           "color": "#fbf0d8",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "metal": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6392156862745098,
             0.6666666666666666,
             0.6588235294117647,
-            1.0
+            1
           ],
           "color": "#a3aaa8",
           "metallic_factor": 0.72,
           "roughness_factor": 0.32
         },
         "metal_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.3607843137254902,
             0.38823529411764707,
             0.3803921568627451,
-            1.0
+            1
           ],
           "color": "#5c6361",
           "metallic_factor": 0.72,
           "roughness_factor": 0.4
         },
+        "mirror": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.8392156862745098,
+            0.8470588235294118,
+            0.8549019607843137,
+            1
+          ],
+          "color": "#d6d8da",
+          "metallic_factor": 0.85,
+          "roughness_factor": 0.05
+        },
         "plant": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.2980392156862745,
             0.47843137254901963,
             0.3333333333333333,
-            1.0
+            1
           ],
           "color": "#4c7a55",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
+        "pot": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.6196078431372549,
+            0.36470588235294116,
+            0.26666666666666666,
+            1
+          ],
+          "color": "#9e5d44",
+          "metallic_factor": 0,
+          "roughness_factor": 0.72
+        },
         "rug": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8705882352941177,
             0.8392156862745098,
             0.7764705882352941,
-            1.0
+            1
           ],
           "color": "#ded6c6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "screen": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.06666666666666667,
             0.08627450980392157,
             0.09803921568627451,
-            1.0
+            1
           ],
           "color": "#111619",
           "metallic_factor": 0.25,
           "roughness_factor": 0.12
         },
         "soil": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.35294117647058826,
             0.2784313725490196,
             0.20784313725490197,
-            1.0
+            1
           ],
           "color": "#5a4735",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
         "stone": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7254901960784313,
             0.7058823529411765,
             0.6588235294117647,
-            1.0
+            1
           ],
           "color": "#b9b4a8",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "wood": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7686274509803922,
             0.6039215686274509,
             0.4235294117647059,
-            1.0
+            1
           ],
           "color": "#c49a6c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6039215686274509,
             0.4549019607843137,
             0.2980392156862745,
-            1.0
+            1
           ],
           "color": "#9a744c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8470588235294118,
             0.7176470588235294,
             0.5450980392156862,
-            1.0
+            1
           ],
           "color": "#d8b78b",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         }
       },
@@ -1753,135 +1868,135 @@
       "label": "Quiet Minimal",
       "materials": {
         "accent": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8509803921568627,
             0.8235294117647058,
             0.7686274509803922,
-            1.0
+            1
           ],
           "color": "#d9d2c4",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "appliance": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8705882352941177,
             0.8666666666666667,
             0.8470588235294118,
-            1.0
+            1
           ],
           "color": "#deddd8",
           "metallic_factor": 0.35,
           "roughness_factor": 0.3
         },
         "art": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6078431372549019,
             0.6627450980392157,
             0.6352941176470588,
-            1.0
+            1
           ],
           "color": "#9ba9a2",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "bedding": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9411764705882353,
             0.9333333333333333,
             0.9098039215686274,
-            1.0
+            1
           ],
           "color": "#f0eee8",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "cabinet": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9254901960784314,
             0.9098039215686274,
             0.8784313725490196,
-            1.0
+            1
           ],
           "color": "#ece8e0",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "ceramic": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9568627450980393,
             0.9490196078431372,
             0.9254901960784314,
-            1.0
+            1
           ],
           "color": "#f4f2ec",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.2
         },
         "counter": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9019607843137255,
             0.8862745098039215,
             0.8549019607843137,
-            1.0
+            1
           ],
           "color": "#e6e2da",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "cushion": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.788235294117647,
             0.7607843137254902,
             0.7058823529411765,
-            1.0
+            1
           ],
           "color": "#c9c2b4",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8392156862745098,
             0.8196078431372549,
             0.7803921568627451,
-            1.0
+            1
           ],
           "color": "#d6d1c7",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7254901960784313,
             0.7019607843137254,
             0.6588235294117647,
-            1.0
+            1
           ],
           "color": "#b9b3a8",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9019607843137255,
             0.8862745098039215,
             0.8549019607843137,
-            1.0
+            1
           ],
           "color": "#e6e2da",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "glass": {
@@ -1893,139 +2008,163 @@
             0.22
           ],
           "color": "#c6d8df",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.05
         },
         "light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.984313725490196,
             0.9490196078431372,
             0.8745098039215686,
-            1.0
+            1
           ],
           "color": "#fbf2df",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "metal": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7176470588235294,
             0.7176470588235294,
             0.6980392156862745,
-            1.0
+            1
           ],
           "color": "#b7b7b2",
           "metallic_factor": 0.72,
           "roughness_factor": 0.32
         },
         "metal_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.4666666666666667,
             0.4666666666666667,
             0.4470588235294118,
-            1.0
+            1
           ],
           "color": "#777772",
           "metallic_factor": 0.72,
           "roughness_factor": 0.4
         },
+        "mirror": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.8392156862745098,
+            0.8470588235294118,
+            0.8549019607843137,
+            1
+          ],
+          "color": "#d6d8da",
+          "metallic_factor": 0.85,
+          "roughness_factor": 0.05
+        },
         "plant": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.30196078431372547,
             0.4470588235294118,
             0.32941176470588235,
-            1.0
+            1
           ],
           "color": "#4d7254",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
+        "pot": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.6196078431372549,
+            0.36470588235294116,
+            0.26666666666666666,
+            1
+          ],
+          "color": "#9e5d44",
+          "metallic_factor": 0,
+          "roughness_factor": 0.72
+        },
         "rug": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8392156862745098,
             0.8117647058823529,
             0.7607843137254902,
-            1.0
+            1
           ],
           "color": "#d6cfc2",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "screen": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.08235294117647059,
             0.09803921568627451,
             0.10980392156862745,
-            1.0
+            1
           ],
           "color": "#15191c",
           "metallic_factor": 0.25,
           "roughness_factor": 0.12
         },
         "soil": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.35294117647058826,
             0.2784313725490196,
             0.20784313725490197,
-            1.0
+            1
           ],
           "color": "#5a4735",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
         "stone": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7803921568627451,
             0.7647058823529411,
             0.7254901960784313,
-            1.0
+            1
           ],
           "color": "#c7c3b9",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "wood": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7137254901960784,
             0.6313725490196078,
             0.5294117647058824,
-            1.0
+            1
           ],
           "color": "#b6a187",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5490196078431373,
             0.47058823529411764,
             0.3764705882352941,
-            1.0
+            1
           ],
           "color": "#8c7860",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.803921568627451,
             0.7333333333333333,
             0.6235294117647059,
-            1.0
+            1
           ],
           "color": "#cdbb9f",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         }
       },
@@ -2044,135 +2183,135 @@
       "label": "Warm Heritage",
       "materials": {
         "accent": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6039215686274509,
             0.4196078431372549,
             0.24705882352941178,
-            1.0
+            1
           ],
           "color": "#9a6b3f",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "appliance": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8117647058823529,
             0.8,
             0.7686274509803922,
-            1.0
+            1
           ],
           "color": "#cfccc4",
           "metallic_factor": 0.35,
           "roughness_factor": 0.3
         },
         "art": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.48627450980392156,
             0.35294117647058826,
             0.22745098039215686,
-            1.0
+            1
           ],
           "color": "#7c5a3a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "bedding": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9372549019607843,
             0.9058823529411765,
             0.8392156862745098,
-            1.0
+            1
           ],
           "color": "#efe7d6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "cabinet": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.2,
             0.25882352941176473,
             0.22745098039215686,
-            1.0
+            1
           ],
           "color": "#33423a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "ceramic": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9372549019607843,
             0.9254901960784314,
             0.8901960784313725,
-            1.0
+            1
           ],
           "color": "#efece3",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.2
         },
         "counter": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.1803921568627451,
             0.21568627450980393,
             0.19607843137254902,
-            1.0
+            1
           ],
           "color": "#2e3732",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "cushion": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7176470588235294,
             0.5529411764705883,
             0.36470588235294116,
-            1.0
+            1
           ],
           "color": "#b78d5d",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.3607843137254902,
             0.37254901960784315,
             0.3333333333333333,
-            1.0
+            1
           ],
           "color": "#5c5f55",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.23137254901960785,
             0.25098039215686274,
             0.2196078431372549,
-            1.0
+            1
           ],
           "color": "#3b4038",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8117647058823529,
             0.7647058823529411,
             0.6823529411764706,
-            1.0
+            1
           ],
           "color": "#cfc3ae",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "glass": {
@@ -2184,139 +2323,163 @@
             0.22
           ],
           "color": "#b8cfd1",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.05
         },
         "light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
-            1.0,
+            1,
             0.8862745098039215,
             0.6901960784313725,
-            1.0
+            1
           ],
           "color": "#ffe2b0",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "metal": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7529411764705882,
             0.6274509803921569,
             0.3803921568627451,
-            1.0
+            1
           ],
           "color": "#c0a061",
           "metallic_factor": 0.72,
           "roughness_factor": 0.32
         },
         "metal_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5137254901960784,
             0.41568627450980394,
             0.23921568627450981,
-            1.0
+            1
           ],
           "color": "#836a3d",
           "metallic_factor": 0.72,
           "roughness_factor": 0.4
         },
+        "mirror": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.8392156862745098,
+            0.8470588235294118,
+            0.8549019607843137,
+            1
+          ],
+          "color": "#d6d8da",
+          "metallic_factor": 0.85,
+          "roughness_factor": 0.05
+        },
         "plant": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.23529411764705882,
             0.3843137254901961,
             0.2784313725490196,
-            1.0
+            1
           ],
           "color": "#3c6247",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
+        "pot": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.5568627450980392,
+            0.3176470588235294,
+            0.22745098039215686,
+            1
+          ],
+          "color": "#8e513a",
+          "metallic_factor": 0,
+          "roughness_factor": 0.72
+        },
         "rug": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6588235294117647,
             0.5882352941176471,
             0.48627450980392156,
-            1.0
+            1
           ],
           "color": "#a8967c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "screen": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.047058823529411764,
             0.06666666666666667,
             0.07450980392156863,
-            1.0
+            1
           ],
           "color": "#0c1113",
           "metallic_factor": 0.25,
           "roughness_factor": 0.12
         },
         "soil": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.2627450980392157,
             0.20392156862745098,
             0.16470588235294117,
-            1.0
+            1
           ],
           "color": "#43342a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
         "stone": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.4823529411764706,
             0.4549019607843137,
             0.40784313725490196,
-            1.0
+            1
           ],
           "color": "#7b7468",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "wood": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.4196078431372549,
             0.2901960784313726,
             0.1843137254901961,
-            1.0
+            1
           ],
           "color": "#6b4a2f",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.24705882352941178,
             0.1843137254901961,
             0.12549019607843137,
-            1.0
+            1
           ],
           "color": "#3f2f20",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5529411764705883,
             0.41568627450980394,
             0.27058823529411763,
-            1.0
+            1
           ],
           "color": "#8d6a45",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         }
       },
@@ -2335,135 +2498,135 @@
       "label": "Coastal Calm",
       "materials": {
         "accent": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6235294117647059,
             0.7019607843137254,
             0.6392156862745098,
-            1.0
+            1
           ],
           "color": "#9fb3a3",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "appliance": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8941176470588236,
             0.8862745098039215,
             0.8627450980392157,
-            1.0
+            1
           ],
           "color": "#e4e2dc",
           "metallic_factor": 0.35,
           "roughness_factor": 0.3
         },
         "art": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.5568627450980392,
             0.6549019607843137,
             0.6039215686274509,
-            1.0
+            1
           ],
           "color": "#8ea79a",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "bedding": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9529411764705882,
             0.9372549019607843,
             0.9019607843137255,
-            1.0
+            1
           ],
           "color": "#f3efe6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "cabinet": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9411764705882353,
             0.9254901960784314,
             0.8901960784313725,
-            1.0
+            1
           ],
           "color": "#f0ece3",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "ceramic": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9607843137254902,
             0.9490196078431372,
             0.9176470588235294,
-            1.0
+            1
           ],
           "color": "#f5f2ea",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.2
         },
         "counter": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9333333333333333,
             0.9137254901960784,
             0.8745098039215686,
-            1.0
+            1
           ],
           "color": "#eee9df",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "cushion": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7803921568627451,
             0.6941176470588235,
             0.5568627450980392,
-            1.0
+            1
           ],
           "color": "#c7b18e",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8745098039215686,
             0.8901960784313725,
             0.8627450980392157,
-            1.0
+            1
           ],
           "color": "#dfe3dc",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7254901960784313,
             0.7529411764705882,
             0.7137254901960784,
-            1.0
+            1
           ],
           "color": "#b9c0b6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "fabric_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.9333333333333333,
             0.9411764705882353,
             0.9176470588235294,
-            1.0
+            1
           ],
           "color": "#eef0ea",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "glass": {
@@ -2475,139 +2638,163 @@
             0.22
           ],
           "color": "#c3d8dd",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.05
         },
         "light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.984313725490196,
             0.9411764705882353,
             0.8470588235294118,
-            1.0
+            1
           ],
           "color": "#fbf0d8",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.55
         },
         "metal": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6392156862745098,
             0.6666666666666666,
             0.6588235294117647,
-            1.0
+            1
           ],
           "color": "#a3aaa8",
           "metallic_factor": 0.72,
           "roughness_factor": 0.32
         },
         "metal_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.3607843137254902,
             0.38823529411764707,
             0.3803921568627451,
-            1.0
+            1
           ],
           "color": "#5c6361",
           "metallic_factor": 0.72,
           "roughness_factor": 0.4
         },
+        "mirror": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.8392156862745098,
+            0.8470588235294118,
+            0.8549019607843137,
+            1
+          ],
+          "color": "#d6d8da",
+          "metallic_factor": 0.85,
+          "roughness_factor": 0.05
+        },
         "plant": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.2980392156862745,
             0.47843137254901963,
             0.3333333333333333,
-            1.0
+            1
           ],
           "color": "#4c7a55",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
+        "pot": {
+          "alpha": 1,
+          "base_color_factor": [
+            0.6196078431372549,
+            0.36470588235294116,
+            0.26666666666666666,
+            1
+          ],
+          "color": "#9e5d44",
+          "metallic_factor": 0,
+          "roughness_factor": 0.72
+        },
         "rug": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8705882352941177,
             0.8392156862745098,
             0.7764705882352941,
-            1.0
+            1
           ],
           "color": "#ded6c6",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.92
         },
         "screen": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.06666666666666667,
             0.08627450980392157,
             0.09803921568627451,
-            1.0
+            1
           ],
           "color": "#111619",
           "metallic_factor": 0.25,
           "roughness_factor": 0.12
         },
         "soil": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.35294117647058826,
             0.2784313725490196,
             0.20784313725490197,
-            1.0
+            1
           ],
           "color": "#5a4735",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.78
         },
         "stone": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7254901960784313,
             0.7058823529411765,
             0.6588235294117647,
-            1.0
+            1
           ],
           "color": "#b9b4a8",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.32
         },
         "wood": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.7686274509803922,
             0.6039215686274509,
             0.4235294117647059,
-            1.0
+            1
           ],
           "color": "#c49a6c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_dark": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.6039215686274509,
             0.4549019607843137,
             0.2980392156862745,
-            1.0
+            1
           ],
           "color": "#9a744c",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         },
         "wood_light": {
-          "alpha": 1.0,
+          "alpha": 1,
           "base_color_factor": [
             0.8470588235294118,
             0.7176470588235294,
             0.5450980392156862,
-            1.0
+            1
           ],
           "color": "#d8b78b",
-          "metallic_factor": 0.0,
+          "metallic_factor": 0,
           "roughness_factor": 0.46
         }
       },
@@ -2621,7 +2808,7 @@
       "variant": 2
     }
   ],
-  "generatedAt": "2026-12-01T14:15:40.598994+00:00",
+  "generatedAt": "2026-12-05T16:59:19.217940+00:00",
   "placementRules": {
     "anchoring": "walls and room polygons from the parsed floor plan",
     "deterministic": true,

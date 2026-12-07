@@ -23,6 +23,7 @@ export interface CatalogueAsset {
   variants?: Array<Record<string, unknown>>;
   materials?: string[];
   imageUrl?: string | null;
+  modelUrl?: string | null;
 }
 
 export interface FinishPreset {
@@ -56,6 +57,17 @@ export const FINISH_PRESETS = CATALOGUE.finishes;
 export function finishPreset(id: string | null | undefined): FinishPreset | null {
   if (!id) return null;
   return FINISH_PRESETS.find((preset) => preset.id === id) ?? null;
+}
+
+/** True for furniture whose top surface can hold tabletop items (TVs, lamps, decor). */
+export function isSupportSurfaceAsset(assetId: string): boolean {
+  return /(table|desk|console|tv_stand|stand|counter|nightstand|sideboard)/i.test(assetId);
+}
+
+/** True for items that can be placed on top of a table, desk, or console. */
+export function isStackableAsset(assetId: string): boolean {
+  return /^(tv|bed_lamp|plant|vase|monitor|laptop|clock|lamp)/i.test(assetId) ||
+    /(table_lamp|bed_lamp|tv|plant|decor)/i.test(assetId);
 }
 
 export function catalogueAssetsForCategory(category: string): CatalogueAsset[] {

@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import DeliveredWorld from "@/components/portal/DeliveredWorld";
+import { WorldWithCatalog } from "@/components/portal/WorldCatalogDrawer";
 import Ue5Delivery from "@/components/portal/Ue5Delivery";
 import type { DeliveredScene } from "@/lib/sceneDelivery";
 
 interface SharedData {
-  project: { name: string; type: string; location: string; developer: string };
+  project: { id?: string; name: string; type: string; location: string; developer: string };
   renderer?: "threejs" | "ue5";
   glbUrl: string | null;
   collisionUrl: string;
@@ -68,7 +68,12 @@ export function SharedWorld({ slug, chrome }: { slug: string; chrome: boolean })
         title={data.project.name}
       />
     ) : (
-      <DeliveredWorld glbUrl={data.glbUrl} collisionUrl={data.collisionUrl || null} className="h-full w-full" />
+      <WorldWithCatalog
+        projectId={data.project.id ?? ""}
+        glbUrl={data.glbUrl}
+        collisionUrl={data.collisionUrl || null}
+        className="h-full w-full"
+      />
     );
 
   if (!chrome) {

@@ -64,16 +64,26 @@ export async function buildProductionPayload(
     }
   }
 
-  const [profileResponse, filesResponse] = await Promise.all([
+  const [profileResponse, filesResponse, configsResponse, placementsResponse] = await Promise.all([
     fetch(rest("profiles", `id=eq.${encodeURIComponent(String(project.owner_id ?? ""))}`), {
       headers,
     }),
     fetch(rest("project_files", `project_id=eq.${encodeURIComponent(projectId)}&order=created_at.asc`), {
       headers,
     }),
+    fetch(rest("room_configs", `project_id=eq.${encodeURIComponent(projectId)}`), {
+      headers,
+    }),
+    fetch(rest("furniture_placements", `project_id=eq.${encodeURIComponent(projectId)}&order=created_at.asc`), {
+      headers,
+    }),
   ]);
   const profile = ((await profileResponse.json().catch(() => [])) as Row[])[0] ?? {};
   const files = (await filesResponse.json()) as Row[];
+  const roomConfigsRaw = await configsResponse.json().catch(() => []);
+  const placementsRaw = await placementsResponse.json().catch(() => []);
+  const roomConfigs = Array.isArray(roomConfigsRaw) ? roomConfigsRaw : [];
+  const furniturePlacements = Array.isArray(placementsRaw) ? placementsRaw : [];
 
   if (!Array.isArray(files) || files.length === 0) {
     return { ok: false, status: 422, message: "Upload at least one architectural PDF or floor plan before submitting." };
@@ -189,6 +199,10 @@ export async function buildProductionPayload(
         createdAt: project.created_at,
       },
       files: packagedFiles,
+      interiorOverrides:
+        roomConfigs.length > 0 || furniturePlacements.length > 0
+          ? { roomConfigs, furniturePlacements }
+          : null,
     },
   };
 }

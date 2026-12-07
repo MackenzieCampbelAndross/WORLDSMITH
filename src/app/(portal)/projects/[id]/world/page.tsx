@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import DeliveredWorld from "@/components/portal/DeliveredWorld";
+import { WorldWithCatalog } from "@/components/portal/WorldCatalogDrawer";
 import { LoadingBlock } from "@/components/portal/EmptyState";
 import { StatusPill } from "@/components/portal/StatusPill";
 import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
@@ -189,12 +189,6 @@ export default function ProjectWorldPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href={`/projects/${project.id}/design`}
-          className="inline-flex items-center rounded-[8px] border border-black/[0.12] px-5 py-2.5 font-body text-[10px] font-semibold uppercase tracking-[0.13em] text-[#3f3b33] transition-colors hover:bg-black/[0.04]"
-        >
-          Furnish from the catalogue
-        </Link>
         {readyWorld.worldUrl ? (
           <a
             href={readyWorld.worldUrl}
@@ -215,7 +209,8 @@ export default function ProjectWorldPage() {
         {scene?.renderer === "ue5" ? (
           <Ue5Delivery scene={scene} title={project.name} />
         ) : glbUrl ? (
-          <DeliveredWorld
+          <WorldWithCatalog
+            projectId={project.id}
             glbUrl={glbUrl}
             collisionUrl={collisionUrl}
             onStill={project.coverPath ? undefined : handleStill}

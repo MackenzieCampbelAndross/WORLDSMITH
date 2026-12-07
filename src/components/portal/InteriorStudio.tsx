@@ -44,6 +44,7 @@ interface PlacementRow {
   asset_id: string;
   sku: string | null;
   label: string;
+  variant_id?: string | null;
   finish_id: string | null;
   quantity: number;
   position_x: number;
@@ -54,11 +55,21 @@ interface PlacementRow {
   price_status: string;
 }
 
+interface BakedBaselineItem {
+  id: string;
+  assetId: string;
+  x: number;
+  z: number;
+  rotationDeg: number;
+}
+
 interface InteriorResponse {
   ok: boolean;
   rooms: RoomShape[];
   configs: RoomConfigRow[];
   placements: PlacementRow[];
+  bakedPlacementIds?: string[];
+  bakedBaseline?: BakedBaselineItem[];
   catalogue: {
     finishes: FinishOption[];
     assets: CatalogueAsset[];
@@ -104,10 +115,16 @@ function findPlacement(
 
 export function InteriorStudio({
   projectId,
+  selectedPlacementId,
+  onSelectPlacement,
+  pendingMove,
   onPlacementsChange,
 }: {
   projectId: string;
-  onPlacementsChange?: (placements: LivePlacement[]) => void;
+  selectedPlacementId?: string | null;
+  onSelectPlacement?: (id: string | null) => void;
+  pendingMove?: { id: string; x: number; z: number; seq: number } | null;
+  onPlacementsChange?: (placements: LivePlacement[], hiddenBakedIds: string[]) => void;
 }) {
   const [data, setData] = useState<InteriorResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -115,7 +132,16 @@ export function InteriorStudio({
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [activeRoom, setActiveRoom] = useState<string | null>(null);
-  const [selectedPlacement, setSelectedPlacement] = useState<string | null>(null);
+  const [internalSelected, setInternalSelected] = useState<string | null>(null);
+  const selectedPlacement =
+    selectedPlacementId !== undefined ? selectedPlacementId : internalSelected;
+  const setSelectedPlacement = useCallback(
+    (nextId: string | null) => {
+      setInternalSelected(nextId);
+      onSelectPlacement?.(nextId);
+    },
+    [onSelectPlacement],
+  );
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
 
@@ -188,6 +214,24 @@ export function InteriorStudio({
     [fetchInterior, projectId, token],
   );
 
+  useEffect(() => {
+    if (!pendingMove) return;
+    void send({
+      action: "placement.update",
+      id: pendingMove.id,
+      x: pendingMove.x,
+      z: pendingMove.z,
+    });
+  }, [pendingMove, send]);
+
+  // Switch active room automatically when clicking an item directly in 3D.
+  useEffect(() => {
+    if (!selectedPlacement || !data) return;
+    const hit = data.placements.find((row) => row.id === selectedPlacement);
+    if (!hit) return;
+    setActiveRoom(`${hit.floor}:${hit.room_id}`);
+  }, [data, selectedPlacement]);
+
   const rooms = data?.rooms ?? [];
   const roomKey = (room: RoomShape) => `${room.floor}:${room.id}`;
   const currentRoom = rooms.find((room) => roomKey(room) === activeRoom) ?? rooms[0] ?? null;
@@ -208,10 +252,35 @@ export function InteriorStudio({
 
   const selectedRow = roomPlacements.find((row) => row.id === selectedPlacement) ?? null;
 
-  const livePlacements = useMemo<LivePlacement[]>(
-    () =>
-      (data?.placements ?? []).map((row) => ({
+  const bakedBaselineMap = useMemo(() => {
+    const map = new Map<string, BakedBaselineItem>();
+    for (const item of data?.bakedBaseline ?? []) map.set(item.id, item);
+    return map;
+  }, [data?.bakedBaseline]);
+
+  const { livePlacements, hiddenBakedIds } = useMemo(() => {
+    const placements = data?.placements ?? [];
+    const presentBakedIds = new Set<string>();
+    const list: LivePlacement[] = placements.map((row) => {
+      const bakedId =
+        row.variant_id && row.variant_id.startsWith("baked:")
+          ? row.variant_id.slice("baked:".length)
+          : null;
+      if (bakedId) presentBakedIds.add(bakedId);
+      const base = bakedId ? bakedBaselineMap.get(bakedId) : null;
+      const modified = Boolean(
+        !base ||
+          base.assetId !== row.asset_id ||
+          Math.abs(base.x - Number(row.position_x)) > 0.015 ||
+          Math.abs(base.z - Number(row.position_z)) > 0.015 ||
+          Math.abs(((base.rotationDeg - Number(row.rotation_deg) + 540) % 360) - 180) > 0.5 ||
+          row.finish_id,
+      );
+      return {
         id: row.id,
+        assetId: row.asset_id,
+        bakedId,
+        overrideBaked: modified,
         floor: Number(row.floor),
         roomId: Number(row.room_id),
         label: row.label,
@@ -220,13 +289,15 @@ export function InteriorStudio({
         rotationDeg: Number(row.rotation_deg),
         size: row.size_m,
         selected: row.id === selectedPlacement,
-      })),
-    [data?.placements, selectedPlacement],
-  );
+      };
+    });
+    const hidden = (data?.bakedPlacementIds ?? []).filter((id) => !presentBakedIds.has(id));
+    return { livePlacements: list, hiddenBakedIds: hidden };
+  }, [bakedBaselineMap, data?.bakedPlacementIds, data?.placements, selectedPlacement]);
 
   useEffect(() => {
-    onPlacementsChange?.(livePlacements);
-  }, [livePlacements, onPlacementsChange]);
+    onPlacementsChange?.(livePlacements, hiddenBakedIds);
+  }, [hiddenBakedIds, livePlacements, onPlacementsChange]);
 
   const products = useMemo(() => {
     const all = data?.catalogue.assets ?? [];
@@ -291,6 +362,29 @@ export function InteriorStudio({
       id: row.id,
       rotationDeg: (Number(row.rotation_deg) + delta + 360) % 360,
     });
+  };
+
+  const setRotationAbs = async (row: PlacementRow, deg: number) => {
+    await send({
+      action: "placement.update",
+      id: row.id,
+      rotationDeg: ((deg % 360) + 360) % 360,
+    });
+  };
+
+  const setItemFinish = async (row: PlacementRow, finishId: string | null) => {
+    await send({
+      action: "placement.update",
+      id: row.id,
+      finishId,
+    });
+  };
+
+  const requestUpdatedBake = async () => {
+    const ok = await send({ action: "rebuild.request" });
+    if (ok) {
+      setNotice("Updated Cycles bake queued for Creston Admin. Your current walkthrough stays live while it renders.");
+    }
   };
 
   const setFinish = async (key: (typeof SURFACES)[number]["key"], value: string | null) => {
@@ -405,14 +499,85 @@ export function InteriorStudio({
 
         {currentRoom && (
           <section className="rounded-[12px] border border-black/[0.08] bg-white">
-            <div className="flex items-baseline justify-between border-b border-black/[0.06] px-4 py-3">
-              <h3 className="font-accent text-[20px] leading-none text-[#171713]">
-                Placed furniture
-              </h3>
-              <span className="font-body text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                {roomPlacements.length} item{roomPlacements.length === 1 ? "" : "s"}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-4 py-3">
+              <div>
+                <h3 className="font-accent text-[20px] leading-none text-[#171713]">
+                  Placed furniture
+                </h3>
+                <p className="mt-1 font-body text-[10px] text-neutral-500">
+                  Click &amp; drag items directly in 3D above, or rotate and swap finishes below · {roomPlacements.length} item{roomPlacements.length === 1 ? "" : "s"}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void requestUpdatedBake()}
+                className="rounded-[8px] bg-[#1f5e44] px-3 py-1.5 font-body text-[9.5px] uppercase tracking-[0.12em] text-white transition hover:bg-[#184c37] disabled:opacity-40"
+              >
+                Request Updated Bake
+              </button>
             </div>
+            {selectedRow && (
+              <div className="border-b border-black/[0.06] bg-[#f8f6f0] px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-body text-[12px] font-medium text-[#171713]">
+                      Selected: {selectedRow.label}
+                    </p>
+                    <p className="font-body text-[10px] tabular-nums text-neutral-500">
+                      X {Number(selectedRow.position_x).toFixed(2)} m · Z {Number(selectedRow.position_z).toFixed(2)} m · Heading {Math.round(Number(selectedRow.rotation_deg))}°
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {([-90, -15, 15, 90] as const).map((step) => (
+                      <button
+                        key={step}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void rotate(selectedRow, step)}
+                        className="h-7 rounded-[6px] border border-black/[0.12] bg-white px-2 font-body text-[10px] text-[#3f3b33] disabled:opacity-40"
+                      >
+                        {step > 0 ? `+${step}°` : `${step}°`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+                  <label className="flex items-center gap-2.5 font-body text-[10px] uppercase tracking-[0.1em] text-neutral-600">
+                    <span className="shrink-0">Angle</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={359}
+                      value={Math.round(Number(selectedRow.rotation_deg)) % 360}
+                      disabled={busy}
+                      onChange={(event) => void setRotationAbs(selectedRow, Number(event.target.value))}
+                      aria-label="Rotation angle degrees"
+                      className="w-full accent-[#1f5e44]"
+                    />
+                    <span className="w-9 text-right font-body text-[11px] tabular-nums text-[#171713]">
+                      {Math.round(Number(selectedRow.rotation_deg))}°
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 font-body text-[10px] uppercase tracking-[0.1em] text-neutral-600">
+                    <span className="shrink-0">Finish</span>
+                    <select
+                      value={selectedRow.finish_id ?? ""}
+                      disabled={busy}
+                      onChange={(event) => void setItemFinish(selectedRow, event.target.value || null)}
+                      className="h-7 flex-1 rounded-[6px] border border-black/[0.12] bg-white px-2 font-body text-[11px] text-[#3f3b33]"
+                    >
+                      <option value="">Default finish</option>
+                      {(data?.catalogue.finishes ?? []).map((finish) => (
+                        <option key={finish.id} value={finish.id}>
+                          {finish.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </div>
+            )}
             {roomPlacements.length === 0 ? (
               <p className="px-4 py-4 font-body text-[11.5px] text-neutral-500">
                 Nothing placed in this room yet. Choose a piece from the catalogue below.

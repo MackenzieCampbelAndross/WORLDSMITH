@@ -20,6 +20,7 @@ export interface RoomShape {
 export interface PlacementFootprint {
   id?: string;
   x: number;
+  y?: number;
   z: number;
   rotationDeg: number;
   /** [width(x), height(y), depth(z)] in metres, as reported by the catalogue. */
@@ -152,19 +153,31 @@ export function validatePlacement(
   }
 
   const corners = footprintCorners(placement);
-  const outside = corners.some((corner) => {
-    if (pointInPolygon(corner, room.polygon)) return false;
+  const samplePoints: Point[] = [...corners, [placement.x, placement.z]];
+  for (let i = 0; i < corners.length; i += 1) {
+    const a = corners[i];
+    const b = corners[(i + 1) % corners.length];
+    samplePoints.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+  }
+  const outside = samplePoints.some((pt) => {
+    if (pointInPolygon(pt, room.polygon)) return false;
     // Allow contact with the wall: only complain when it is meaningfully outside.
-    return distanceToBoundary(corner, room.polygon) > WALL_TOLERANCE_M;
+    return distanceToBoundary(pt, room.polygon) > WALL_TOLERANCE_M;
   });
   if (outside) {
     return { ok: false, reason: `That position is outside ${room.name || "the room"}.` };
   }
 
   const aabb = footprintAabb(placement);
+  const yBottom = placement.y ?? 0;
+  const yTop = yBottom + Math.max(placement.size[1], 0.05);
   for (const other of existing) {
     if (placement.id && other.id && placement.id === other.id) continue;
-    if (aabbOverlap(aabb, footprintAabb(other))) {
+    if (!aabbOverlap(aabb, footprintAabb(other))) continue;
+    const otherBottom = other.y ?? 0;
+    const otherTop = otherBottom + Math.max(other.size[1], 0.05);
+    const verticalOverlap = yBottom < otherTop - 0.02 && yTop > otherBottom + 0.02;
+    if (verticalOverlap) {
       return { ok: false, reason: "This overlaps another item. Move one of them first." };
     }
   }
@@ -179,4 +192,157 @@ export function validatePlacement(
   }
 
   return { ok: true, reason: null };
+}
+
+/**
+ * Guaranteed interior point for concave (L/U/T-shaped) rooms where the vertex
+ * average can fall outside the polygon.
+ */
+export function findRoomInteriorPoint(polygon: Point[]): Point {
+  if (polygon.length === 0) return [0, 0];
+  const avg: Point = polygon.reduce(
+    (acc, p) => [acc[0] + p[0] / polygon.length, acc[1] + p[1] / polygon.length],
+    [0, 0] as Point,
+  );
+  if (pointInPolygon(avg, polygon) && distanceToBoundary(avg, polygon) > 0.35) {
+    return avg;
+  }
+  const xs = polygon.map((p) => p[0]);
+  const zs = polygon.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minZ = Math.min(...zs);
+  const maxZ = Math.max(...zs);
+  let best: Point = avg;
+  let bestDist = -1;
+  const steps = 10;
+  for (let ix = 1; ix < steps; ix += 1) {
+    for (let iz = 1; iz < steps; iz += 1) {
+      const candidate: Point = [
+        minX + ((maxX - minX) * ix) / steps,
+        minZ + ((maxZ - minZ) * iz) / steps,
+      ];
+      if (!pointInPolygon(candidate, polygon)) continue;
+      const d = distanceToBoundary(candidate, polygon);
+      if (d > bestDist) {
+        bestDist = d;
+        best = candidate;
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Finds the room on `floor` containing `point`, or the nearest room on `floor`
+ * within `maxSnapM` (useful when dragging an item across a doorway threshold).
+ */
+export function resolveRoomForPoint(
+  point: Point,
+  floor: number,
+  rooms: RoomShape[],
+  fallbackRoomId?: number,
+  maxSnapM = 1.5,
+): RoomShape | null {
+  const floorRooms = rooms.filter((r) => r.floor === floor);
+  for (const room of floorRooms) {
+    if (pointInPolygon(point, room.polygon)) return room;
+  }
+  let nearest: RoomShape | null = null;
+  let bestDist = maxSnapM;
+  for (const room of floorRooms) {
+    const d = distanceToBoundary(point, room.polygon);
+    if (d <= bestDist) {
+      bestDist = d;
+      nearest = room;
+    }
+  }
+  if (nearest) return nearest;
+  if (fallbackRoomId !== undefined) {
+    return floorRooms.find((r) => r.id === fallbackRoomId) ?? null;
+  }
+  return null;
+}
+
+function overlapsExistingOnFloor(
+  placement: PlacementFootprint,
+  existing: PlacementFootprint[],
+): boolean {
+  const aabb = footprintAabb(placement);
+  const yBottom = placement.y ?? 0;
+  const yTop = yBottom + Math.max(placement.size[1], 0.05);
+  for (const other of existing) {
+    if (placement.id && other.id && placement.id === other.id) continue;
+    if (!aabbOverlap(aabb, footprintAabb(other))) continue;
+    const otherBottom = other.y ?? 0;
+    const otherTop = otherBottom + Math.max(other.size[1], 0.05);
+    if (yBottom < otherTop - 0.02 && yTop > otherBottom + 0.02) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function insideFloorEnvelope(
+  point: Point,
+  floorRooms: RoomShape[],
+  edgeToleranceM = 0.85,
+): boolean {
+  if (floorRooms.length === 0) return true;
+  for (const room of floorRooms) {
+    if (pointInPolygon(point, room.polygon)) return true;
+  }
+  for (const room of floorRooms) {
+    if (distanceToBoundary(point, room.polygon) <= edgeToleranceM) return true;
+  }
+  return false;
+}
+
+/**
+ * Clamps a 3D drag move across any room or doorway on the same floor,
+ * preventing overlaps with other items while allowing free cross-room movement.
+ */
+export function clampFloorMove(
+  from: PlacementFootprint,
+  toX: number,
+  toZ: number,
+  toY: number,
+  floor: number,
+  rooms: RoomShape[],
+  existingOnFloor: PlacementFootprint[],
+): { x: number; y: number; z: number } {
+  const floorRooms = rooms.filter((r) => r.floor === floor);
+  const canPlace = (x: number, y: number, z: number) =>
+    insideFloorEnvelope([x, z], floorRooms) &&
+    !overlapsExistingOnFloor({ ...from, x, y, z }, existingOnFloor);
+
+  if (canPlace(toX, toY, toZ)) return { x: toX, y: toY, z: toZ };
+  if (canPlace(toX, toY, from.z)) return { x: toX, y: toY, z: from.z };
+  if (canPlace(from.x, toY, toZ)) return { x: from.x, y: toY, z: toZ };
+  return { x: from.x, y: from.y ?? 0, z: from.z };
+}
+
+/**
+ * Clamps a 3D drag move against walls and other items, sliding along X or Z
+ * when a diagonal drag hits a wall.
+ */
+export function clampPlacementMove(
+  from: PlacementFootprint,
+  toX: number,
+  toZ: number,
+  toY: number,
+  room: RoomShape,
+  existing: PlacementFootprint[],
+  doors: DoorZone[] = [],
+): { x: number; y: number; z: number } {
+  const full = validatePlacement({ ...from, x: toX, y: toY, z: toZ }, room, existing, doors);
+  if (full.ok) return { x: toX, y: toY, z: toZ };
+
+  const slideX = validatePlacement({ ...from, x: toX, y: toY, z: from.z }, room, existing, doors);
+  if (slideX.ok) return { x: toX, y: toY, z: from.z };
+
+  const slideZ = validatePlacement({ ...from, x: from.x, y: toY, z: toZ }, room, existing, doors);
+  if (slideZ.ok) return { x: from.x, y: toY, z: toZ };
+
+  return { x: from.x, y: from.y ?? 0, z: from.z };
 }
