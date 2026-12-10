@@ -109,7 +109,16 @@ async def parse_plan(request: PlanParseInput, report: Optional[ProgressCallback]
         for item in (inferred.get("rooms") or [])
     ]
     room_metadata = normalize_confirmed_types({"rooms": raw}, rooms, fallback=inferred.get("rooms"))
-    _apply_text_room_hints(room_metadata, rooms, selected_plan_path, selected_hint, logs)
+    emit("INFERRING_ROOM_TYPES", "Reading room labels", 58.0, "Running OCR on floor plan")
+    await asyncio.to_thread(
+        _apply_text_room_hints,
+        room_metadata,
+        rooms,
+        selected_plan_path,
+        selected_hint,
+        logs,
+        scale_pixels_per_meter=floor_plan.get("scale_pixels_per_meter"),
+    )
     apply_names(room_metadata, rooms)
     for md in room_metadata.values():
         md.setdefault("source", "reconciled_auto")

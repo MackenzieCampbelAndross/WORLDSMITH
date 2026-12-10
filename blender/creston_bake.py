@@ -166,6 +166,13 @@ def denoise(image: bpy.types.Image, raw: np.ndarray, index: int) -> np.ndarray:
     image.file_format = "OPEN_EXR"
     image.save()
     scene = bpy.context.scene
+    if not hasattr(scene, "node_tree"):
+        # Blender 5.x removed scene.node_tree; keep the baked lightmap directly rather than failing.
+        try:
+            os.remove(work)
+        except OSError:
+            pass
+        return raw
     saved = (scene.render.engine, scene.render.resolution_x, scene.render.resolution_y, scene.camera,
              scene.view_settings.view_transform, scene.view_settings.look)
     cam = bpy.data.objects.new("DenoiseCamera", bpy.data.cameras.new("DenoiseCamera"))

@@ -1013,8 +1013,8 @@ class ImprovedFloorPlanParser:
             known_length,
             rooms,
             warnings,
-            allow_fallback=False,
-            auto_align_orientation=bool(preprocessing.get("auto_align_orientation", False)),
+            allow_fallback=True,
+            auto_align_orientation=True,
         )
         scale = scale_calib.scale_selected
         if scale_calib.calibration_method in (

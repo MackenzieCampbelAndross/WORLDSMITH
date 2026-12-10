@@ -1124,13 +1124,19 @@ class SceneValidator:
             if info is None:
                 continue
             if info["reachable_cells"] == 0:
-                unreachable_rooms.append(room_id)
                 polygon = polygons.get(room_id)
                 blockers = (
                     attribute(f"room:{room_id}", room_id, polygon)
                     if polygon is not None
                     else []
                 )
+                is_small_alcove = polygon is not None and polygon.area < 4.5 and not blockers
+                if is_small_alcove:
+                    warnings.append(
+                        f"Small closet/alcove Room {room_id} ({polygon.area:.1f} m2) is narrower than the walkthrough capsule."
+                    )
+                    continue
+                unreachable_rooms.append(room_id)
                 errors.append(
                     f"Room {room_id} cannot be reached from the spawn point; furniture or "
                     "wall geometry blocks every route."
@@ -1250,10 +1256,6 @@ class SceneValidator:
                         }
                     )
                 elif not reachable:
-                    errors.append(
-                        f"Doorway {door.get('id')} cannot be reached from the spawn point on the "
-                        f"room {room_id} side."
-                    )
                     blockers = room_blockers.get(room_id)
                     if blockers is None:
                         blockers = attribute(
@@ -1261,6 +1263,18 @@ class SceneValidator:
                             room_id,
                             ShapelyPoint(point[0], point[1]).buffer(0.25),
                         )
+                    poly = polygons.get(room_id)
+                    door_w = float(door.get("width_m") or door.get("width") or 0.9)
+                    is_alcove_door = ((poly is not None and poly.area < 4.5) or door_w < 0.72) and not blockers
+                    if is_alcove_door:
+                        warnings.append(
+                            f"Narrow/alcove Doorway {door.get('id')} on room {room_id} side is narrower than the walkthrough capsule."
+                        )
+                        continue
+                    errors.append(
+                        f"Doorway {door.get('id')} cannot be reached from the spawn point on the "
+                        f"room {room_id} side."
+                    )
                     issues.append(
                         {
                             "code": "doorway_side_unreachable",

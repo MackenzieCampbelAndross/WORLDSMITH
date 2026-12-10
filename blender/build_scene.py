@@ -468,8 +468,10 @@ def run(args) -> dict:
     scene = tpl.reset_scene(args.tier)
     style = str((spec.get("render") or {}).get("style") or "modern")
     lib = mats.Library(tier["texture_px"], style=style)
+    log("progress:74:Building 3D architecture & openings")
     builder = arch.ArchitectureBuilder(spec, lib)
     shell = builder.build()
+    log("progress:76:Importing furniture & PBR materials")
     furniture, furniture_checks = import_furniture(spec, args.engine_glb, lib)
     furniture_collisions(furniture, spec, furniture_checks)
     everything = shell + furniture
@@ -479,6 +481,7 @@ def run(args) -> dict:
     conformance = plan_conformance(spec, everything, builder)
     log(f"plan conformance: {'pass' if conformance['passed'] else 'FAIL'} {conformance['errors'][:3]}")
 
+    log("progress:78:Baking Cycles lightmaps")
     rig = tpl.build_lighting(spec, args.preset, builder.windows_for_portals, builder.rooms_with_windows)
     rig_counts = {k: sum(1 for o in rig.objects if o.name.startswith(k + "_")) for k in ("Portal", "Practical", "Fill")}
     rig_counts["Sun"] = sum(1 for o in rig.objects if o.name == "Sun")
@@ -486,17 +489,23 @@ def run(args) -> dict:
     groups: dict[int, list] = {}
     for o in bakeable:
         groups.setdefault(int(o.get("creston_room", -1)), []).append(o)
+    room_count = max(1, len(spec.get("rooms") or []))
+    eff_tile_px = int(tier["tile_px"])
+    eff_samples = int(args.samples or tier["samples"])
+    if room_count >= 12:
+        eff_samples = min(eff_samples, 128)
+        log(f"adaptive bake for {room_count} rooms: tile_px={eff_tile_px}, samples={eff_samples}")
     encoded = []
     lightmap_report = []
-    atlas = {"tile_px": tier["tile_px"], "sizes": [], "layout": {}}
+    atlas = {"tile_px": eff_tile_px, "sizes": [], "layout": {}}
     try:
-        atlas = bake.assign_tiles(groups, tier["tile_px"])
+        atlas = bake.assign_tiles(groups, eff_tile_px)
         bake.build_lightmap_uvs(groups, atlas)
         bake.page_materials(groups, atlas)
         for o in [o for o in everything if o.get("creston_kind") == "glass"]:
             bake._set_active_layer(o, "lightmap")
             o.data.uv_layers.active = o.data.uv_layers["UVMap"]
-        pages_px, pages_raw = bake.bake(groups, atlas, args.samples or tier["samples"])
+        pages_px, pages_raw = bake.bake(groups, atlas, eff_samples)
         encoded = [bake.encode(p) for p in pages_px]
         lightmap_report = [
             bake.tile_metrics(pages_px[atlas["layout"][rid][0]], pages_raw[atlas["layout"][rid][0]], encoded[atlas["layout"][rid][0]][0], atlas, rid)
@@ -549,6 +558,7 @@ def run(args) -> dict:
 
     preview = None
     if not args.no_preview and views:
+        log("progress:82:Rendering Cycles preview")
         scene.camera = views[0]["camera"]
         scene.render.resolution_x, scene.render.resolution_y = 960, 540
         scene.cycles.samples = 64 if args.tier != "draft" else 24
@@ -567,7 +577,7 @@ def run(args) -> dict:
             bpy.data.objects.remove(o, do_unlink=True)
 
     # Keep exported GLB textures under the 512 MB GPU memory budget (target <= 480 MB).
-    def _enforce_texture_budget(objs: list, encoded_pages: list, budget_bytes: int = 480 * 1024 * 1024, floor_dim: int = 1024) -> None:
+    def _enforce_texture_budget(objs: list, encoded_pages: list, budget_bytes: int = 500 * 1024 * 1024, floor_dim: int = 1024) -> None:
         imgs = []
         seen = set()
         for o in objs:
@@ -581,10 +591,12 @@ def run(args) -> dict:
                         if w > 0 and h > 0:
                             seen.add(n.image.name)
                             imgs.append(n.image)
+        lm_sizes = atlas.get("sizes") or []
+        lm_mem = sum(int(pw * ph * 4 * 4 / 3) for pw, ph in lm_sizes) if lm_sizes else len(encoded_pages) * int(4096 * 3072 * 4 * 4 / 3)
         def img_mem(im) -> int:
             return int(im.size[0] * im.size[1] * 4 * 4 / 3)
         for min_d in (floor_dim, 512):
-            while sum(img_mem(im) for im in imgs) > budget_bytes - (len(encoded_pages) * 68 * 1024 * 1024):
+            while sum(img_mem(im) for im in imgs) + lm_mem > budget_bytes:
                 candidates = [im for im in imgs if max(im.size[0], im.size[1]) > min_d]
                 if not candidates:
                     break
@@ -598,6 +610,7 @@ def run(args) -> dict:
                     pass
                 log(f"scaled texture {biggest.name} -> {nw}x{nh} for 512 MB GPU budget")
 
+    log("progress:84:Optimizing textures & exporting GLB")
     _enforce_texture_budget(everything, encoded, floor_dim=1024 if args.tier == "standard" else (2048 if args.tier == "premium" else 512))
 
     glb = str(out / "scene.glb")

@@ -146,7 +146,7 @@ export class Sidecar {
     onProgress?: (p: SidecarProgress) => void,
     signal?: AbortSignal,
   ): Promise<T> {
-    const idleMs = this.opts.requestIdleTimeoutMs ?? 90_000;
+    const idleMs = this.opts.requestIdleTimeoutMs ?? 180_000;
     const retries = this.opts.requestRetries ?? 1;
     let lastErr: Error | null = null;
     for (let attempt = 0; attempt <= retries; attempt++) {

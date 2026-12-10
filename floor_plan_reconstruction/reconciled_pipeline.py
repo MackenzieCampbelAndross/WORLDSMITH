@@ -40,29 +40,54 @@ ROOM_LABEL_KEYWORDS: Tuple[Tuple[str, str], ...] = (
     ("bedroom", "bedroom"),
     ("bed room", "bedroom"),
     ("living room", "living_room"),
+    ("family room", "living_room"),
     ("living", "living_room"),
     ("lounge", "living_room"),
+    ("dining room", "dining_room"),
+    ("dining area", "dining_room"),
+    ("dinning area", "dining_room"),
     ("dining", "dining_room"),
+    ("dinning", "dining_room"),
     ("kitchen", "kitchen"),
+    ("washroom", "bathroom"),
+    ("wash room", "bathroom"),
     ("bathroom", "bathroom"),
+    ("powder", "bathroom"),
     ("bath", "bathroom"),
     ("toilet", "bathroom"),
     ("wc", "bathroom"),
-    ("study", "office"),
-    ("office", "office"),
+    ("study", "unknown"),
+    ("office", "unknown"),
     ("foyer", "entrance"),
     ("entry", "entrance"),
     ("entrance", "entrance"),
     ("hallway", "hallway"),
     ("corridor", "hallway"),
-    ("utility", "utility"),
-    ("laundry", "utility"),
-    ("closet", "closet"),
-    ("wardrobe", "closet"),
+    ("pantry", "unknown"),
+    ("utility", "unknown"),
+    ("laundry", "unknown"),
+    ("closet", "unknown"),
+    ("wardrobe", "unknown"),
     ("balcony", "balcony"),
     ("terrace", "balcony"),
-    ("garage", "garage"),
+    ("garage", "unknown"),
 )
+
+_OCR_INSTANCE: Any = None
+
+
+def _match_room_label(text: str) -> Optional[Tuple[str, str]]:
+    """Return (clean_display_name, room_type) if text names a room."""
+    clean = " ".join(str(text or "").split()).strip(" :.-")
+    if not clean or len(clean) > 42:
+        return None
+    low = clean.lower()
+    for kw, rtype in ROOM_LABEL_KEYWORDS:
+        if re.search(rf"\b{re.escape(kw)}\b", low):
+            # Format display name nicely (e.g. "MASTER BEDROOM" -> "Master Bedroom", "DINNING AREA" -> "Dining Area")
+            pretty = clean.title().replace("Dinning", "Dining").replace("Wc", "WC")
+            return pretty, rtype
+    return None
 
 
 class ScaleConfirmationError(RuntimeError):
@@ -210,29 +235,47 @@ def ingest_document_bundle(
                     rect = page.rect
                     pw = float(rect.width) or 1.0
                     ph = float(rect.height) or 1.0
-                    words = page.get_text("words") or []
-                    for w in words:
-                        word_txt = str(w[4]).strip().lower()
-                        for kw, rtype in ROOM_LABEL_KEYWORDS:
-                            if word_txt == kw or (len(word_txt) >= 4 and kw in word_txt):
+                    blocks = page.get_text("blocks") or []
+                    for blk in blocks:
+                        if len(blk) < 5:
+                            continue
+                        bx0, by0, bx1, by1, btext = float(blk[0]), float(blk[1]), float(blk[2]), float(blk[3]), str(blk[4])
+                        lines = [ln.strip() for ln in btext.splitlines() if ln.strip()]
+                        for li, ln in enumerate(lines):
+                            matched_lbl = _match_room_label(ln)
+                            if matched_lbl:
+                                pretty, rtype = matched_lbl
+                                frac_y = (li + 0.5) / max(1, len(lines))
                                 room_labels.append(
                                     {
-                                        "text": str(w[4]),
+                                        "text": ln,
+                                        "name": pretty,
                                         "room_type": rtype,
-                                        "nx": ((float(w[0]) + float(w[2])) * 0.5) / pw,
-                                        "ny": ((float(w[1]) + float(w[3])) * 0.5) / ph,
+                                        "nx": ((bx0 + bx1) * 0.5) / pw,
+                                        "ny": (by0 + (by1 - by0) * frac_y) / ph,
                                     }
                                 )
-                                break
 
                 sheet_cat = _classify_page_text(doc_path.name, full_text)
                 pairs, singles = _extract_dimension_hints(full_text)
                 raster_png = sheets_dir / f"{doc_path.stem}_p{idx + 1}.png"
                 try:
-                    _rasterize_pdf_page(doc_path, idx, raster_png)
+                    from vector_pdf import extract_vector_structural_raster
+
+                    vec_meta = extract_vector_structural_raster(doc_path, idx, raster_png)
+                    if vec_meta:
+                        logs.append(
+                            f"Extracted clean vector structural layer for {doc_path.name} p{idx + 1} "
+                            f"({vec_meta['structural_items']}/{vec_meta['vector_drawings']} items)."
+                        )
+                    else:
+                        _rasterize_pdf_page(doc_path, idx, raster_png)
                 except Exception as exc:
-                    logs.append(f"Warning: could not rasterize {doc_path.name} p{idx + 1}: {exc}")
-                    raster_png = None  # type: ignore[assignment]
+                    try:
+                        _rasterize_pdf_page(doc_path, idx, raster_png)
+                    except Exception as exc2:
+                        logs.append(f"Warning: could not rasterize {doc_path.name} p{idx + 1}: {exc} / {exc2}")
+                        raster_png = None  # type: ignore[assignment]
 
                 hint = PageTextHint(
                     file_name=doc_path.name,
@@ -341,45 +384,71 @@ def _render_debug_overlay(image_path: Path, floor_plan_result: Dict[str, Any], t
     return target_png
 
 
+def _run_paddle_ocr_labels(image_path: Path, logs: List[str]) -> List[Dict[str, Any]]:
+    """Run PaddleOCR on a raster floor plan to extract room labels and normalized centers."""
+    global _OCR_INSTANCE
+    img = cv2.imread(str(image_path))
+    if img is None:
+        return []
+    h, w = img.shape[:2]
+    max_side = max(h, w)
+    if max_side > 1280:
+        scale = 1280.0 / max_side
+        ocr_w, ocr_h = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+        ocr_img = cv2.resize(img, (ocr_w, ocr_h), interpolation=cv2.INTER_AREA)
+    else:
+        ocr_w, ocr_h = w, h
+        ocr_img = img
+    try:
+        os.environ.setdefault("FLAGS_use_mkldnn", "0")
+        from paddleocr import PaddleOCR  # type: ignore
+
+        if _OCR_INSTANCE is None:
+            _OCR_INSTANCE = PaddleOCR(
+                use_doc_orientation_classify=False,
+                use_doc_unwarping=False,
+                use_textline_orientation=False,
+                lang="en",
+                enable_mkldnn=False,
+            )
+        results = _OCR_INSTANCE.predict(ocr_img)
+    except Exception as exc:
+        logs.append(f"PaddleOCR room-label pass skipped: {exc}")
+        return []
+
+    found: List[Dict[str, Any]] = []
+    for res in results or []:
+        texts = res.get("rec_texts") if isinstance(res, dict) else getattr(res, "rec_texts", None)
+        polys = res.get("rec_polys") if isinstance(res, dict) else getattr(res, "rec_polys", None)
+        if not texts or polys is None:
+            continue
+        for txt, poly in zip(texts, polys):
+            matched_lbl = _match_room_label(str(txt))
+            if not matched_lbl:
+                continue
+            pretty, rtype = matched_lbl
+            pts = np.asarray(poly, dtype=float)
+            if pts.ndim != 2 or len(pts) == 0:
+                continue
+            cx = float(pts[:, 0].mean()) / max(1, ocr_w)
+            cy = float(pts[:, 1].mean()) / max(1, ocr_h)
+            found.append({"text": str(txt), "name": pretty, "room_type": rtype, "nx": cx, "ny": cy})
+    return found
+
+
 def _apply_text_room_hints(
     room_metadata: Dict[int, Dict[str, Any]],
     rooms: List[Dict[str, Any]],
     image_path: Path,
     selected_hints: Optional[PageTextHint],
     logs: List[str],
+    scale_pixels_per_meter: Optional[float] = None,
 ) -> None:
-    """Enrich heuristic room_types with PDF text or optional PaddleOCR room labels."""
+    """Enrich heuristic room_types and names with PDF text or PaddleOCR room labels."""
     labels_norm: List[Dict[str, Any]] = list(selected_hints.room_labels) if selected_hints else []
 
-    if os.environ.get("PROPERTYAI_ENABLE_OCR_HINTS", "0") == "1" and not labels_norm:
-        try:
-            from multi_model.services.ocr_extraction import ArchitecturalOCRExtractionService
-
-            img = cv2.imread(str(image_path))
-            if img is not None:
-                h, w = img.shape[:2]
-                ocr_svc = ArchitecturalOCRExtractionService()
-                ocr_svc.initialize()
-                ocr_svc.load("cpu")
-                ocr_res = ocr_svc.execute(img, scale_pixels_per_metre=100.0)
-                for raw in ocr_res.raw_texts:
-                    txt = raw.text.strip().lower()
-                    for kw, rtype in ROOM_LABEL_KEYWORDS:
-                        if kw in txt and len(raw.bbox) >= 4:
-                            xs = [pt[0] for pt in raw.bbox]
-                            ys = [pt[1] for pt in raw.bbox]
-                            labels_norm.append(
-                                {
-                                    "text": raw.text,
-                                    "room_type": rtype,
-                                    "nx": (sum(xs) / len(xs)) / max(1, w),
-                                    "ny": (sum(ys) / len(ys)) / max(1, h),
-                                }
-                            )
-                            break
-                ocr_svc.unload()
-        except Exception as exc:
-            logs.append(f"Optional OCR label hint pass skipped: {exc}")
+    if not labels_norm and os.environ.get("PROPERTYAI_ENABLE_OCR_HINTS", "1") != "0":
+        labels_norm = _run_paddle_ocr_labels(image_path, logs)
 
     if not labels_norm:
         return
@@ -388,23 +457,77 @@ def _apply_text_room_hints(
     if img is None:
         return
     h, w = img.shape[:2]
+
+    # Priority for open-plan spaces containing multiple labels (e.g. Family Room + Dining + Kitchen)
+    _TYPE_PRIORITY = {
+        "bedroom": 1,
+        "bathroom": 2,
+        "kitchen": 3,
+        "living_room": 4,
+        "dining_room": 5,
+        "entrance": 6,
+        "hallway": 7,
+        "balcony": 8,
+        "unknown": 9,
+    }
+
     matched = 0
     for room in rooms:
         rid = int(room.get("id"))
-        bbox = room.get("bbox_px") or room.get("bounds_px")
-        if not bbox or len(bbox) != 4 or rid not in room_metadata:
+        if rid not in room_metadata:
             continue
-        x1, y1, x2, y2 = [float(v) for v in bbox]
+
+        hits_in_room: List[Dict[str, Any]] = []
+        bounds = room.get("bounds") or room.get("bounds_px")
+        bbox = room.get("bbox_px")
+        if bounds and len(bounds) == 4:
+            bx, by, bw, bh = [float(v) for v in bounds]
+            x1, y1, x2, y2 = bx, by, bx + bw, by + bh
+        elif bbox and len(bbox) == 4:
+            x1, y1, x2, y2 = [float(v) for v in bbox]
+        else:
+            x1 = y1 = x2 = y2 = 0.0
+
+        poly_px = room.get("polygon_px") or []
+        poly_m = room.get("polygon") or []
         for hint in labels_norm:
             px = float(hint["nx"]) * w
             py = float(hint["ny"]) * h
-            if x1 <= px <= x2 and y1 <= py <= y2:
-                room_metadata[rid]["room_type"] = hint["room_type"]
-                room_metadata[rid]["source"] = "document_text"
-                matched += 1
-                break
+            inside = False
+            if len(poly_px) >= 3:
+                try:
+                    from shapely.geometry import Point as ShPoint, Polygon as ShPoly
+                    if ShPoly(poly_px).contains(ShPoint(px, py)):
+                        inside = True
+                except Exception:
+                    pass
+            if not inside and x2 > x1 and y2 > y1 and x1 <= px <= x2 and y1 <= py <= y2:
+                inside = True
+            elif not inside and scale_pixels_per_meter and len(poly_m) >= 3:
+                try:
+                    from shapely.geometry import Point as ShPoint, Polygon as ShPoly
+                    if ShPoly(poly_m).contains(ShPoint(px / scale_pixels_per_meter, py / scale_pixels_per_meter)):
+                        inside = True
+                except Exception:
+                    pass
+            if inside:
+                hits_in_room.append(hint)
+
+        if not hits_in_room:
+            continue
+
+        # Prefer living_room over kitchen/dining when all three share one open-plan room
+        if any(ht["room_type"] == "living_room" for ht in hits_in_room):
+            chosen = next(ht for ht in hits_in_room if ht["room_type"] == "living_room")
+        else:
+            chosen = min(hits_in_room, key=lambda ht: _TYPE_PRIORITY.get(ht["room_type"], 99))
+
+        room_metadata[rid]["room_type"] = chosen["room_type"]
+        room_metadata[rid]["name"] = chosen.get("name") or chosen.get("text") or room_metadata[rid].get("name", "")
+        room_metadata[rid]["source"] = "document_text"
+        matched += 1
     if matched:
-        logs.append(f"Matched {matched} room type label(s) from architectural sheet text.")
+        logs.append(f"Matched {matched} room type label(s) from architectural sheet text/OCR.")
 
 
 async def run_reconciled_reconstruction(

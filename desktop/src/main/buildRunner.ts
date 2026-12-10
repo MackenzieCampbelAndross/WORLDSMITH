@@ -205,7 +205,17 @@ export class BuildRunner {
           qualityTier: s.qualityTier,
           previousDir: previous,
           onLine: (line) => {
-            if (line.startsWith("[creston]")) log(job.id, `[blender] ${line.slice(9).trim()}`);
+            if (!line.startsWith("[creston]")) return;
+            const msg = line.slice(9).trim();
+            const m = /^progress:(\d+):(.*)$/.exec(msg);
+            if (m) {
+              const pct = Math.max(72, Math.min(85, Number(m[1])));
+              const label = m[2].trim() || "Blender: baking";
+              log(job.id, `[blender] ${label}`);
+              void advance("optimizing", pct, label).catch(() => undefined);
+            } else {
+              log(job.id, `[blender] ${msg}`);
+            }
           },
           signal,
         });
