@@ -48,6 +48,8 @@ export function useWorld(): WorldState {
 /** A scrolled-past engine waiting for a scroll lull to free its context (see inLull); flushed before a new one starts. */
 let parked: (() => void) | null = null;
 // Lost context only: the clay still of this world, art-directed so phones fetch clay-m.
+/** The engine waits at most this long for the loader drawing (a loader that never reports must not hold it). */
+const INTRO_CAP_MS = 1500;
 const clay = { alt: "", fill: true, sizes: "100vw" } as const;
 const clayDesk = getImageProps({ ...clay, src: "/stills/clay.webp" }).props;
 const clayMobile = getImageProps({ ...clay, src: "/stills/clay-m.webp" }).props;
@@ -59,7 +61,7 @@ const lean = () => {
 };
 
 export function World({ children }: { children: ReactNode }) {
-  const { ready, reduced, hasWebGL, exploreGL, setExploreGL, reportLoad } = useLanding();
+  const { ready, reduced, hasWebGL, exploreGL, setExploreGL, reportLoad, intro } = useLanding();
   const compact = useSyncExternalStore(subCompact, () => matchMedia(COMPACT).matches, () => false);
   const wrap = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -221,6 +223,7 @@ export function World({ children }: { children: ReactNode }) {
               lite: compact,
               reduced,
               eager: !lean(),
+              start: Promise.race([intro, new Promise((r) => setTimeout(r, INTRO_CAP_MS))]),
               onFrame: (f) => {
                 frameRef.current?.(f);
                 if (topWait.current) {
@@ -285,7 +288,7 @@ export function World({ children }: { children: ReactNode }) {
         reset();
       }
     };
-  }, [active, exploreGL, compact, reduced, onVeil, reportLoad, hold, pick]);
+  }, [active, exploreGL, compact, reduced, onVeil, reportLoad, hold, pick, intro]);
 
   // Page scroll and the two tracks feed the engine; layout is read on resize only. Spans are measured against the
   // sticky stage's own height (svh), the unit Explore's pull-up uses, so the tour starts exactly where the build ends.

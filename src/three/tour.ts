@@ -59,6 +59,8 @@ export interface TourOptions {
   onFrame: (f: TourFrame) => void;
   /** Start the world at once and hold the loader for it (up to BOOT_WAIT); Save-Data / 2g pass false. */
   eager: boolean;
+  /** GPU work (context, links, uploads) waits for this: the loader's drawing plays on clean frames first. */
+  start?: Promise<unknown>;
   /** The brick build is on screen (and, eager, the world is ready or BOOT_WAIT ran out): the loader waits for it. */
   onBricks: (info: BrickInfo) => void;
   /** The world is linked and uploaded: the build can hand over to it. */
@@ -686,6 +688,8 @@ export async function createTour(opts: TourOptions, signal: AbortSignal): Promis
   // Aborted by the caller (unmount mid-boot) or by dispose(): stops the world's assembly, links and uploads.
   const ac = new AbortController();
   const outer = () => ac.abort();
+  if (signal.aborted) return null;
+  if (opts.start) await opts.start;
   if (signal.aborted) return null;
   signal.addEventListener("abort", outer, { once: true });
   const sig = ac.signal;

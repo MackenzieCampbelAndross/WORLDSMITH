@@ -15,6 +15,10 @@ const HIDE = { opacity: 0 };
 const BOTTOM = { transformBox: "fill-box", transformOrigin: "50% 100%" } as const;
 const GLOW = "drop-shadow(0 0 6px rgb(159 232 196 / 0.35))";
 const SLATS = Array.from({ length: 29 }, (_, i) => 84 + i * 5);
+// The drawing plays in ~0.8 s: the 3D engine's shader links wait for it (they would stutter it), so it is on the
+// first visit's critical path.
+const PACE = 0.65;
+const ms = (t: number) => Math.round(t * PACE);
 
 /**
  * Loader: our villa's line elevation assembles part by part while the counter tracks the hero's load
@@ -22,7 +26,7 @@ const SLATS = Array.from({ length: 29 }, (_, i) => 84 + i * 5);
  * and calls markReady(). Never blocks for more than 6 s.
  */
 export function Loader() {
-  const { markReady, loadProgress, reduced } = useLanding();
+  const { markReady, markIntro, loadProgress, reduced } = useLanding();
   const [done, setDone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const load = useRef(loadProgress);
@@ -61,6 +65,7 @@ export function Loader() {
         });
       });
 
+      if (repeat || still) markIntro();
       if (repeat) {
         animate(el, { opacity: 0, duration: 300, ease: "linear", onComplete: finish });
         return;
@@ -70,15 +75,21 @@ export function Loader() {
       if (!still) {
         const [ground, pool] = svg.createDrawable(["[data-ground]", "[data-pool]"]);
         utils.set([ground, pool], { draw: "0 0", opacity: 1 });
-        createTimeline({ defaults: { ease: "outExpo" }, onComplete: () => (drawn = true) })
-          .add(ground, { draw: "0 1", duration: 300, ease: "inOutQuad" }, 0)
-          .add("[data-p=base]", { translateY: [12, 0], opacity: [0, 1], duration: 220 }, 100)
-          .add("[data-p=upper]", { translateX: [-24, 0], opacity: [0, 1], duration: 260 }, 200)
-          .add("[data-p=word]", { opacity: [0, 1], duration: 300 }, 300)
-          .add("[data-p=slat]", { scaleY: [0, 1], opacity: [0, 1], duration: 240 }, 400)
-          .add(pool, { draw: "0 1", duration: 300 }, 500)
-          .add("[data-p=tree]", { scale: [0.6, 1], opacity: [0, 1], duration: 420, ease: "outBack(1.7)" }, stagger(80, { start: 600 }))
-          .add("[data-p=win]", { opacity: [0, 1], duration: DUR.m, ease: "outQuad" }, stagger(STAGGER.windows, { start: 700 }));
+        createTimeline({
+          defaults: { ease: "outExpo" },
+          onComplete: () => {
+            drawn = true;
+            markIntro();
+          },
+        })
+          .add(ground, { draw: "0 1", duration: ms(300), ease: "inOutQuad" }, 0)
+          .add("[data-p=base]", { translateY: [12, 0], opacity: [0, 1], duration: ms(220) }, ms(100))
+          .add("[data-p=upper]", { translateX: [-24, 0], opacity: [0, 1], duration: ms(260) }, ms(200))
+          .add("[data-p=word]", { opacity: [0, 1], duration: ms(300) }, ms(300))
+          .add("[data-p=slat]", { scaleY: [0, 1], opacity: [0, 1], duration: ms(240) }, ms(400))
+          .add(pool, { draw: "0 1", duration: ms(300) }, ms(500))
+          .add("[data-p=tree]", { scale: [0.6, 1], opacity: [0, 1], duration: ms(420), ease: "outBack(1.7)" }, stagger(ms(80), { start: ms(600) }))
+          .add("[data-p=win]", { opacity: [0, 1], duration: ms(DUR.m), ease: "outQuad" }, stagger(ms(STAGGER.windows), { start: ms(700) }));
       }
 
       // Counter: max(time floor, real first-pass progress), damped and never decreasing. The floor reaches 100 % at the cap.
@@ -108,7 +119,7 @@ export function Loader() {
     return () => {
       scope.revert();
     };
-  }, [markReady]);
+  }, [markReady, markIntro]);
 
   if (done) return null;
   const hide = reduced ? undefined : HIDE;

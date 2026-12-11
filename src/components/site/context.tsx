@@ -14,6 +14,12 @@ export interface Landing {
   loadProgress: number;
   /** Hero reports its load fraction (see loadProgress). */
   reportLoad: (p: number) => void;
+  /**
+   * Settles once the loader's drawing has played (at once on a repeat visit or with reduced motion). The 3D engine
+   * waits for it: each shader link holds the GPU process for 50-100 ms on some GPUs, which would stutter the drawing.
+   */
+  intro: Promise<void>;
+  markIntro: () => void;
   /** prefers-reduced-motion: reduce. False during SSR. */
   reduced: boolean;
   /** WebGL2 probe (three.js needs WebGL2); null until known on the client. */
@@ -71,6 +77,11 @@ export function LandingProvider({ children }: { children: ReactNode }) {
 
   const markReady = useCallback(() => setReady(true), []);
   const reportLoad = useCallback((p: number) => setLoad((prev) => Math.max(prev, Math.min(1, p))), []);
+  const [gate] = useState(() => {
+    let open = () => {};
+    const done = new Promise<void>((r) => (open = r));
+    return { done, open };
+  });
 
   useEffect(() => {
     if (ready) return;
@@ -121,8 +132,8 @@ export function LandingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Landing>(
-    () => ({ ready, markReady, loadProgress, reportLoad, reduced, hasWebGL, exploreGL, setExploreGL }),
-    [ready, markReady, loadProgress, reportLoad, reduced, hasWebGL, exploreGL],
+    () => ({ ready, markReady, loadProgress, reportLoad, intro: gate.done, markIntro: gate.open, reduced, hasWebGL, exploreGL, setExploreGL }),
+    [ready, markReady, loadProgress, reportLoad, gate, reduced, hasWebGL, exploreGL],
   );
 
   return (
