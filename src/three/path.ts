@@ -35,7 +35,7 @@ const DWELL: Array<[Key, Key]> = [
   [k(-3.0, 4.7, 8), k(-3.15, 5.5, 40)], // kitchen: the garden-facing sink, then the fridge and the passage door
   [k(2.6, 5.35, 104), k(2.85, 5.6, 86)], // bed 2: the east window, then the bed
   [k(2.65, 1.85, 108), k(2.9, 1.75, 126)], // bed 3: bed and the east garden door, then the bed and wardrobe
-  [k(2.6, -4.6, 145), k(2.9, -4.75, 122)], // master: the front garden window, then the bed and east window
+  [k(2.6, -4.6, 138), k(2.9, -4.75, 120)], // master: the front garden window, then the bed and east window
   [k(0.0, -9.15, 206, 4, 0.29 + 1.55), k(0.45, -9.4, 238, 4, 0.29 + 1.55)], // porch: the front garden, then the sit-out and its bench
 ];
 
@@ -53,8 +53,8 @@ const TRAVEL: Key[][] = [
   [k(-2.75, 6.75, 60), k(-1.85, 7.05, 98), k(-0.9, 6.75, 114), k(0.3, 6.0, 113), k(1.0, 5.6, 108), k(1.8, 5.4, 105)],
   // bed 2 → passage (past the art between the doors) → bed 3
   [k(1.8, 5.45, 92), k(0.1, 5.25, 98), k(-0.9, 4.25, 104), k(-0.85, 2.6, 108), k(0.4, 2.05, 106), k(1.8, 1.95, 106)],
-  // bed 3 → down the passage → master
-  [k(1.8, 1.95, 120), k(0.2, 2.75, 120), k(-1.05, 3.0, 130), k(-1.15, 1.4, 158), k(-0.95, -1.2, 166), k(-0.4, -3.2, 156), k(0.7, -4.2, 148), k(1.8, -4.55, 146)],
+  // bed 3 → down the passage → master: the view lines up on the master door from mid-passage, never on the foyer mirror beside it
+  [k(1.8, 1.95, 120), k(0.2, 2.75, 120), k(-1.05, 3.0, 130), k(-1.15, 1.4, 146), k(-0.95, -1.2, 144), k(-0.3, -3.2, 132), k(0.8, -4.35, 128), k(1.8, -4.58, 132)],
   // master → foyer → out of the front door
   [k(1.8, -4.6, 128), k(0.6, -4.8, 148), k(-0.15, -5.6, 168), k(-0.1, -7.4, 180), k(-0.05, -8.6, 184)],
 ];

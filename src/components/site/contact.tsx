@@ -306,7 +306,7 @@ export const Contact: React.FC = () => {
         className="bg-paper px-[var(--gutter)] py-[var(--section-pad)] text-ink selection:bg-forest selection:text-paper"
       >
         {/* Side by side only from 1200 px: below that the 2/6 submit column is too narrow for the pill. */}
-        <div className="grid gap-y-12 min-[1200px]:grid-cols-12 min-[1200px]:items-end min-[1200px]:gap-x-6">
+        <div className="mx-auto grid max-w-page gap-y-12 min-[1200px]:grid-cols-12 min-[1200px]:items-end min-[1200px]:gap-x-6">
           <div className="min-[1200px]:col-span-5">
             <h2
               id="contact-section-heading"
@@ -314,19 +314,19 @@ export const Contact: React.FC = () => {
             >
               {CONTACT.heading}
             </h2>
-            <p className="mt-5 max-w-[34ch] text-pretty text-[15px] leading-[1.55] text-stone desk:text-[16px]">{CONTACT.body}</p>
+            <p className="mt-5 max-w-[34ch] text-pretty text-[16px] leading-[1.55] text-stone desk:text-[18px]">{CONTACT.body}</p>
           </div>
 
           <div className="min-[1200px]:col-span-7 min-[1200px]:col-start-6">
             {status === "success" ? (
-              // min-h = idle form height (3 rows of 64 px + 2 gaps of 20) so the bottom-aligned heading does not jump.
+              // min-h = idle form height (3 rows of 68 px + 2 gaps of 20) so the bottom-aligned heading does not jump.
               <div
                 id="contact-success"
                 ref={successRef}
                 role="status"
                 aria-live="polite"
                 tabIndex={-1}
-                className="flex min-h-[232px] flex-col justify-end border-t border-line-l pt-8 focus:outline-none"
+                className="flex min-h-[244px] flex-col justify-end border-t border-line-l pt-8 focus:outline-none"
               >
                 <Eyebrow tone="light" className="text-forest">
                   Demo requested
@@ -365,7 +365,7 @@ export const Contact: React.FC = () => {
                       <div key={field.name} className={field.wide ? "sm:col-span-4" : "sm:col-span-3"}>
                         <label
                           htmlFor={fieldId(field.name)}
-                          className="mb-2 flex h-3 items-center gap-1 pl-5 font-display text-[10px] font-semibold uppercase leading-none tracking-[0.16em] text-ink/70"
+                          className="mb-2 flex h-3 items-center gap-1 pl-5 font-display text-[11px] font-semibold uppercase leading-none tracking-[0.16em] text-ink/70"
                         >
                           {field.label}
                           {field.required ? (
@@ -396,7 +396,7 @@ export const Contact: React.FC = () => {
                           placeholder={field.placeholder}
                           // 16 px on touch: iOS Safari zooms the page into any input below 16 px.
                           // Idle edge ink/50: 3.5:1 on paper, the 3:1 a field boundary needs (WCAG 1.4.11).
-                          className={`h-11 w-full rounded-full border bg-white/55 px-5 font-body text-[14px] text-ink shadow-[inset_0_1px_2px_rgba(11,16,13,0.07)] transition-[border-color,background-color,box-shadow] duration-200 ease-quart placeholder:text-stone focus:bg-white/80 focus:outline-hidden focus:ring-2 disabled:cursor-wait disabled:opacity-55 pointer-coarse:h-12 pointer-coarse:text-[16px] ${
+                          className={`h-12 w-full rounded-full border bg-white/55 px-5 font-body text-[15px] text-ink shadow-[inset_0_1px_2px_rgba(11,16,13,0.07)] transition-[border-color,background-color,box-shadow] duration-200 ease-quart placeholder:text-stone focus:bg-white/80 focus:outline-hidden focus:ring-2 disabled:cursor-wait disabled:opacity-55 pointer-coarse:h-12 pointer-coarse:text-[16px] ${
                             error
                               ? "border-[#9a4636]/60 focus:border-[#9a4636] focus:ring-[#9a4636]"
                               : "border-ink/50 hover:border-ink/70 focus:border-forest focus:ring-forest"
@@ -417,7 +417,7 @@ export const Contact: React.FC = () => {
                       tone="light"
                       disabled={sending}
                       aria-busy={sending}
-                      className="w-full justify-between disabled:cursor-wait disabled:opacity-60"
+                      className="h-12! w-full justify-between disabled:cursor-wait disabled:opacity-60"
                     >
                       {sending ? CONTACT.sending : CONTACT.submit}
                     </Pill>

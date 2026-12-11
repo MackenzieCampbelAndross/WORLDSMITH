@@ -32,6 +32,7 @@
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 
   --breakpoint-desk: 900px;
+  --container-page: 1440px; /* max-w-page: content cap, so sections stay composed on wide monitors */
 }
 
 /* Layout tokens and the tone-driven progress colour.
