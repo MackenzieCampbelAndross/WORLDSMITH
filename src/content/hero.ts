@@ -93,7 +93,7 @@ export const BUILD = {
 export const SEQ_STARTS = [0, 0.21, 0.52, 0.71] as const;
 
 export const HUD = {
-  caption: "DRAWING → WORLD · SCROLL TO BUILD",
+  caption: "SCROLL TO BUILD",
   frame: "FRAME",
   /** Build counter: bricks landed of the total. */
   bricks: "BRICKS",

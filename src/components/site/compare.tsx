@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { Chip } from "@/components/ui/chip";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { COMPARE } from "@/content/editorial";
 import { DUR, EASE } from "@/lib/ease";
 import { useLanding } from "./context";
@@ -24,10 +23,7 @@ export function Compare() {
 
   return (
     <section id="compare" data-tone="light" className="relative bg-paper px-(--edge) py-(--section-pad) text-ink">
-      <Eyebrow tone="light" className="text-stone">
-        {COMPARE.eyebrow}
-      </Eyebrow>
-      <h2 className="mt-5 font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
+      <h2 className="font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
         {COMPARE.heading.map((line) => (
           <span key={line} className="block">
             {line}

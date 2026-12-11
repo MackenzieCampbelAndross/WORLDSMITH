@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { GALLERY } from "@/content/editorial";
 import { SKIP } from "@/content/site";
 import { EASE } from "@/lib/ease";
@@ -79,8 +78,7 @@ export function Gallery() {
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.7, ease: EASE.expo }}
         >
-          <Eyebrow className="text-paper/80">{GALLERY.eyebrow}</Eyebrow>
-          <h2 className="mt-5 font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
+          <h2 className="font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
             {GALLERY.heading.map((line) => (
               <span key={line} className="block">
                 {line}

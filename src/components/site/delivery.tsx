@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { Pill } from "@/components/ui/pill";
 import { Tilt } from "@/components/ui/tilt";
 import { DELIVERY } from "@/content/editorial";
@@ -35,12 +34,9 @@ export function Delivery() {
       <div className="mx-auto grid w-full max-w-page items-center gap-14 px-(--gutter) desk:grid-cols-[minmax(0,1fr)_min(46vw,662px)] desk:gap-[min(7vw,100px)] desk:px-[min(6vw,86px)]">
         {/* Re-keyed on `reduced` so `initial` matches the preference that loads after hydration. */}
         <motion.div key={String(reduced)} variants={COLUMN} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.35 }} className="max-w-[460px]">
-          <motion.div variants={item}>
-            <Eyebrow className="text-paper/80">{DELIVERY.eyebrow}</Eyebrow>
-          </motion.div>
-          <motion.h2 variants={item} className="mt-5 font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
+          <motion.h2 variants={item} className="font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
             <span className="block">{DELIVERY.heading[0]}</span>
-            <span className="block text-signal">{DELIVERY.heading[1]}</span>
+            <span className="block">{DELIVERY.heading[1]}</span>
           </motion.h2>
           <motion.p variants={item} className="mt-6 max-w-[34ch] text-[17px] font-normal leading-[1.55] text-paper/85">
             {DELIVERY.body}

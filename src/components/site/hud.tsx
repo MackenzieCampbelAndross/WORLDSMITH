@@ -19,7 +19,6 @@ export type HudProps = {
 // Corner brackets; the top pair clears the 88 px nav band.
 const TOP = ["left-6 top-[88px] border-l-[1.5px] border-t-[1.5px]", "right-6 top-[88px] border-r-[1.5px] border-t-[1.5px]"];
 const BOTTOM = ["bottom-6 left-6 border-b-[1.5px] border-l-[1.5px]", "bottom-6 right-6 border-b-[1.5px] border-r-[1.5px]"];
-const [FROM, TO] = HUD.caption.split("→");
 
 /** Viewfinder HUD: corner brackets, live caption, build/frame counter and tape ruler. CSS-only apart from the motion values. */
 export function Hud({ progress, counter, tone, visible, marks, active }: HudProps) {
@@ -39,11 +38,7 @@ export function Hud({ progress, counter, tone, visible, marks, active }: HudProp
       {/* Paper chip: on portrait the plan sheet's lines run under the caption. */}
       <p className="absolute left-1/2 top-[92px] flex [@media(max-height:520px)]:hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-paper/85 px-3 py-[5px] font-display text-[9px] font-semibold uppercase leading-none tracking-[0.24em] desk:text-[10px]">
         <span className="size-[5px] rounded-full bg-forest" />
-        {FROM.trim()}
-        <svg viewBox="0 0 16 8" className="h-2 w-4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M1 4h13M11 1l3 3-3 3" />
-        </svg>
-        {TO.trim()}
+        {HUD.caption}
       </p>
 
       <div className={`absolute inset-0 transition-colors duration-300 ${dark ? "text-paper" : "text-ink"}`}>

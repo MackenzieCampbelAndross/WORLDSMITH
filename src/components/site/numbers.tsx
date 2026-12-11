@@ -3,14 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Counter } from "@/components/ui/counter";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { NUMBERS } from "@/content/editorial";
 import { EASE, STAGGER } from "@/lib/ease";
 import { useLanding } from "./context";
 
-const GLOW = "0 0 18px rgba(159,232,196,.45), 0 0 42px rgba(159,232,196,.2)";
-
-/** Numbers: glowing scramble counters, hairline rows on phones and four columns on desktop. */
+/** Numbers: scramble counters, hairline rows on phones and four columns on desktop. */
 export function Numbers() {
   const { reduced } = useLanding();
   const rows = useRef<(HTMLLIElement | null)[]>([]);
@@ -48,9 +45,9 @@ export function Numbers() {
   return (
     <section id="numbers" aria-labelledby="numbers-title" data-tone="dark" className="relative bg-ink py-(--section-pad) text-paper">
       <div className="px-(--edge)">
-        <Eyebrow id="numbers-title" role="heading" aria-level={2} className="text-paper/80">{NUMBERS.eyebrow}</Eyebrow>
+        <h2 id="numbers-title" className="sr-only">{NUMBERS.title}</h2>
         {/* Phones and tablets: one hairline row per figure. Desktop: four columns split by vertical hairlines. */}
-        <ul className="mt-[clamp(28px,5vh,56px)] border-b border-line-d desk:grid desk:grid-cols-4 desk:border-t">
+        <ul className="border-b border-line-d desk:grid desk:grid-cols-4 desk:border-t">
           {NUMBERS.rows.map((row, i) => (
             <li
               key={row.label}
@@ -64,7 +61,6 @@ export function Numbers() {
                 animate={live[i] ? { opacity: 1, y: 0 } : numHidden}
                 transition={{ duration: reduced ? 0.4 : 0.6, ease: EASE.expo }}
                 className="font-cormorant text-[clamp(64px,7vw,120px)] font-medium leading-[0.85] text-signal lining-nums tabular-nums desk:text-[clamp(96px,8.5vw,150px)]"
-                style={{ textShadow: GLOW }}
               >
                 <Counter text={row.value} play={live[i]} />
               </motion.p>

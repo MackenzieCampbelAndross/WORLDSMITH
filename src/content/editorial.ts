@@ -4,7 +4,6 @@
 export type Img = { readonly src: string; readonly alt: string; readonly width: number; readonly height: number };
 
 export const COMPARE = {
-  eyebrow: "SAME VILLA · DRAWING TO WORLD",
   heading: ["PLAN / PLACE."],
   cards: [
     {
@@ -19,7 +18,8 @@ export const COMPARE = {
 } as const;
 
 export const NUMBERS = {
-  eyebrow: "THE NUMBERS",
+  /** Screen-reader heading: the figures carry the section on their own. */
+  title: "The numbers",
   rows: [
     { value: "3", label: "WAYS TO SEE IT", body: "Overview, dollhouse and first person, all in one link." },
     { value: "0", label: "APPS TO INSTALL", body: "It opens in the browser on phone, tablet or sales-suite screen." },
@@ -29,7 +29,6 @@ export const NUMBERS = {
 } as const;
 
 export const GALLERY = {
-  eyebrow: "WHAT WE BUILD",
   heading: ["EVERY", "TYPOLOGY."],
   /** `pin` while scroll drives the pan (desktop, motion allowed); `swipe` on the native snap row. */
   hint: { pin: "Scroll to pan", swipe: "Swipe to browse" },
@@ -83,8 +82,6 @@ export const GALLERY = {
 } as const;
 
 export const DELIVERY = {
-  eyebrow: "WHAT YOU GET",
-  /** Second line renders in --signal. */
   heading: ["ONE LINK.", "EVERY BUYER."],
   body: "Share a link, embed it on your listing or run it on a sales-suite screen. Your team tracks every project in the Crestion portal.",
   stats: [
