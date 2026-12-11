@@ -20,7 +20,7 @@ export const Footer: React.FC = () => {
   return (
     <footer data-tone="dark" className="relative overflow-hidden border-t border-line-d bg-ink font-body text-paper">
       <div className="flex flex-col gap-4 px-(--edge) pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-paper/60">
+        <p className="font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-paper/60">
           {BRAND} · {LOADER.tagline}
         </p>
         <a

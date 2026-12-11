@@ -49,7 +49,7 @@ export function Delivery() {
           <motion.dl variants={item} className="mt-6 grid grid-cols-3 gap-x-5 gap-y-5">
             {DELIVERY.stats.map((s) => (
               <div key={s.label}>
-                <dt className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-paper/70">{s.label}</dt>
+                <dt className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-paper/70">{s.label}</dt>
                 <dd className="mt-1.5 text-[13px] font-semibold leading-snug text-paper">{s.value}</dd>
               </div>
             ))}
@@ -86,7 +86,7 @@ export function Delivery() {
                   {card.modes.map((m, i) => (
                     <span
                       key={m}
-                      className={`whitespace-nowrap rounded-full px-2.5 py-1.5 font-display desk:px-3 text-[10px] font-semibold uppercase tracking-[0.14em] ${i === 0 ? "bg-paper text-ink" : "text-paper/75"}`}
+                      className={`whitespace-nowrap rounded-full px-2.5 py-1.5 font-display desk:px-3 text-[11px] font-semibold uppercase tracking-[0.14em] ${i === 0 ? "bg-paper text-ink" : "text-paper/75"}`}
                     >
                       {m}
                     </span>

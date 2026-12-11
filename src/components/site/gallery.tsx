@@ -88,7 +88,7 @@ export function Gallery() {
             ))}
           </h2>
           {/* CSS picks the hint (mirrors PIN) so it is right before hydration. */}
-          <p className="mt-5 font-display text-[10px] font-medium uppercase tracking-[0.24em] text-paper/60">
+          <p className="mt-5 font-display text-[11px] font-medium uppercase tracking-[0.24em] text-paper/60">
             <span className="hidden desk:motion-safe:inline">{GALLERY.hint.pin}</span>
             <span className="desk:motion-safe:hidden">{GALLERY.hint.swipe}</span>
           </p>
@@ -187,7 +187,7 @@ function Panel({ panel, i, pos, pinned, entered, active }: PanelProps) {
       {"light" in panel && <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,16,13,.6),transparent_50%)]" />}
 
       <figcaption className="absolute bottom-(--stack-bottom) left-(--edge) right-(--edge) desk:right-auto">
-        <motion.p initial={false} animate={state} variants={COPY} custom={0} className="font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-paper">
+        <motion.p initial={false} animate={state} variants={COPY} custom={0} className="font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-paper">
           {panel.eyebrow}
         </motion.p>
         <motion.h3
@@ -208,7 +208,7 @@ function Panel({ panel, i, pos, pinned, entered, active }: PanelProps) {
         </motion.p>
       </figcaption>
 
-      <p className="glass-d absolute right-(--gutter) top-[88px] rounded-full px-2.5 py-1 font-display text-[9px] font-medium uppercase tracking-[0.24em] text-paper/80 desk:top-auto desk:bottom-(--stack-bottom) desk:motion-safe:right-[max(64px,4.6vw)]">
+      <p className="glass-d absolute right-(--gutter) top-[88px] rounded-full px-2.5 py-1 font-display text-[11px] font-medium uppercase tracking-[0.24em] text-paper/80 desk:top-auto desk:bottom-(--stack-bottom) desk:motion-safe:right-[max(64px,4.6vw)]">
         {panel.tag}
       </p>
     </figure>
