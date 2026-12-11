@@ -32,7 +32,7 @@ const pulse = (el: HTMLElement, duration: number, loop = 0): JSAnimation =>
     ease: "outQuad",
   });
 
-/** §2.4 Process: one 100svh screen on ink, not pinned. Click "Build it" to assemble the villa live. */
+/** Process: one 100svh screen on ink, not pinned. Click "Build it" to assemble the villa live. */
 export function Process() {
   const { reduced, hasWebGL, exploreGL } = useLanding();
   const [phase, setPhase] = useState<Phase>("a");
@@ -128,29 +128,33 @@ export function Process() {
     if (!el || !section || !poster || !hasWebGL) return;
     const lite = isLite();
     let near = false;
+    let gone = false;
     let parked: (() => void) | null = null; // a far engine waiting for a scroll lull to free its context
     const io = new IntersectionObserver(
       ([e]) => {
         near = e.isIntersecting;
         if (near && !engine.current) {
           // While Explore holds the context this only warms the chunk; the effect re-runs when it lets go.
-          import("@/three/build").then(({ createBuild }) => {
-            if (!near || exploreGL || engine.current) return;
-            parked?.();
-            // Usually built in view (Explore only lets go once scrolled past): the canvas stays hidden over the
-            // poster until the engine's first real frame, then fades in with a CSS transition (the layer already
-            // exists, so the swap costs no main-thread task), then the poster stops being composited.
-            el.style.transition = "none";
-            el.style.opacity = "0";
-            const onReady = () => {
-              el.style.transition = `opacity ${reduced ? 0 : 600}ms ease-out`;
-              el.style.opacity = "1";
-              window.setTimeout(() => engine.current && (poster.style.visibility = "hidden"), reduced ? 0 : 650);
-            };
-            engine.current = createBuild(el, { lite, still: reduced, onReady });
-            if (!engine.current) return setNoGL(true);
-            engine.current.set(st.current.p, st.current.cam);
-          });
+          import("@/three/build").then(({ createBuild }) =>
+            // Context creation and first links are long tasks: they wait for a scroll lull (the poster holds till then).
+            inLull(() => {
+              if (gone || !near || exploreGL || engine.current) return;
+              parked?.();
+              // Usually built in view (Explore only lets go once scrolled past): the canvas stays hidden over the
+              // poster until the engine's first real frame, then fades in with a CSS transition (the layer already
+              // exists, so the swap costs no main-thread task), then the poster stops being composited.
+              el.style.transition = "none";
+              el.style.opacity = "0";
+              const onReady = () => {
+                el.style.transition = `opacity ${reduced ? 0 : 600}ms ease-out`;
+                el.style.opacity = "1";
+                window.setTimeout(() => engine.current && (poster.style.visibility = "hidden"), reduced ? 0 : 650);
+              };
+              engine.current = createBuild(el, { lite, still: reduced, onReady });
+              if (!engine.current) return setNoGL(true);
+              engine.current.set(st.current.p, st.current.cam);
+            }),
+          );
         } else if (!near && engine.current) {
           // A viewport away its loop has stopped: free the context in the next scroll lull, not mid-scroll.
           const e = engine.current;
@@ -167,6 +171,7 @@ export function Process() {
     io.observe(section);
     return () => {
       near = false;
+      gone = true;
       io.disconnect();
       parked?.();
       engine.current?.dispose();

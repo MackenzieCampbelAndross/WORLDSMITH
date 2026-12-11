@@ -1,4 +1,4 @@
-// Shared WebGL renderer factory (spec §4.2). Owns the canvas, sizing, the render loop, pausing,
+// Shared WebGL renderer factory. Owns the canvas, sizing, the render loop, pausing,
 // context loss and the adaptive quality ladder. Engines (tour.ts, build.ts) own scenes, cameras and rendering.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -34,8 +34,6 @@ export interface StageOptions {
   onContextLost?: () => void;
   /** Context back: rebuild GPU resources the engine created (render targets, env maps), then the loop resumes. */
   onContextRestored?: () => void;
-  /** Adaptive quality switched shadows off (stage-managed shadows, i.e. no onQuality): stop the light casting. */
-  onShadowsOff?: () => void;
   /**
    * Adaptive quality moved a rung (either way). DPR is already applied to the renderer; the engine applies AO
    * and the shadow size, and owns switching shadows off and on (the stage leaves shadowMap.enabled alone, since
@@ -92,6 +90,11 @@ const SLOW_MS = 18;
 const FAST_MS = 9;
 const FAST_FOR_MS = 3000;
 const HOLD_MS = 8000;
+/** A rung change resizes the buffers (a visible hitch): it waits for this long without scrolling... */
+const LULL_MS = 250;
+/** ...unless the page has kept scrolling this long with its p95 frame over STRUGGLE_MS (under ~28 fps). */
+const DEFER_MAX_MS = 2500;
+const STRUGGLE_MS = 2 * SLOW_MS;
 
 /** Dev timeline marks (stage:*), for correlating frame gaps with context creation and teardown. */
 const mark = (name: string) => void (process.env.NODE_ENV !== "production" && performance.mark(`stage:${name}`));
@@ -176,6 +179,7 @@ export function createStage(opts: StageOptions): Stage | null {
   let onScreen = true;
   let lost = false;
   let last = 0;
+  let veiled = false; // stopped: the canvas holds a frame that is stale by the time it runs again
 
   // ---- Adaptive quality
   const deltas: number[] = [];
@@ -198,10 +202,25 @@ export function createStage(opts: StageOptions): Stage | null {
       renderer.setSize(size.width, size.height, false);
     }
     if (opts.onQuality) opts.onQuality(quality);
-    else if (!quality.shadow && prev.shadow) {
-      renderer.shadowMap.enabled = false;
-      opts.onShadowsOff?.();
-    }
+    else if (!quality.shadow && prev.shadow) renderer.shadowMap.enabled = false;
+  };
+
+  // Rung changes land in scroll lulls: the resize hitch is then never seen mid-move.
+  let lastScroll = 0;
+  const onScroll = () => void (lastScroll = performance.now());
+  addEventListener("scroll", onScroll, { passive: true });
+  let pending = -1;
+  let pendingSince = 0;
+  const request = (level: number, now: number) => {
+    if (pending < 0) pendingSince = now;
+    pending = level;
+  };
+  let lastP95 = 0;
+  const flush = (now: number) => {
+    if (pending < 0 || held || (now - lastScroll < LULL_MS && (now - pendingSince < DEFER_MAX_MS || lastP95 < STRUGGLE_MS))) return;
+    const level = pending;
+    pending = -1;
+    if (level !== quality.level) setLevel(level, now);
   };
 
   let held = false;
@@ -219,25 +238,32 @@ export function createStage(opts: StageOptions): Stage | null {
     const p90 = at(0.9);
     const p95 = at(0.95);
     const windowMs = span;
+    lastP95 = p95;
     deltas.length = 0;
     span = 0;
+    if (pending >= 0) return; // a change is already waiting for a lull
     if (p95 > Math.max(SLOW_MS, p10 * 1.15)) {
-      if (++slowRun >= 2 && quality.level < ladder.length - 1) setLevel(quality.level + 1, now);
+      if (++slowRun >= 2 && quality.level < ladder.length - 1) request(quality.level + 1, now);
       return;
     }
     slowRun = 0;
     fastFor = p90 < FAST_MS ? fastFor + windowMs : 0;
     // Without onQuality the engine cannot turn shadows back on, so the ladder never climbs past that rung.
     const next = ladder[quality.level - 1];
-    if (next && fastFor >= FAST_FOR_MS && now >= holdUntil && (opts.onQuality || next.shadow === quality.shadow)) setLevel(next.level, now);
+    if (next && fastFor >= FAST_FOR_MS && now >= holdUntil && (opts.onQuality || next.shadow === quality.shadow)) request(next.level, now);
   };
 
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     if (last) adapt(now - last, now);
+    flush(now);
     last = now;
     timer.update(now);
     frame?.(Math.min(timer.getDelta(), 0.05), timer.getElapsed());
+    if (veiled) {
+      veiled = false;
+      canvas.style.visibility = "";
+    }
   };
 
   const running = () => frame !== null && onScreen && !document.hidden && !lost;
@@ -253,6 +279,10 @@ export function createStage(opts: StageOptions): Stage | null {
     } else if (!running() && raf) {
       cancelAnimationFrame(raf);
       raf = 0;
+      // Hidden until the first frame after a restart: coming back on screen, the old frame would show for a frame
+      // (observers report after the paint that reveals it).
+      veiled = true;
+      canvas.style.visibility = "hidden";
     }
   };
 
@@ -388,6 +418,7 @@ export function createStage(opts: StageOptions): Stage | null {
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      removeEventListener("scroll", onScroll);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
       timer.dispose();

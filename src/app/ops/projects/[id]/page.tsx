@@ -162,7 +162,8 @@ export default function OpsProjectDetailPage() {
   }, [projectId, initializedInputs]);
 
   useEffect(() => {
-    void fetchDetail();
+    // A microtask, not a direct call: fetchDetail only sets state after its first await.
+    queueMicrotask(() => void fetchDetail());
     const timer = window.setInterval(() => void fetchDetail(), 6000);
     return () => window.clearInterval(timer);
   }, [fetchDetail]);

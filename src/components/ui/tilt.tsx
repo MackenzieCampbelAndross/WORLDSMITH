@@ -4,7 +4,7 @@ import { useRef, type PointerEvent, type ReactNode } from "react";
 import { easeOut, motion, useScroll, useSpring, useTransform } from "motion/react";
 
 /**
- * 3D card (spec §2.8, V6): tilted back as it scrolls in, flattening by the time it reaches the
+ * 3D card: tilted back as it scrolls in, flattening by the time it reaches the
  * viewport centre, plus a spring cursor tilt toward the pointer (mouse only). `flat` turns both off.
  */
 export type TiltProps = { children: ReactNode; className?: string; flat?: boolean; max?: number };

@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 
 const RAIL = 160;
 const SEG = 48;
 /**
  * Sections whose own readout or edge controls sit in the rail band: Explore's room rail, Process's build %,
- * the gallery pager, and the contact form's submit pill. Looked up per scroll, so swapped nodes still match.
+ * the gallery pager, and the contact form's submit pill. Their page offsets are measured on resize and once scrolling
+ * pauses (so swapped nodes still match), never per scroll event.
  */
 const OWN = ["explore", "process", "worlds", "contact-form", "contact-success"];
 
 /**
- * Global progress (spec §3.5, V1): a 2 px top bar plus a right rail whose 48 px segment travels with page
+ * Global progress: a 2 px top bar plus a right rail whose 48 px segment travels with page
  * progress. Both read var(--progress) (forest on light, signal on dark). The rail is off below 900 px and while
- * an OWN section overlaps it. It stays over the hero, as in V1.
+ * an OWN section overlaps it. It stays over the hero.
  */
 export function Progress() {
   const { scrollYProgress } = useScroll();
@@ -23,13 +24,33 @@ export function Progress() {
   const label = useTransform(p, (v) => `${Math.round(v * 100)}%`);
   const [hidden, setHidden] = useState(false);
 
-  useMotionValueEvent(scrollYProgress, "change", () => {
-    const mid = innerHeight / 2;
-    const inBand = (id: string) => {
-      const r = document.getElementById(id)?.getBoundingClientRect();
-      return !!r && r.top < mid + RAIL / 2 && r.bottom > mid - RAIL / 2;
+  const boxes = useRef<Array<readonly [number, number]>>([]);
+  useEffect(() => {
+    const measure = () => {
+      boxes.current = OWN.flatMap((id) => {
+        const r = document.getElementById(id)?.getBoundingClientRect();
+        return r ? [[r.top + scrollY, r.bottom + scrollY] as const] : [];
+      });
     };
-    setHidden(OWN.some(inBand));
+    let t = 0;
+    const later = () => {
+      clearTimeout(t);
+      t = window.setTimeout(measure, 250);
+    };
+    measure();
+    const ro = new ResizeObserver(later);
+    ro.observe(document.body);
+    addEventListener("scroll", later, { passive: true });
+    return () => {
+      clearTimeout(t);
+      ro.disconnect();
+      removeEventListener("scroll", later);
+    };
+  }, []);
+
+  useMotionValueEvent(scrollYProgress, "change", () => {
+    const mid = scrollY + innerHeight / 2;
+    setHidden(boxes.current.some(([top, bottom]) => top < mid + RAIL / 2 && bottom > mid - RAIL / 2));
   });
 
   return (

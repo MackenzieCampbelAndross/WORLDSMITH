@@ -10,7 +10,7 @@ import { useLanding } from "./context";
 
 const GLOW = "0 0 18px rgba(159,232,196,.45), 0 0 42px rgba(159,232,196,.2)";
 
-/** §2.6 Numbers: V6 glowing scramble counters on full-width hairline rows. */
+/** Numbers: glowing scramble counters on full-width hairline rows. */
 export function Numbers() {
   const { reduced } = useLanding();
   const rows = useRef<(HTMLLIElement | null)[]>([]);
@@ -41,7 +41,8 @@ export function Numbers() {
     };
   }, []);
 
-  const numHidden = reduced ? { opacity: 0, filter: "blur(0px)" } : { opacity: 0, filter: "blur(8px)" };
+  // Opacity and a rise, not an animated blur: every blur radius is a new GPU program, compiled mid-scroll.
+  const numHidden = { opacity: 0, y: reduced ? 0 : 16 };
   const textHidden = { opacity: 0, y: reduced ? 0 : 12 };
 
   return (
@@ -61,7 +62,7 @@ export function Numbers() {
             </span>
             <motion.p
               initial={numHidden}
-              animate={live[i] ? { opacity: 1, filter: "blur(0px)" } : numHidden}
+              animate={live[i] ? { opacity: 1, y: 0 } : numHidden}
               transition={{ duration: reduced ? 0.4 : 0.6, ease: EASE.expo }}
               className="pl-[calc(var(--gutter)+28px)] font-cormorant text-[clamp(64px,7vw,120px)] font-medium leading-[0.9] text-signal lining-nums tabular-nums desk:pl-[calc(var(--gutter)+3vw)]"
               style={{ textShadow: GLOW }}

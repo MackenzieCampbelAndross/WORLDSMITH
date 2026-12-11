@@ -1,4 +1,4 @@
-// Copy for Compare, Numbers, Gallery and Delivery (spec §2.5-§2.8). Anton headings are arrays of lines.
+// Copy for Compare, Numbers, Gallery and Delivery. Anton headings are arrays of lines.
 
 /** Every image entry has this shape (src, alt, intrinsic width/height for next/image). */
 export type Img = { readonly src: string; readonly alt: string; readonly width: number; readonly height: number };
@@ -21,7 +21,7 @@ export const COMPARE = {
 export const NUMBERS = {
   eyebrow: "THE NUMBERS",
   rows: [
-    { value: "4", label: "WAYS TO SEE IT", body: "Overview, dollhouse, first person and third person, all in one link." },
+    { value: "3", label: "WAYS TO SEE IT", body: "Overview, dollhouse and first person, all in one link." },
     { value: "0", label: "APPS TO INSTALL", body: "It opens in the browser on phone, tablet or sales-suite screen." },
     { value: "1", label: "LINK PER PROJECT", body: "Share it, embed it on your listing, track it in your portal." },
     { value: "7", label: "ROOMS IN THIS WORLD", body: "The demo world above: seven furnished stops you can walk." },

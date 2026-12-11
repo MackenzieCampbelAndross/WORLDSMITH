@@ -56,3 +56,6 @@ public/test_*
 CRESTON_PHASE_1_IMPLEMENTATION_EVIDENCE.zip
 .audit/
 
+# brand film served from public/
+!public/film/*.mp4
+!public/film/*.webm

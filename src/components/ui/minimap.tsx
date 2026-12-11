@@ -1,13 +1,13 @@
 import type { Ref } from "react";
 
 /**
- * Minimap tile (spec §2.3, V4): 200×124, the runtime top-view clay snapshot, the camera as an
+ * Minimap tile: 200×124, the runtime top-view clay snapshot, the camera as an
  * 8 px signal dot (ink-ringed: signal alone vanishes on paper) with a 24 px view wedge. The caller
  * moves `dot` and rotates `wedge` every frame.
  */
 export function Minimap({ image, dot, wedge, className = "" }: { image?: string; dot: Ref<HTMLDivElement>; wedge: Ref<HTMLDivElement>; className?: string }) {
   return (
-    <div aria-hidden="true" className={`relative h-[124px] w-[200px] overflow-hidden rounded-[10px] border border-ink/8 bg-[rgba(236,236,226,.9)] shadow-[0_14px_40px_-22px_rgba(11,16,13,.45)] backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] ${className}`}>
+    <div aria-hidden="true" className={`relative h-[124px] w-[200px] overflow-hidden rounded-[10px] border border-ink/8 bg-[rgba(236,236,226,.95)] shadow-[0_14px_40px_-22px_rgba(11,16,13,.45)] ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- runtime WebGL snapshot (data URL) */}
       {image && <img src={image} alt="" className="absolute inset-0 size-full object-cover" />}
       <div ref={dot} className="absolute left-0 top-0 will-change-transform">

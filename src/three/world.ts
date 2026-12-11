@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
-import { createKit, type Kit } from "./kit";
+import { createKit, PIECE, type Kit } from "./kit";
 import { materialSteps, type Materials } from "./materials";
-import { createFurniture, FLOOR, WALL_H } from "./furniture";
+import { createFurniture } from "./furniture";
 import { furnish } from "./interior";
 import { bladeGeometry, createPlants, SPECIES, windify, type Wind } from "./plants";
 import { lathe, rbox, rng, spline } from "./shapes";
+import { DOOR, FASCIA, FLOOR, FLOORS, GLAZING, PIERS, PLATE_H, PLATE_Y, PLINTH, PORCH, SCREED, SCREEN, T_EXT, WALL_H, WALLS, span, type Finish, type Opening } from "./plan";
 
 export interface RoomDef {
   id: string;
@@ -19,7 +20,6 @@ export interface World {
   roofGroup: THREE.Group;
   colliders: THREE.Box3[];
   rooms: RoomDef[];
-  avatar: { group: THREE.Group; setWalk: (v: number) => void };
   floorAt: (x: number, z: number) => number;
   update: (dt: number) => void;
   dispose: () => void;
@@ -29,9 +29,6 @@ export interface BuildOptions {
   /** Mobile: no lawn blades, clouds or traffic; fewer leaf cards and segments; standard cloth. */
   lite?: boolean;
 }
-
-const T_EXT = 0.28;
-const T_INT = 0.16;
 
 export const ROOMS: RoomDef[] = [
   { id: "living", label: "Living Room", anchor: [-3.6, -5.6], view: { pos: [-2.4, 2.6, -3.0], target: [-4.8, 1.2, -6.4] } },
@@ -53,12 +50,11 @@ export const DEFAULT_VIEWS = {
   dollhouse: { pos: new THREE.Vector3(10.5, 19, -13.5), target: new THREE.Vector3(0, 0.8, 0.5) },
 };
 
-export const SPAWN: [number, number] = [0, -10.2];
+/** First-person start: on the porch deck, clear of the door reveal, facing in (+z) so the door frames the hall. */
+export const SPAWN: [number, number] = [0, -11.2];
 export const SUN_DIRECTION = new THREE.Vector3().setFromSpherical(
   new THREE.Spherical(1, THREE.MathUtils.degToRad(90 - 11), THREE.MathUtils.degToRad(138))
 );
-
-type Opening = { a: number; b: number; sill?: number; head?: number };
 
 /** Lawn shader: large-scale tonal drift and faint mowing stripes inside the plot, from world position. */
 function lawnShader(mat: THREE.Material) {
@@ -89,8 +85,8 @@ function lawnShader(mat: THREE.Material) {
 }
 
 /**
- * The whole world as a generator: it yields between chunks (a number = progress 0..1), so the sync
- * build runs it straight through and the async build spreads it over idle tasks. If it is abandoned
+ * The whole world as a generator: it yields between chunks (a number = progress 0..1), so the build
+ * can spread it over idle tasks. If it is abandoned
  * part-way (gen.return()), everything created so far is disposed.
  */
 function* worldSteps(lite: boolean): Generator<number | void, World> {
@@ -125,7 +121,7 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
     const F = createFurniture(k, M);
     const P = createPlants(k, M);
 
-    /** Non-merged mesh (moving parts: cars, avatar). */
+    /** Non-merged mesh (moving parts: cars). */
     const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D) => {
       geometries.push(g);
       const o = new THREE.Mesh(g, m);
@@ -139,7 +135,7 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
     // ============================================================ SHELL
     const PLASTER_UV = 0.4;
     /** Axis-aligned wall run: plaster segments, a rounded coping, skirting, framed and silled openings. */
-    const wall = function* (horizontal: boolean, fixed: number, from: number, to: number, openings: Opening[], material: THREE.Material, t = T_EXT) {
+    const wall = function* (horizontal: boolean, fixed: number, from: number, to: number, openings: readonly Opening[], material: THREE.Material, t: number, ends: [number, number]) {
       const ext = t === T_EXT;
       const out = Math.sign(fixed) || 1; // exterior side of a perimeter wall
       const place = (along: number, across: number, y: number): [number, number, number] => (horizontal ? [along, y, fixed + across] : [fixed + across, y, along]);
@@ -161,7 +157,7 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
       // coping along the run's head
       block(to - from + (ext ? t : 0), 0.03, t + 0.016, 0.012, M.paint, (from + to) / 2, 0, WALL_H + 0.005, { cast: false });
 
-      let cursor = from;
+      let cursor = ends[0];
       for (const o of [...openings].sort((p, q) => p.a - q.a)) {
         seg(cursor, o.a, 0, WALL_H);
         const sill = o.sill ?? 0;
@@ -172,10 +168,12 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
         const gh = head - sill;
         const mid = (o.a + o.b) / 2;
         if (sill < 0.02) {
-          // Doorway. Perimeter: dark metal lining. Interior: oak lining, painted architraves, stone threshold.
+          // Doorway. Perimeter: oak frame at the outside face like the windows' (dark metal this close to the walk-in
+          // camera reads as a black slab); interior: oak lining, painted architraves, stone threshold.
           if (ext) {
-            for (const j of [o.a + 0.03, o.b - 0.03]) block(0.06, head, t + 0.02, 0.006, M.frameDark, j, 0, head / 2);
-            block(gw, 0.06, t + 0.02, 0.006, M.frameDark, mid, 0, head - 0.03);
+            const fz = out * (t / 2 - GLAZING.depth / 2 - GLAZING.inset);
+            for (const j of [o.a + 0.03, o.b - 0.03]) block(0.06, head, GLAZING.depth, 0.006, M.oak, j, fz, head / 2, { uv: 1 });
+            block(gw, 0.06, GLAZING.depth, 0.006, M.oak, mid, fz, head - 0.03, { uv: 1 });
           } else {
             for (const j of [o.a + 0.015, o.b - 0.015]) block(0.03, head - FLOOR, t + 0.01, 0.004, M.oak, j, 0, FLOOR + (head - FLOOR) / 2, { uv: 1 });
             block(gw, 0.03, t + 0.01, 0.004, M.oak, mid, 0, head - 0.015, { uv: 1 });
@@ -204,82 +202,38 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
         cursor = o.b;
         yield;
       }
-      seg(cursor, to, 0, WALL_H);
+      seg(cursor, ends[1], 0, WALL_H);
     };
 
     // plinth and floors (stone halls, oak bedrooms, porcelain wet rooms)
-    put(rbox(13.9, 0.2, 17.9, 0.03, 2), M.travertine, [0, 0.1, 0], { uv: 0.42 });
-    put(new THREE.BoxGeometry(13.5, 0.06, 17.5), M.plasterGrey, [0, 0.22, 0], { cast: false });
-    const floor = (m: THREE.Material, uv: number, w: number, d: number, x: number, z: number) =>
-      put(new THREE.BoxGeometry(w, 0.04, d), m, [x, 0.25, z], { uv, cast: false });
-    const STONE = 1 / 2.4;
-    const OAK = 1 / 2.0;
-    const TILE = 1 / 1.2;
-    floor(M.floorStone, STONE, 4.58, 6.78, -4.17, -5.07);
-    floor(M.floorStone, STONE, 4.58, 5.44, -4.17, 1.2);
-    floor(M.floorTile, TILE, 2.54, 4.38, -3.15, 6.27);
-    floor(M.floorTile, TILE, 1.88, 4.38, -5.52, 6.27);
-    floor(M.floorStone, STONE, 3.44, 6.78, 0, -5.07);
-    floor(M.floorStone, STONE, 3.44, 2.64, 0, -0.2);
-    floor(M.floorStone, STONE, 3.44, 7.18, 0, 4.87);
-    floor(M.floorWood, OAK, 4.58, 5.58, 4.17, -5.67);
-    floor(M.floorTile, TILE, 4.58, 2.44, 4.17, -1.5);
-    floor(M.floorWood, OAK, 4.58, 3.54, 4.17, 1.65);
-    floor(M.floorWood, OAK, 4.58, 4.88, 4.17, 6.02);
+    put(rbox(PLINTH.w, PLINTH.h, PLINTH.d, 0.03, 2), M.travertine, [PLINTH.x, PLINTH.y, PLINTH.z], { uv: 0.42 });
+    put(new THREE.BoxGeometry(SCREED.w, SCREED.h, SCREED.d), M.plasterGrey, [SCREED.x, SCREED.y, SCREED.z], { cast: false });
+    const FINISH: Record<Finish, [THREE.Material, number]> = { stone: [M.floorStone, 1 / 2.4], tile: [M.floorTile, 1 / 1.2], wood: [M.floorWood, 1 / 2.0] };
+    for (const f of FLOORS) {
+      const [m, uv] = FINISH[f.finish];
+      put(new THREE.BoxGeometry(f.w, PLATE_H, f.d), m, [f.x, PLATE_Y, f.z], { uv, cast: false });
+    }
 
-    // perimeter
-    yield* wall(true, -8.6, -6.6, 6.6, [
-      { a: -5.9, b: -2.4, sill: 0.15, head: 3.6 },
-      { a: -0.6, b: 0.6, head: 3.3 },
-      { a: 2.4, b: 5.8, sill: 1.0, head: 3.5 },
-    ], M.plasterExt);
+    // perimeter, then partitions
+    for (const w of WALLS) {
+      yield* wall(w.horizontal, w.fixed, w.from, w.to, w.openings, w.ext ? M.plasterExt : M.wallInt, w.t, span(w));
+      if (w.ext) yield;
+    }
     yield;
-    yield* wall(true, 8.6, -6.6, 6.6, [
-      { a: -6.0, b: -4.9, sill: 1.3, head: 3.4 },
-      { a: -4.2, b: -2.3, sill: 1.3, head: 3.4 },
-      { a: 0.2, b: 1.2, head: 3.2 },
-      { a: 2.8, b: 5.9, sill: 0.95, head: 3.5 },
-    ], M.plasterExt);
-    yield;
-    yield* wall(false, -6.6, -8.6, 8.6, [
-      { a: -7.7, b: -4.3, sill: 0.15, head: 3.6 },
-      { a: -3.1, b: -0.1, sill: 0.9, head: 3.4 }, // centre mullion at z = −1.6, where the living/dining wall meets it
-      { a: 5.0, b: 7.4, sill: 1.3, head: 3.4 },
-    ], M.plasterExt);
-    yield;
-    yield* wall(false, 6.6, -8.6, 8.6, [
-      { a: -7.2, b: -4.6, sill: 1.0, head: 3.5 },
-      { a: -2.3, b: -0.9, sill: 2.1, head: 3.4 },
-      { a: 0.6, b: 2.8, sill: 0.95, head: 3.4 },
-      { a: 4.6, b: 6.8, sill: 0.95, head: 3.4 },
-    ], M.plasterExt);
-    yield;
-    yield;
-
-    // internal walls
-    const IW = M.wallInt;
-    yield* wall(false, -1.8, -8.6, 8.6, [{ a: -6.4, b: -5.0, head: 3.4 }, { a: 6.5, b: 7.7, head: 3.2 }], IW, T_INT);
-    yield* wall(false, 1.8, -8.6, 8.6, [{ a: -5.2, b: -4.0, head: 3.2 }, { a: 1.4, b: 2.5, head: 3.2 }, { a: 4.8, b: 5.9, head: 3.2 }], IW, T_INT);
-    yield* wall(true, -1.6, -6.6, -1.8, [{ a: -4.9, b: -2.4, head: 3.4 }], IW, T_INT);
-    yield* wall(true, 4.0, -6.6, -1.8, [{ a: -4.1, b: -2.4, head: 3.4 }], IW, T_INT);
-    yield* wall(false, -4.5, 4.0, 8.6, [{ a: 6.5, b: 7.5, head: 3.2 }], IW, T_INT);
-    yield* wall(true, -2.8, 1.8, 6.6, [{ a: 2.7, b: 3.8, head: 3.2 }], IW, T_INT);
-    yield* wall(true, -0.2, 1.8, 6.6, [], IW, T_INT);
-    yield* wall(true, 3.5, 1.8, 6.6, [], IW, T_INT);
     yield;
 
     // entrance door, swung open: walnut slab with routed grooves, long brass pull, vision strip
-    put(rbox(0.06, 3.05, 1.14, 0.01, 2), M.walnut, [0.62, 1.8, -8.02], { uv: 1 });
+    put(rbox(DOOR.w, DOOR.h, DOOR.d, 0.01, 2), M.walnut, [DOOR.x, DOOR.y, DOOR.z], { uv: 1 });
+    k.collide(DOOR.w, DOOR.h, DOOR.d, DOOR.x, DOOR.y, DOOR.z);
     for (const dz of [-0.3, 0, 0.3]) put(rbox(0.064, 2.7, 0.008, 0.002, 1), M.black, [0.62, 1.8, -8.02 + dz], { cast: false });
     for (const dx of [-0.045, 0.045]) put(rbox(0.02, 0.9, 0.03, 0.01, 2), M.brass, [0.62 + dx, 1.45, -8.5]);
     put(new THREE.BoxGeometry(0.02, 1.2, 0.12), M.glass, [0.59, 2.45, -7.6], { cast: false });
 
     // exterior character: travertine piers either side of the entry, cedar slat screen, fascia
-    put(rbox(1.3, 4.0, 0.08, 0.012, 2), M.travertine, [1.55, 2.0, -8.75], { uv: 0.42 });
-    put(rbox(1.3, 4.0, 0.08, 0.012, 2), M.travertine, [-1.65, 2.0, -8.75], { uv: 0.42 });
-    put(rbox(0.08, 4.0, 1.7, 0.012, 2), M.travertine, [6.75, 2.0, -3.35], { uv: 0.42 });
-    for (let i = 0; i < 9; i++) put(k.tpl("slat", () => rbox(0.05, 3.9, 0.07, 0.008, 2)), M.cedar, [-2.95 + i * 0.13, 2.05, -8.79], { uv: 1 });
-    put(rbox(2.7, 0.36, 0.16, 0.02, 2), M.fascia, [-1.75, 3.95, -8.82], { uv: PLASTER_UV });
+    for (const p of PIERS) put(rbox(p.w, p.h, p.d, 0.012, 2), M.travertine, [p.x, p.y, p.z], { uv: 0.42 });
+    for (let i = 0; i < SCREEN.count; i++)
+      put(k.tpl("slat", () => rbox(SCREEN.w, SCREEN.h, SCREEN.d, 0.008, 2)), M.cedar, [SCREEN.x0 + i * SCREEN.pitch, SCREEN.y, SCREEN.z], { uv: 1 });
+    put(rbox(FASCIA.w, FASCIA.h, FASCIA.d, 0.02, 2), M.fascia, [FASCIA.x, FASCIA.y, FASCIA.z], { uv: PLASTER_UV });
     // entry canopy and sconces
     put(rbox(2.5, 0.12, 1.5, 0.01, 2), M.cedar, [0, 3.45, -9.3], { roof: true, uv: 1 });
     put(rbox(2.7, 0.22, 1.65, 0.03, 2), M.fascia, [0, 3.6, -9.3], { roof: true, uv: PLASTER_UV });
@@ -306,25 +260,27 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
     for (let i = 0; i < 34; i++) put(k.tpl("rslat", () => rbox(0.05, 0.8, 0.06, 0.008, 2)), M.cedar, [1.64 + i * 0.153, WALL_H + 0.72, -8.71], { roof: true, uv: 1 });
 
     // covered porch: travertine deck, turned columns, cedar soffit, steps
-    put(rbox(6.8, 0.1, 2.7, 0.02, 2), M.travertine, [0, 0.24, -9.95], { uv: 0.42 });
-    const column = k.tpl("column", () => lathe(spline([[0.2, 0], [0.2, 0.14], [0.15, 0.2], [0.14, 0.4], [0.125, 3.3], [0.15, 3.42], [0.19, 3.5], [0.19, 3.6]], 24), k.seg(32)));
-    for (const px of [-2.9, 2.9]) {
-      put(rbox(0.46, 0.14, 0.46, 0.02, 2), M.travertine, [px, 0.36, -10.9], { uv: 1 });
-      put(column, M.plasterGrey, [px, 0.43, -10.9]);
-      k.collide(0.4, 4, 0.4, px, 2, -10.9);
+    const deck = PORCH.deck;
+    put(rbox(deck.w, deck.h, deck.d, 0.02, 2), M.travertine, [deck.x, deck.y, deck.z], { uv: 0.42 });
+    const column = k.tpl("column", () => lathe(spline(PORCH.profile, 24), k.seg(32)));
+    for (const { x: px, z: pz } of PORCH.columns) {
+      put(rbox(PORCH.base.w, PORCH.base.h, PORCH.base.d, 0.02, 2), M.travertine, [px, PORCH.base.y, pz], { uv: 1 });
+      put(column, M.plasterGrey, [px, PORCH.columnY, pz]);
+      k.collide(0.4, 4, 0.4, px, 2, pz);
     }
     put(rbox(7.4, 0.26, 3.0, 0.03, 2), M.fascia, [0, WALL_H + 0.05, -9.95], { roof: true, uv: PLASTER_UV });
     put(rbox(7.0, 0.06, 2.8, 0.01, 2), M.cedar, [0, WALL_H - 0.11, -9.95], { roof: true, uv: 1, cast: false });
     for (let i = 0; i < 6; i++) F.downlight(-2.5 + i * 1.0, -9.95);
-    put(rbox(6.4, 0.14, 0.5, 0.015, 2), M.travertine, [0, 0.12, -11.55], { uv: 0.42 });
-    put(rbox(6.0, 0.1, 0.4, 0.015, 2), M.travertine, [0, 0.05, -11.95], { uv: 0.42 });
+    for (const st of PORCH.steps) put(rbox(st.w, st.h, st.d, 0.015, 2), M.travertine, [st.x, st.y, st.z], { uv: 0.42 });
     yield 0.4;
 
     // ============================================================ INTERIOR
+    k.piece(PIECE.drop); // the tour drops the furniture in as colour arrives
     yield* furnish(k, M, F, P, own);
     yield 0.55;
 
     // ============================================================ SITE
+    k.piece(PIECE.grow); // ...and grows the garden and street from the ground
     const groundG = new THREE.PlaneGeometry(420, 420);
     groundG.rotateX(-Math.PI / 2);
     const gUV = groundG.attributes.uv;
@@ -382,10 +338,10 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
     put(rbox(1.8, 0.16, 1.0, 0.02, 2), M.cedar, [8.7, 0.08, -13.0], { uv: 1 });
     put(new THREE.BoxGeometry(1.7, 0.02, 0.9), M.soil, [8.7, 0.165, -13.0], { cast: false });
     const r = rng(77);
-    for (let i = 0; i < 6; i++) P.tuft(-6.3 + i * 0.48 + r() * 0.1, -9.4 + (r() - 0.5) * 0.4, 0.9 + r() * 0.3, 100 + i);
+    for (let i = 0; i < 6; i++) P.tuft(-6.3 + i * 0.48 + r() * 0.1, -9.6 + (r() - 0.5) * 0.2, 0.9 + r() * 0.3, 100 + i);
     for (let i = 0; i < 3; i++) P.tuft(8.1 + i * 0.55, -13.0 + (r() - 0.5) * 0.3, 0.9, 120 + i);
-    P.bush(-3.0, -13.2, 0.8, 1.1, SPECIES.hedge, true);
-    P.bush(1.6, -13.2, 0.8, 1.2, SPECIES.hedge, true);
+    P.bush(-3.0, -13.1, 0.8, 1.1, SPECIES.hedge, true);
+    P.bush(2.35, -12.7, 0.65, 1.2, SPECIES.hedge, true); // clear of the walk bollards and the mailbox post
 
     // bollards and mailbox
     for (const [lx, lz] of [[-1.5, -12.2], [1.5, -12.2], [-1.5, -13.3], [1.5, -13.3]] as const) {
@@ -399,10 +355,10 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
 
     // ============================================================ VEGETATION
     const trees: Array<[number, number, number, number, number?]> = [
-      [-9.8, -6.0, 0.95, 1.3], [9.9, -4.6, 0.88, 2.7, SPECIES.olive], [-9.9, 5.0, 0.92, 4.1], [9.9, 8.2, 0.82, 5.5, SPECIES.lime],
-      [-8.2, -12.4, 0.68, 0.7, SPECIES.olive], [8.6, -12.6, 0.62, 3.3, SPECIES.olive], [-9.8, 10.4, 0.8, 2.2, SPECIES.lime], [9.8, 10.8, 0.75, 4.8],
+      [-10.1, -6.0, 0.95, 1.3], [9.9, -4.6, 0.88, 2.7, SPECIES.olive], [-10.2, 5.0, 0.92, 4.1], [9.9, 8.2, 0.82, 5.5, SPECIES.lime],
+      [-8.2, -12.4, 0.68, 0.7, SPECIES.olive], [8.6, -12.2, 0.62, 3.3, SPECIES.olive], [-9.8, 10.4, 0.8, 2.2, SPECIES.lime], [9.8, 10.8, 0.75, 4.8],
       [-16, -7, 1.05, 1.9], [17, -5, 0.98, 3.8, SPECIES.lime], [-17, 7, 1.1, 5.1], [18, 9.5, 1.0, 0.9, SPECIES.olive],
-      [-22, -21, 1.15, 2.9], [23, -22, 1.1, 4.4], [-9, 19, 1.05, 1.1, SPECIES.lime], [9, 20, 1.0, 3.5],
+      [-22, -24.9, 1.15, 2.9], [23, -25.0, 1.1, 4.4], [-9, 19, 1.05, 1.1, SPECIES.lime], [9, 20, 1.0, 3.5],
       [20, 17, 1.0, 5.8], [-25, 13, 1.15, 0.4, SPECIES.olive], [27, -12, 1.1, 2.4],
       [-9, -24.5, 0.9, 3.1], [2, -25.2, 0.85, 4.6, SPECIES.lime], [13, -24.8, 0.9, 1.6],
     ];
@@ -417,7 +373,7 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
     }
     for (const [i, [bx, bz, bs]] of ([
       [-7.6, -7.6, 1.0], [-7.5, -2.0, 0.9], [7.7, -0.4, 0.95], [7.8, 3.0, 1.0],
-      [7.7, 8.2, 0.9], [-7.6, 8.4, 1.0], [-10.2, -10.0, 1.1], [10.4, -9.4, 1.05],
+      [7.7, 8.2, 0.9], [-7.8, 8.4, 1.0], [-10.0, -10.0, 1.1], [9.9, -9.4, 1.05],
     ] as const).entries()) {
       P.bush(bx, bz, bs, 10 + i, i % 3 === 0 ? SPECIES.olive : SPECIES.hedge, i % 4 === 1);
       yield;
@@ -426,8 +382,8 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
     P.hedge(-6.7, -13.35, -2.1, -13.35, 0.7, 0.7, 501);
     P.hedge(-4.6, 9.65, -1.6, 9.65, 1.1, 0.8, 502);
     yield;
-    P.hedge(7.5, 0.2, 7.5, 2.6, 1.15, 0.8, 503);
-    P.hedge(7.55, 4.5, 7.55, 7.7, 1.2, 0.85, 504);
+    P.hedge(7.65, 0.2, 7.65, 2.6, 1.15, 0.8, 503);
+    P.hedge(7.7, 4.5, 7.7, 7.7, 1.2, 0.85, 504);
     P.hedge(-9.6, -13.3, -7.4, -13.3, 0.6, 0.6, 505);
     yield 0.75;
 
@@ -456,6 +412,7 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
     put(new THREE.BoxGeometry(160, 0.02, 2.2), M.lawn, [0, 0.052, -25.3], { uv: 0.25, cast: false });
 
     // ============================================================ MERGE
+    k.piece(PIECE.fixed);
     const merged = yield* k.flush();
     geometries.push(...merged);
     yield 0.85;
@@ -619,37 +576,6 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
       cars.push({ obj: group, wheels, dir, x: (i - 1) * 52 + carRand() * 10, speed: 7 + carRand() * 3 });
     }
 
-    // ============================================================ AVATAR
-    const avatarGroup = new THREE.Group();
-    const legL = new THREE.Group();
-    const legR = new THREE.Group();
-    const armL = new THREE.Group();
-    const armR = new THREE.Group();
-    {
-      mesh(rbox(0.34, 0.34, 0.2, 0.06, 2), M.pants, 0, 0.86, 0, avatarGroup);
-      mesh(rbox(0.42, 0.52, 0.24, 0.08, 2), M.shirt, 0, 1.28, 0, avatarGroup);
-      mesh(new THREE.SphereGeometry(0.24, 16, 12), M.shirt, 0, 1.5, 0, avatarGroup).scale.set(1, 0.5, 0.6);
-      mesh(new THREE.SphereGeometry(0.13, 16, 12), M.skin, 0, 1.68, 0, avatarGroup);
-      mesh(new THREE.SphereGeometry(0.135, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), M.hair, 0, 1.69, -0.01, avatarGroup);
-      for (const [grp, sx] of [[legL, -0.09], [legR, 0.09]] as const) {
-        grp.position.set(sx, 0.72, 0);
-        mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.68, 12), M.pants, 0, -0.36, 0, grp);
-        mesh(rbox(0.15, 0.07, 0.26, 0.03, 2), M.shoes, 0, -0.69, 0.05, grp);
-        avatarGroup.add(grp);
-      }
-      for (const [grp, sx] of [[armL, -0.27], [armR, 0.27]] as const) {
-        grp.position.set(sx, 1.5, 0);
-        mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.42, 12), M.shirt, 0, -0.22, 0, grp);
-        mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.26, 12), M.skin, 0, -0.55, 0, grp);
-        avatarGroup.add(grp);
-      }
-    }
-    avatarGroup.visible = false;
-    root.add(avatarGroup);
-    let walkPhase = 0;
-    let walkAmp = 0;
-    const avatar = { group: avatarGroup, setWalk: (v: number) => { walkAmp = v; } };
-
     // ============================================================ SKY, CLOUDS, INTERIOR LIGHT
     const sky = new Sky();
     sky.scale.setScalar(2000);
@@ -736,12 +662,6 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
         const spin = (c.speed * dt) / 0.33;
         for (const w of c.wheels) w.rotation.x += c.dir * spin;
       }
-      walkPhase += dt * (2 + walkAmp * 10);
-      const s = Math.sin(walkPhase * 3) * 0.55 * walkAmp;
-      legL.rotation.x = s;
-      legR.rotation.x = -s;
-      armL.rotation.x = -s * 0.8;
-      armR.rotation.x = s * 0.8;
     };
 
     const dispose = () => {
@@ -753,7 +673,7 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
 
     finished = true;
     yield 1;
-    return { root, roofGroup, colliders: k.colliders, rooms: ROOMS, avatar, floorAt, update, dispose };
+    return { root, roofGroup, colliders: k.colliders, rooms: ROOMS, floorAt, update, dispose };
   } finally {
     if (!finished) {
       // Abandoned mid-build: free whatever exists so far (queued pieces are dropped with the kit).
@@ -763,15 +683,6 @@ function* worldSteps(lite: boolean): Generator<number | void, World> {
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
     }
-  }
-}
-
-/** Synchronous build (the free-roam viewer). `lite` (mobile) skips grass, clouds and traffic. */
-export function buildWorld({ lite = false }: BuildOptions = {}): World {
-  const steps = worldSteps(lite);
-  for (;;) {
-    const r = steps.next();
-    if (r.done) return r.value;
   }
 }
 
@@ -790,8 +701,8 @@ function yieldToMain(): Promise<void> {
 }
 
 /**
- * Same world as buildWorld, built in slices of ~6 ms of work with the main thread yielded between
- * them, so no task blocks input or animation. Rejects with an AbortError when `signal` aborts (all
+ * Builds the world in slices of ~6 ms of work with the main thread yielded between them, so no task
+ * blocks input or animation. `lite` (mobile) skips grass, clouds and traffic. Rejects with an AbortError when `signal` aborts (all
  * partial GPU-side objects are disposed). `onProgress` gets 0..1.
  */
 export async function buildWorldAsync({ lite = false, signal, onProgress }: BuildOptions & { signal?: AbortSignal; onProgress?: (p: number) => void } = {}): Promise<World> {

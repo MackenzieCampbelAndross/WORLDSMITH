@@ -13,10 +13,13 @@ export interface Wind {
 
 /** Adds a gentle height-weighted sway (and a faster leaf flutter) to a foliage material. */
 export function windify(mat: THREE.Material, wind: Wind, amp: number) {
+  // The amount is a uniform, so every foliage material shares one program (each link stalls the GPU process).
+  const uWindAmp = { value: amp };
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = wind.uTime;
     shader.uniforms.uWindDir = wind.uWindDir;
-    shader.vertexShader = "uniform float uTime;\nuniform vec2 uWindDir;\n" + shader.vertexShader.replace(
+    shader.uniforms.uWindAmp = uWindAmp;
+    shader.vertexShader = "uniform float uTime;\nuniform vec2 uWindDir;\nuniform float uWindAmp;\n" + shader.vertexShader.replace(
       "#include <begin_vertex>",
       `#include <begin_vertex>
       {
@@ -24,7 +27,7 @@ export function windify(mat: THREE.Material, wind: Wind, amp: number) {
         float ph = dot(transformed.xz, vec2(0.13, 0.17));
         float sway = sin(uTime * 0.9 + ph) * 0.7 + sin(uTime * 1.7 + ph * 1.9) * 0.3;
         float flutter = sin(uTime * 4.3 + dot(transformed, vec3(3.1, 4.7, 2.3))) * 0.25;
-        vec2 off = uWindDir * (sway + flutter) * ${amp.toFixed(3)} * hgt;
+        vec2 off = uWindDir * (sway + flutter) * uWindAmp * hgt;
         transformed.xz += off;
       }`,
     );
@@ -34,7 +37,7 @@ export function windify(mat: THREE.Material, wind: Wind, amp: number) {
       THREE.ShaderChunk.normal_fragment_begin.replace("normal *= faceDirection;", ""),
     );
   };
-  mat.customProgramCacheKey = () => `wind${amp}`;
+  mat.customProgramCacheKey = () => "wind";
 }
 
 const tmpC = new THREE.Color();

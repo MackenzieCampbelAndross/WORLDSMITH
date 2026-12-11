@@ -227,35 +227,6 @@ export default function DashboardOverviewPage() {
       .sort((a, b) => b.count - a.count);
   }, [projects]);
 
-  // Real Sparkline curves
-  const projectGrowthSparkline = useMemo(() => {
-    if (!projects.length) return null;
-    const values = chronologicalProjects.map((_, i) => i + 1);
-    return generateSmoothSvgCurve(values, 120, 36, 4);
-  }, [projects.length, chronologicalProjects]);
-
-  const deliverySparkline = useMemo(() => {
-    if (!projects.length) return null;
-    let deliveredCount = 0;
-    const values = chronologicalProjects.map((p) => {
-      if (isDeliveredStatus(p.status)) deliveredCount += 1;
-      return deliveredCount;
-    });
-    return generateSmoothSvgCurve(values, 120, 36, 4);
-  }, [projects.length, chronologicalProjects]);
-
-  const areaSparkline = useMemo(() => {
-    if (!projects.length) return null;
-    let cumulativeArea = 0;
-    const values = chronologicalProjects.map((p) => {
-      if (p.planWidthMeters && p.planLengthMeters) {
-        cumulativeArea += p.planWidthMeters * p.planLengthMeters;
-      }
-      return cumulativeArea;
-    });
-    return generateSmoothSvgCurve(values, 120, 36, 4);
-  }, [projects.length, chronologicalProjects]);
-
   // Real Velocity timeline trajectory points
   const timelineVelocityData = useMemo(() => {
     if (!projects.length) return null;
@@ -383,7 +354,9 @@ export default function DashboardOverviewPage() {
 
   // SVG Concentric Arc parameters
   const circumference = 2 * Math.PI * 52;
-  let accumulatedAngle = 0;
+  const segmentOffsets = stageCounts.map(
+    (_, i) => (stageCounts.slice(0, i).reduce((sum, st) => sum + st.count, 0) / (pipelineTotal || 1)) * circumference,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -634,8 +607,7 @@ export default function DashboardOverviewPage() {
                       if (!stage.count || pipelineTotal === 0) return null;
                       const segmentLength = (stage.count / pipelineTotal) * circumference;
                       const strokeDasharray = `${segmentLength} ${circumference - segmentLength}`;
-                      const strokeDashoffset = -accumulatedAngle;
-                      accumulatedAngle += segmentLength;
+                      const strokeDashoffset = -segmentOffsets[idx];
                       const isHovered = hoveredStage === idx;
 
                       return (

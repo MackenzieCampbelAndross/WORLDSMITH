@@ -131,14 +131,14 @@ export const Contact: React.FC = () => {
   const formRef = useRef<HTMLFormElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
 
-  // V6 outline word: rises 40 px and brightens from 0.2 as the band scrolls in (spec §2.9).
+  // Outline word: rises 40 px and brightens from 0.2 as the band scrolls in.
   const { scrollYProgress } = useScroll({ target: bandRef, offset: ["start end", "center center"] });
   const wordOpacity = useTransform(scrollYProgress, [0, 1], [0.2, 1]);
   const wordY = useTransform(scrollYProgress, [0, 1], [40, 0]);
 
   const sending = status === "sending";
 
-  // Activity hides the page without unmounting it: come back to a fresh form, not the thank-you (spec §5.2).
+  // Activity hides the page without unmounting it: come back to a fresh form, not the thank-you.
   useLayoutEffect(() => () => setStatus((current) => (current === "success" ? "idle" : current)), []);
 
   useEffect(() => {
@@ -259,7 +259,7 @@ export const Contact: React.FC = () => {
 
   return (
     <section id="contact" aria-labelledby="contact-section-heading" className="relative font-body">
-      {/* Top band: V6 giant outline word over the dimmed cantilever still. */}
+      {/* Top band: giant outline word over the dimmed cantilever still. */}
       <div
         ref={bandRef}
         data-tone="dark"
@@ -270,8 +270,11 @@ export const Contact: React.FC = () => {
           alt={CONTACT.image.alt}
           fill
           sizes="100vw"
-          className="-z-10 object-cover brightness-[0.45] saturate-[0.85]"
+          // A dimmed backdrop upscaled about 2.5x on wide screens: bilinear is enough, and cheaper to raster than bicubic.
+          className="-z-10 object-cover [image-rendering:-webkit-optimize-contrast]"
         />
+        {/* Dimmed by an overlay, not a CSS filter: a filtered image re-runs its filter graph on every raster. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/55" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(11,16,13,0.55)_100%)]"
@@ -286,7 +289,7 @@ export const Contact: React.FC = () => {
           <motion.p
             aria-hidden="true"
             style={{ opacity: reduced ? 1 : wordOpacity }}
-            className="select-none font-cormorant text-[28vw] font-semibold leading-[0.9] tracking-[-0.01em] text-transparent [-webkit-text-stroke:1.5px_var(--color-signal)] [filter:drop-shadow(0_0_24px_rgba(159,232,196,0.35))] will-change-[opacity] desk:text-[16vw]"
+            className="select-none font-cormorant text-[28vw] font-semibold leading-[0.9] tracking-[-0.01em] text-transparent [-webkit-text-stroke:1.5px_var(--color-signal)] will-change-[opacity] desk:text-[16vw]"
           >
             {CONTACT.word}
           </motion.p>
@@ -297,7 +300,7 @@ export const Contact: React.FC = () => {
 
       </div>
 
-      {/* Form band: V5 poster heading left, pill form right, on paper. */}
+      {/* Form band: poster heading left, pill form right, on paper. */}
       <div
         data-tone="light"
         className="bg-paper px-[var(--gutter)] py-[var(--section-pad)] text-ink selection:bg-forest selection:text-paper"

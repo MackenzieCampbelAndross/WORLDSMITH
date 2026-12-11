@@ -56,16 +56,6 @@ export default function DeliverablesPage() {
 
   const covers = useSignedUrls(delivered.map((project) => project.coverPath));
 
-  // Compute total area delivered
-  const totalDeliveredAreaM2 = useMemo(() => {
-    return delivered.reduce((acc, p) => {
-      if (p.planWidthMeters && p.planLengthMeters) {
-        return acc + p.planWidthMeters * p.planLengthMeters;
-      }
-      return acc;
-    }, 0);
-  }, [delivered]);
-
   // Filtered deliverables by search
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

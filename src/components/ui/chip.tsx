@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-/** 26 px tag (spec §3.5): translucent dark or light, or the signal accent with ink text. */
+/** 26 px tag: translucent dark or light, or the signal accent with ink text. */
 export type ChipProps = { variant?: "dark" | "light" | "signal" } & HTMLAttributes<HTMLSpanElement>;
 
 const SKIN = {

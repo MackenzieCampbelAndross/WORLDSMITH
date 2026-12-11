@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 
 /**
- * Compass (spec §2.3, V3): 44 px ring with a two-tone rhombus needle. The caller writes
+ * Compass: 44 px ring with a two-tone rhombus needle. The caller writes
  * `rotateX(pitch·0.6deg) rotateZ(heading)` to `needle` in the render loop.
  */
 export function Compass({ needle, className = "" }: { needle: Ref<HTMLDivElement>; className?: string }) {

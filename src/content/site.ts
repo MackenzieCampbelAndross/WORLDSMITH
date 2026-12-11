@@ -1,4 +1,4 @@
-// Shell copy: nav, loader, skip links (spec §2.0, §2.1, §3.5).
+// Shell copy: nav, loader, skip links.
 
 export const BRAND = "CRESTION LABS";
 

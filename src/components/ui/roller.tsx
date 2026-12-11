@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { animate, cubicBezier, utils, type JSAnimation } from "animejs";
 
-/** Slot-roll text (spec §3.5, V4): each changed character rolls out and the new one rolls in. */
+/** Slot-roll text: each changed character rolls out and the new one rolls in. */
 export type RollerProps = { value: string; className?: string };
 
 const EASE = cubicBezier(0.2, 0.8, 0.2, 1);

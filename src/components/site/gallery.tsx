@@ -30,7 +30,7 @@ function pick(p: number, cur: number) {
   return Math.min(Math.max(i, 0), N - 1);
 }
 
-/** §2.7 Worlds: V6 pinned "scroll to pan" gallery with snap and window parallax. */
+/** Worlds: pinned "scroll to pan" gallery with snap and window parallax. */
 export function Gallery() {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -98,7 +98,7 @@ export function Gallery() {
       <section ref={track} data-tone="dark" aria-label={GALLERY.heading.join(" ")} className="relative bg-ink text-paper desk:motion-safe:h-[500vh]">
         <a
           href="#delivery"
-          className="sr-only z-20 rounded-full bg-paper font-body text-[13px] font-semibold text-ink focus:not-sr-only focus:absolute focus:left-(--gutter) focus:top-20 focus:px-4 focus:py-2 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-paper"
+          className="sr-only z-20 rounded-full bg-paper font-body text-[13px] font-semibold text-ink focus:not-sr-only focus:absolute focus:left-(--gutter) focus:top-20 focus:flex focus:min-h-11 focus:items-center focus:px-4 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-paper"
         >
           {SKIP}
         </a>
@@ -135,7 +135,7 @@ export function Gallery() {
                 aria-label={panel.eyebrow}
                 aria-current={i === cur ? "true" : undefined}
                 onClick={() => go(i)}
-                className="group grid size-8 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-paper"
+                className="group grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-paper"
               >
                 <span
                   className={`w-1.5 rounded-full bg-paper transition-[height,opacity] duration-300 ease-expo ${

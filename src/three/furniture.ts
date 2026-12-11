@@ -1,13 +1,18 @@
-// Furniture and fittings for the villa, built from rounded boxes and turned profiles. Every builder
+// Furniture and fittings for the tour world, built from rounded boxes and turned profiles. Every builder
 // works in the kit's current local frame (floor at FLOOR) and queues pieces for the static merge.
 import * as THREE from "three";
 import type { Kit } from "./kit";
 import type { Materials } from "./materials";
 import { lathe, rbox, soft, spline, taperTube } from "./shapes";
 
-/** Interior finished floor level. */
-export const FLOOR = 0.27;
-export const WALL_H = 4.0;
+import { FLOOR, WALL_H } from "./plan";
+
+export { FLOOR, WALL_H } from "./plan";
+
+/** Underside of the ceiling panels world.ts hangs in the living, dining, foyer/hall, master, bed 3 and bed 2 (WALL_H - 0.02 - 0.03). */
+export const CEIL_PANEL = WALL_H - 0.05;
+/** Curtain plane to wall face: callers place a panel this far in front of the wall. */
+export const CURTAIN_GAP = 0.06;
 
 export type Facing = "-x" | "+x" | "-z" | "+z";
 /** Rotation that turns a piece built with its back to local −z so its back faces `back`. */
@@ -58,11 +63,11 @@ export function createFurniture(k: Kit, M: Materials) {
     for (let i = 0; i < n; i++) {
       const x = -w / 2 + arm + cw * (i + 0.5);
       put(pillow(cw - 0.012, 0.15, sd, 0.12), fabric, [x, y0 + 0.16 + 0.075, -d / 2 + back + sd / 2], { uv: W });
-      put(pillow(cw - 0.02, 0.17, 0.44, 0.18), fabric, [x, y0 + 0.31 + 0.22, -d / 2 + back + 0.07], { r: [-Math.PI / 2 + 0.16, 0, 0], uv: W });
+      put(pillow(cw - 0.02, 0.17, 0.44, 0.18), fabric, [x, y0 + 0.31 + 0.22, -d / 2 + back + 0.12], { r: [-Math.PI / 2 - 0.16, 0, 0], uv: W });
     }
     (o.accent ?? []).forEach((mat, i, all) => {
       const x = (i - (all.length - 1) / 2) * Math.min(0.55, (w - 2 * arm) / all.length);
-      put(pillow(0.44, 0.13, 0.44, 0.3), mat, [x, y0 + 0.31 + 0.24, -d / 2 + back + 0.2], { r: [-Math.PI / 2 + 0.3, (i % 2 ? 1 : -1) * 0.12, 0], uv: W });
+      put(pillow(0.44, 0.13, 0.44, 0.3), mat, [x, y0 + 0.31 + 0.22, -d / 2 + back + 0.3], { r: [-Math.PI / 2 - 0.3, (i % 2 ? 1 : -1) * 0.12, 0], uv: W });
     });
     k.collide(w, 0.8, d, 0, FLOOR + 0.4, 0);
   };
@@ -80,6 +85,7 @@ export function createFurniture(k: Kit, M: Materials) {
     for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + (p.getX(i) / 0.22) ** 2 * 0.05);
     g.computeVertexNormals();
     put(g, M.oak, [0, FLOOR + h + 0.36, -0.22], { r: [-0.1, 0, 0], uv: G });
+    k.collide(0.46, 0.9, 0.48, 0, FLOOR + 0.45, -0.01);
   };
 
   // ---------------------------------------------------------------- tables and storage
@@ -148,11 +154,11 @@ export function createFurniture(k: Kit, M: Materials) {
     put(soft(w + 0.1, 0.1, 0.26, 0.15, 0.7, 0.7, 32, 16), M.linen, [0, top + 0.07, l / 2 - ld + 0.12], { uv: W });
     put(soft(w + 0.12, 0.36, 0.55, 0.1, 0.2, 0.25, 32, 20), o.throwMat, [0, top + 0.07 - 0.18, l / 2 - 0.36], { uv: W });
     // sleeping pillows against the headboard, scatter cushions in front
-    for (const sx of [-1, 1]) put(pillow(w * 0.42, 0.15, 0.5, 0.35), M.linen, [sx * w * 0.235, top + 0.12, -l / 2 + 0.3], { r: [-0.5, 0, 0], uv: W });
+    for (const sx of [-1, 1]) put(pillow(w * 0.42, 0.15, 0.5, 0.35), M.linen, [sx * w * 0.235, top + 0.25, -l / 2 + 0.16], { r: [Math.PI / 2 - 0.35, 0, 0], uv: W });
     o.accent.forEach((mat, i, all) => {
-      const x = (i - (all.length - 1) / 2) * 0.48;
+      const x = (i - (all.length - 1) / 2) * 0.52;
       const lumbar = all.length === 3 && i === 1;
-      put(lumbar ? pillow(0.56, 0.12, 0.3, 0.3) : pillow(0.44, 0.13, 0.44, 0.3), mat, [x, top + (lumbar ? 0.16 : 0.22), -l / 2 + (lumbar ? 0.62 : 0.52)], { r: [-Math.PI / 2 + 0.35, 0, 0], uv: W });
+      put(lumbar ? pillow(0.56, 0.12, 0.3, 0.3) : pillow(0.44, 0.13, 0.44, 0.3), mat, [x, top + (lumbar ? 0.15 : 0.22), -l / 2 + (lumbar ? 0.34 : 0.32)], { r: [Math.PI / 2 - 0.35, 0, 0], uv: W });
     });
     // channel-tufted headboard on a walnut backing board
     const hw = w + 0.24;
@@ -167,33 +173,41 @@ export function createFurniture(k: Kit, M: Materials) {
   // ---------------------------------------------------------------- lighting
   const tableLamp = (h = 0.5) => {
     put(lathe(spline([[0.0, 0], [0.07, 0.005], [0.1, 0.08], [0.085, 0.19], [0.03, 0.27], [0.022, 0.3]], R(10)), R(24)), M.ceramic, [0, 0, 0]);
-    put(new THREE.CylinderGeometry(0.008, 0.008, h * 0.25, 8), M.brass, [0, 0.3 + h * 0.12, 0]);
+    put(new THREE.CylinderGeometry(0.008, 0.008, h - 0.11, 8), M.brass, [0, 0.3 + (h - 0.11) / 2, 0]);
+    for (const a of [0, Math.PI / 2]) put(new THREE.BoxGeometry(0.26, 0.006, 0.006), M.brass, [0, h + 0.19, 0], { r: [0, a, 0] });
     put(lathe([[0.17, 0], [0.13, 0.22]], R(32)), M.shade, [0, h - 0.02, 0], { cast: false });
   };
 
   const floorLamp = () => {
     put(lathe([[0, 0], [0.17, 0], [0.175, 0.012], [0.16, 0.03], [0, 0.035]], R(28)), M.black, [0, FLOOR, 0]);
-    put(new THREE.CylinderGeometry(0.011, 0.011, 1.55, 10), M.brass, [0, FLOOR + 0.8, 0]);
+    put(new THREE.CylinderGeometry(0.011, 0.011, 1.71, 10), M.brass, [0, FLOOR + 0.025 + 1.71 / 2, 0]);
+    for (const a of [0, Math.PI / 2]) put(new THREE.BoxGeometry(0.4, 0.006, 0.006), M.brass, [0, FLOOR + 1.73, 0], { r: [0, a, 0] });
     put(lathe([[0.24, 0], [0.2, 0.32]], R(32)), M.shade, [0, FLOOR + 1.42, 0], { cast: false });
   };
 
-  /** Flush ceiling dome (roof group: hidden in the dollhouse views). */
-  const ceilingLamp = (x: number, z: number, r = 0.18) => {
-    put(lathe([[0.06, 0], [0.065, 0.04]], R(20)), M.paint, [x, WALL_H - 0.04, z], { roof: true, cast: false });
-    put(lathe(spline([[0.004, 0], [r * 0.6, r * 0.06], [r * 0.92, r * 0.32], [r, r * 0.62]], 8), R(32)), M.shade, [x, WALL_H - 0.1 - r * 0.62, z], { roof: true, cast: false });
-    put(new THREE.CylinderGeometry(0.004, 0.004, 0.06, 6), M.brass, [x, WALL_H - 0.07, z], { roof: true, cast: false });
+  /**
+   * Flush ceiling dome (roof group: hidden in the dollhouse views).
+   * `ceil`: underside of the ceiling over (x, z): CEIL_PANEL in rooms with a ceiling panel (world.ts), WALL_H elsewhere.
+   */
+  const ceilingLamp = (x: number, z: number, r = 0.18, ceil = CEIL_PANEL) => {
+    put(lathe([[0.06, 0], [0.065, 0.04]], R(20)), M.paint, [x, ceil - 0.04, z], { roof: true, cast: false });
+    put(lathe(spline([[0, 0], [r * 0.6, r * 0.06], [r * 0.92, r * 0.32], [r, r * 0.62]], 8), R(32)), M.shade, [x, ceil - 0.1 - r * 0.62, z], { roof: true, cast: false });
+    const stem = 0.06 + r * 0.62; // canopy to the bowl's base: the bowl hangs on it
+    put(new THREE.CylinderGeometry(0.004, 0.004, stem, 6), M.brass, [x, ceil - 0.04 - stem / 2, z], { roof: true, cast: false });
   };
 
-  const downlight = (x: number, z: number) => {
-    put(tpl("dlTrim", () => lathe([[0.04, 0], [0.085, 0], [0.085, 0.008], [0.06, 0.012]], R(20))), M.black, [x, WALL_H - 0.012, z], { roof: true, cast: false, receive: false });
-    put(tpl("dlLens", () => new THREE.CircleGeometry(0.058, R(20)).rotateX(Math.PI / 2)), M.lampWarm, [x, WALL_H - 0.008, z], { roof: true, cast: false, receive: false });
+  const downlight = (x: number, z: number, ceil = CEIL_PANEL) => {
+    put(tpl("dlTrim", () => lathe([[0.04, 0], [0.085, 0], [0.085, 0.008], [0.06, 0.012]], R(20))), M.black, [x, ceil - 0.012, z], { roof: true, cast: false, receive: false });
+    put(tpl("dlLens", () => new THREE.CircleGeometry(0.058, R(20)).rotateX(Math.PI / 2)), M.lampWarm, [x, ceil - 0.008, z], { roof: true, cast: false, receive: false });
   };
 
   const pendant = (x: number, z: number, drop: number) => {
-    put(new THREE.CylinderGeometry(0.004, 0.004, drop, 6), M.black, [x, WALL_H - drop / 2, z], { roof: true, cast: false });
+    put(new THREE.CylinderGeometry(0.004, 0.004, drop - 0.05, 6), M.black, [x, CEIL_PANEL - (drop - 0.05) / 2, z], { roof: true, cast: false });
+    put(new THREE.CylinderGeometry(0.05, 0.05, 0.02, R(16)), M.black, [x, CEIL_PANEL - 0.01, z], { roof: true, cast: false }); // canopy
     const y = WALL_H - drop - 0.2;
     put(lathe(spline([[0.02, 0.2], [0.05, 0.19], [0.13, 0.1], [0.19, 0.0]], 10), R(36)), M.brass, [x, y, z], { roof: true });
     put(tpl("bulb", () => new THREE.SphereGeometry(0.045, R(16), R(10))), M.lampWarm, [x, y + 0.02, z], { roof: true, cast: false });
+    put(new THREE.CylinderGeometry(0.022, 0.022, 0.04, R(12)), M.brass, [x, y + 0.2, z], { roof: true });
   };
 
   // ---------------------------------------------------------------- textiles
@@ -205,7 +219,9 @@ export function createFurniture(k: Kit, M: Materials) {
     for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(((p.getX(i) + len / 2) / len) * folds * Math.PI * 2) * 0.035);
     g.computeVertexNormals();
     put(g, mat, [0, FLOOR + 0.02 + h / 2, 0], { uv: W });
-    put(new THREE.CylinderGeometry(0.012, 0.012, len + 0.2, 10), M.brass, [0, FLOOR + h + 0.06, 0], { r: [0, 0, Math.PI / 2] });
+    const ry = FLOOR + 0.02 + h; // rod through the top hem
+    put(new THREE.CylinderGeometry(0.012, 0.012, len + 0.2, 10), M.brass, [0, ry, 0], { r: [0, 0, Math.PI / 2] });
+    for (const sx of [-1, 1]) put(new THREE.CylinderGeometry(0.008, 0.008, CURTAIN_GAP, 8), M.brass, [sx * (len / 2 + 0.05), ry, -CURTAIN_GAP / 2], { r: [Math.PI / 2, 0, 0] });
   };
 
   const rug = (w: number, d: number, mat: THREE.Material = M.rug) => {

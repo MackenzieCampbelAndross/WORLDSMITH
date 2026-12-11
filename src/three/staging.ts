@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 /**
  * Light staging for the buyer tour. The architecture, furniture and dressing all come from
- * buildWorld(); this adds the tour's practical lights and soft contact shadows under furniture
+ * the world build; this adds the tour's practical lights and soft contact shadows under furniture
  * (the only grounding lite gets, since it renders without shadow maps).
  */
 export function addTourStaging(root: THREE.Group): () => void {

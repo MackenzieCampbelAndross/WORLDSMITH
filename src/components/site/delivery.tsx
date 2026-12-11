@@ -12,11 +12,11 @@ import { useLanding } from "./context";
 
 const COLUMN = { hidden: {}, shown: { transition: { staggerChildren: 0.06 } } };
 
-/** §2.8 Delivery: copy and specs on the left, the shared link as a 3D browser card on the right. */
+/** Delivery: copy and specs on the left, the shared link as a 3D browser card on the right. */
 export function Delivery() {
   const { reduced } = useLanding();
   const section = useRef<HTMLElement>(null);
-  // The card drifts 120 px up across the section while the copy scrolls 1:1 (V6 ~1.3x depth).
+  // The card drifts 120 px up across the section while the copy scrolls 1:1 (~1.3x depth).
   const { scrollYProgress } = useScroll({ target: section, offset: ["start end", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], [60, -60]);
   const item = {

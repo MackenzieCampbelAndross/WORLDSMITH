@@ -1,7 +1,9 @@
-// Explore engine (spec §2.3, §4.2): the live world on a scroll-driven camera rail. Owns the scene, camera,
-// light rig, post chain, clay override, runtime snapshots and the per-frame projection of pins/eye hotspots.
-// Load only through import(): three stays lazy. The CPU side (world build, staging, static batching, shadow
-// proxies) is assembled ahead of time in idle slices by prewarm(); createTour() only adds GPU work.
+// The landing's one WebGL engine: the hero's brick build and the Explore tour in one stage,
+// scene and camera. The bricks lay Casa Verdant on a drawn plan, flatten to the clay model and hand over, on the same
+// frame and pose, to the live world, whose colour, light and garden then come in as the camera starts its rail. Owns
+// the light rig, post chain, reveal uniforms, runtime snapshots and the per-frame projection of pins/eye hotspots.
+// Load only through import(): three stays lazy. The world's CPU side (build, staging, static batching, shadow proxies)
+// is assembled in idle slices by prewarm(); createTour() adds the GPU work.
 import * as THREE from "three";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -16,7 +18,10 @@ import { buildWorldAsync, ROOMS, SUN_DIRECTION, type World } from "./world";
 import { addTourStaging } from "./staging";
 import { TOUR_VIEWS } from "./views";
 import { createRail, ROOF_Y } from "./path";
-import { STOPS, TOUR, dwellAt, stopAt } from "@/content/rooms";
+import { BAND, CLAY_R_FN, createBrickLayer, type BrickLayer } from "./bricks";
+import { CLAY, CLAY_GROUND, fit as planFit, fov as planFov } from "./plan";
+import { STOP_PART, STOPS, TOUR, dwellAt, stopAt, stopStart } from "@/content/rooms";
+import { BUILD, HERO_P } from "@/content/hero";
 import { damp, RATE } from "@/lib/ease";
 
 export interface TourFrame {
@@ -41,36 +46,65 @@ export interface Shots {
   rooms: string[];
 }
 
+/** Brick count and the landed count at build progress e (HUD counter). */
+export interface BrickInfo {
+  total: number;
+  laid: (e: number) => number;
+}
+
 export interface TourOptions {
   container: HTMLElement;
   lite: boolean;
   reduced: boolean;
   onFrame: (f: TourFrame) => void;
-  /** A cut (clay→materials, or a reduced-motion jump) lands in 140 ms: flash the paper veil now. */
+  /** Start the world at once and hold the loader for it (up to BOOT_WAIT); Save-Data / 2g pass false. */
+  eager: boolean;
+  /** The brick build is on screen (and, eager, the world is ready or BOOT_WAIT ran out): the loader waits for it. */
+  onBricks: (info: BrickInfo) => void;
+  /** The world is linked and uploaded: the build can hand over to it. */
+  onLive: () => void;
+  /** Reduced motion: a cut lands in 140 ms, flash the paper veil now. */
   onVeil: () => void;
   onLost: () => void;
   onRestored: () => void;
 }
 
+/** Page scroll positions (px): the build runs over h0..h1 (hero), the tour over t0..t1 (Explore). */
+export interface Track {
+  h0: number;
+  h1: number;
+  t0: number;
+  t1: number;
+}
+
 export interface Tour {
-  /** Raw pinned scroll progress; the camera follows at RATE.camera. */
-  setTarget: (q: number) => void;
-  /** Renders the minimap and room stills, one per few frames, encoded off the main thread. */
+  /** Page scroll (px). The camera follows it on one critically damped spring, build and tour alike. */
+  setScroll: (y: number) => void;
+  setTrack: (t: Track) => void;
+  /** Autoplayed share of the build (0..BUILD.intro.to). */
+  setIntro: (i: number) => void;
+  /** Bricks released at or before e `cut` land at progress `at` or later (when the intro stops). */
+  land: (cut: number, at: number) => void;
+  /** Starts the world: CPU assembly, then links and uploads in scroll lulls. Idempotent. */
+  warm: () => void;
+  /** Renders the minimap and room stills, one per few frames, encoded off the main thread (after the world is up). */
   shots: () => Promise<Shots>;
   /** Parked: no frames (another engine has the screen), GPU state kept so resuming costs nothing. */
   park: (on: boolean) => void;
+  /**
+   * Draws the view at page scroll `at` (default: the last setScroll, settled) into a 2D canvas, held on screen while
+   * a disposed engine rebuilds.
+   */
+  snapshot: (into: HTMLCanvasElement, at?: number) => boolean;
   dispose: () => void;
 }
 
 const PAPER = 0xecece2;
-const CLAY = 0xf2f0ec;
 const HAZE = 0xd8c3a4;
-const VEIL_S = 0.14; // cut lands at the veil's peak
+const VEIL_S = 0.14; // reduced motion: the cut lands at the veil's peak
 /** Phone portrait interiors: vertical lens (degrees) and downward view shift (fraction of the height). */
-const PORTRAIT = { fov: 80, lift: 0.17 };
-// Clay is lit like a studio model: high sun, short soft shadows. The walkthrough keeps the golden-hour sun.
-const CLAY_SUN = new THREE.Vector3(-0.32, 0.88, -0.34).normalize();
-// Minimap view: world z runs across, world x up (spec: 200×124 tile).
+const PORTRAIT = { fov: 80, lift: 0.05 };
+// Minimap view: world z runs across, world x up (200×124 tile).
 const MAP = { z0: -12.8, z1: 10.2, x: 7.13 };
 const MAP_W = 400;
 const MAP_H = 248;
@@ -99,9 +133,9 @@ const slice = (signal: AbortSignal) =>
     else setTimeout(go, 0);
   });
 
-/** Reduced motion: discrete stops (spec §2.3). */
+/** Reduced motion: discrete stops; the first is the clay model on the opening pose. */
 function snap(q: number) {
-  if (q < TOUR.swap) return 0;
+  if (q < TOUR.pins) return 0;
   if (q < TOUR.walk) return (TOUR.pins + TOUR.dive) / 2;
   const s = stopAt(q);
   return s ? dwellAt(s.i) : 0.98;
@@ -129,7 +163,7 @@ function untone(target: THREE.Color, exposure: number, out: THREE.Color) {
 }
 
 /**
- * Final pass (desktop): AO multiply, ACES, sRGB, then the grade BuyerTourViewer shipped with as a CSS filter
+ * Final pass (desktop): AO multiply, ACES, sRGB, then a CSS-filter-style grade
  * (contrast 1.07, saturate 1.06) and a ±0.5 LSB dither so fog and sky gradients never band.
  */
 const FINISH = {
@@ -215,7 +249,6 @@ async function assemble(lite: boolean, signal: AbortSignal, onProgress: (p: numb
     world = await buildWorldAsync({ lite, signal, onProgress: (p) => onProgress(p * 0.7) });
     onProgress(0.7);
     await slice(signal);
-    world.avatar.group.visible = false;
     unstage = addTourStaging(world.root);
     // The practical lamps (world + staging) would put eleven point lights into every shader; the tour lights
     // rooms with its own rig instead.
@@ -332,7 +365,7 @@ function movers(root: THREE.Group, tick: () => void) {
 }
 
 /**
- * Static batching (spec §4.2 draw-call budget): merges every mesh that never moves into one mesh per
+ * Static batching: merges every mesh that never moves into one mesh per
  * material and role (roof, clay-hidden exterior, the rest). What moves is found by ticking the world
  * once and diffing transforms, so world.ts keeps its own structure. Returns the merged geometries.
  */
@@ -350,7 +383,9 @@ async function batch(root: THREE.Group, roof: THREE.Group, exterior: THREE.Objec
       if (p === roof) inRoof = true;
     }
     const g = m.geometry;
-    const key = [m.material.uuid, +m.castShadow, +m.receiveShadow, inRoof ? "roof" : ext.has(o) ? "ext" : "in", Object.keys(g.attributes).sort().join(), !!g.index].join("|");
+    // Meshes without kit anchors merge with kit meshes (they get fixed anchors), so anchors cost no draw calls.
+    const attrs = new Set(Object.keys(g.attributes)).add("aAnchor");
+    const key = [m.material.uuid, +m.castShadow, +m.receiveShadow, inRoof ? "roof" : ext.has(o) ? "ext" : "in", [...attrs].sort().join(), !!g.index].join("|");
     const list = buckets.get(key);
     if (list) list.push(m);
     else buckets.set(key, [m]);
@@ -361,7 +396,11 @@ async function batch(root: THREE.Group, roof: THREE.Group, exterior: THREE.Objec
   try {
     for (const [key, list] of buckets) {
       if (list.length < 2) continue;
-      const parts = list.map((m) => m.geometry.clone().applyMatrix4(m.matrixWorld));
+      const parts = list.map((m) => {
+        const g = m.geometry.clone().applyMatrix4(m.matrixWorld);
+        if (!g.attributes.aAnchor) g.setAttribute("aAnchor", new THREE.BufferAttribute(new Int16Array(g.attributes.position.count * 4), 4));
+        return g;
+      });
       const geometry = mergeGeometries(parts, false);
       parts.forEach((g) => g.dispose());
       if (!geometry) continue;
@@ -423,6 +462,11 @@ async function proxies(root: THREE.Group, roof: THREE.Group, ext: Set<THREE.Obje
     else for (let i = 0; i < pos.count; i++) arr.set([pos.getX(i), pos.getY(i), pos.getZ(i)], i * 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+    // Pieces keep their anchors (world space, as the merged kit meshes are), so their shadows drop and grow with them.
+    if (!key.startsWith("roof")) {
+      const an = src.attributes.aAnchor;
+      g.setAttribute("aAnchor", new THREE.BufferAttribute(an ? (an.array as Int16Array).slice(0, pos.count * 4) : new Int16Array(pos.count * 4), 4));
+    }
     if (src.index) g.setIndex(src.index.clone());
     g.applyMatrix4(mesh.matrixWorld);
     const list = groups.get(key);
@@ -454,68 +498,251 @@ async function proxies(root: THREE.Group, roof: THREE.Group, ext: Set<THREE.Obje
   return out;
 }
 
-// ---------------------------------------------------------------- GPU engine
+// ---------------------------------------------------------------- Clay → colour reveal
 
 /**
- * Builds the tour into a new stage from a prewarmed (or freshly assembled) world. Reports up to 0.75
- * while the world assembles and 1 once every shader is compiled (the caller owns the first 40 %:
- * the chunk import). Null when WebGL is unavailable or aborted.
+ * Shared reveal uniforms: clay weight (1 clay, 0 colour; scales the front's clay band), the reveal front's radius
+ * from the house centre (m), the sky's clay weight and its clay colour.
  */
-export async function createTour(opts: TourOptions, onProgress: (p: number) => void, signal: AbortSignal): Promise<Tour | null> {
+interface Reveal {
+  clay: { value: number };
+  front: { value: number };
+  sky: { value: number };
+  paper: { value: THREE.Color };
+}
+
+const glslColor = (hex: number) => {
+  const c = new THREE.Color(hex);
+  return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`;
+};
+/** Clay by height: the ground keeps the build's table tone, the house standing on it the plaster. */
+const CLAY_AT = `mix(${glslColor(CLAY_GROUND)}, ${glslColor(CLAY)}, smoothstep(0.0, 0.15, vClayP.y))`;
+/** The garden and street grow in table tone (not as white shapes) until colour reaches them. */
+const CLAY_EXT_AT = glslColor(CLAY_GROUND);
+
+/** Front radius (m) at reveal weight c: colour starts at the house centre at once, the house is in by c ≈ 0.35, the street by 0.75. */
+const frontAt = (c: number) => (c >= 1 ? 1e5 : -1.5 + 60 * c + 400 * c ** 6); // -1.5: clayR wobbles that far below 0
+
+
+// Kit pieces carry aAnchor (kit.ts: xyz cm, w PIECE kind). As the wavy radial front passes a piece's anchor, furniture
+// drops in from above with a short settle and garden pieces grow from their base. Unanchored garden geometry (grass
+// instances, merged ground pieces) grows per instance or per vertex.
+const PIECE_DECL = /* glsl */ `
+  attribute vec4 aAnchor;
+  uniform float uFront;
+  uniform float uExt;
+  ${CLAY_R_FN}
+  #ifdef CLAY_R
+  varying vec3 vClayP;
+  #endif`;
+const PIECE_VERTEX = /* glsl */ `
+  vec4 mvPosition = vec4( transformed, 1.0 );
+  #ifdef USE_BATCHING
+  mvPosition = batchingMatrix * mvPosition;
+  #endif
+  #ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+  #endif
+  mvPosition = modelMatrix * mvPosition;
+  #ifdef CLAY_R
+  vClayP = mvPosition.xyz;
+  #endif
+  if (aAnchor.w > 0.5) {
+    vec3 a = aAnchor.xyz * 0.01;
+    float ra = clayR(a.xz);
+    if (aAnchor.w < 1.5) {
+      // Drop: falls 1.6 m (gravity), lands, one small squash-and-hop; scaled up from nothing as it starts.
+      float h = fract(sin(dot(a.xz, vec2(12.9898, 78.233))) * 43758.5453);
+      float t = clamp((uFront - ra - 2.5 * h - 3.0 * clamp(a.y, 0.0, 1.5)) / 7.0, 0.0, 1.0);
+      float u = min(t / 0.7, 1.0);
+      float s = clamp((t - 0.7) / 0.3, 0.0, 1.0);
+      float hop = sin(3.14159 * s) * (1.0 - s);
+      float k = smoothstep(0.0, 0.3, t);
+      mvPosition.xyz = a + (mvPosition.xyz - a) * vec3(k, k * (1.0 - 0.14 * hop), k);
+      mvPosition.y += 1.6 * (1.0 - u * u) + 0.06 * hop;
+    } else {
+      float g = smoothstep(0.0, 1.0, clamp((uFront - ra) / 5.0, 0.0, 1.0));
+      mvPosition.xyz = a + (mvPosition.xyz - a) * g;
+    }
+  }
+  else if (uExt > 0.5) {
+    #ifdef USE_INSTANCING
+    vec3 o = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    float g = smoothstep(0.0, 1.0, clamp((uFront - clayR(o.xz)) / 5.0, 0.0, 1.0));
+    mvPosition.xyz = o + (mvPosition.xyz - o) * g;
+    #else
+    float g = smoothstep(0.0, 1.0, clamp((uFront - clayR(mvPosition.xz)) / 5.0, 0.0, 1.0));
+    mvPosition.y = mvPosition.y * g - 0.25 * (1.0 - g);
+    #endif
+  }
+  mvPosition = viewMatrix * mvPosition;
+  gl_Position = projectionMatrix * mvPosition;`;
+/** Geometry without aAnchor (world.ts's own meshes, the ground) reads as fixed. */
+const NO_ANCHOR = { aAnchor: [0, 0, 0, 0] };
+
+/** House or garden (garden: unanchored geometry grows too) is a per-material uniform, so both share one program. */
+const pieceVertex = (s: THREE.WebGLProgramParametersWithUniforms, R: Reveal, ext: boolean, defines: string) => {
+  s.uniforms.uFront = R.front;
+  s.uniforms.uExt = { value: ext ? 1 : 0 };
+  s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${defines}${PIECE_DECL}`).replace("#include <project_vertex>", PIECE_VERTEX);
+};
+
+/**
+ * Patches a world material (once, before its first compile) for the reveal: behind the front it mixes from the clay
+ * model (albedo, roughness, metalness, normal detail, emission and sheen; glass opaque) to its own colour, and its
+ * pieces drop in / grow (ext: unanchored garden geometry grows too). Chains the material's own hook (wind, lawn,
+ * glass) and extends its program key. House, garden and kept finishes differ by uniforms only: one program each.
+ */
+function clayify(mat: THREE.Material, R: Reveal, ext: boolean) {
+  const base = mat.customProgramCacheKey();
+  const prev = mat.onBeforeCompile;
+  // Frames, glass, floors and timber keep their finish in clay (the brick layer shows them in colour up to the hand-off).
+  const keep = !ext && !!mat.userData.clayKeep;
+  (mat as THREE.Material & { defaultAttributeValues?: object }).defaultAttributeValues = NO_ANCHOR;
+  mat.onBeforeCompile = (s, r) => {
+    prev.call(mat, s, r);
+    s.uniforms.uClay = R.clay;
+    s.uniforms.uKeep = { value: keep ? 1 : 0 };
+    pieceVertex(s, R, ext, "#define CLAY_R\n");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", `#include <common>\nuniform float uClay;\nuniform float uFront;\nuniform float uExt;\nuniform float uKeep;\nvarying vec3 vClayP;\n${CLAY_R_FN}`)
+      .replace(
+        "#include <emissivemap_fragment>",
+        `float kc = (1.0 - uKeep) * uClay * smoothstep(uFront - ${BAND.toFixed(1)}, uFront, clayR(vClayP.xz));
+        diffuseColor = mix(diffuseColor, vec4(mix(${CLAY_AT}, ${CLAY_EXT_AT}, uExt), 1.0), kc);
+        roughnessFactor = mix(roughnessFactor, 0.9, kc);
+        metalnessFactor *= 1.0 - kc;
+        normal = normalize(mix(normal, nonPerturbedNormal, kc));
+        #include <emissivemap_fragment>
+        totalEmissiveRadiance *= 1.0 - kc;`,
+      )
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor *= 1.0 - kc;\n#endif");
+  };
+  mat.customProgramCacheKey = () => `${base}|clay`;
+}
+
+/** Shadow depth for the world's proxies: their pieces drop and grow with the same front, so shadows follow them. */
+function pieceDepth(R: Reveal, ext: boolean) {
+  const m = new THREE.MeshDepthMaterial();
+  (m as THREE.Material & { defaultAttributeValues?: object }).defaultAttributeValues = NO_ANCHOR;
+  m.onBeforeCompile = (s) => pieceVertex(s, R, ext, "");
+  m.customProgramCacheKey = () => "piece-depth";
+  return m;
+}
+
+// ---------------------------------------------------------------- GPU engine
+
+/** Scroll smoothing (1/s): one critically damped spring on the page scroll drives the build and the tour alike. */
+const SPRING = 7;
+/** Spring lag (in viewport heights) beyond which the camera cuts to the page's place. */
+const JUMP = 2.5;
+/** Build progress over which the finished bricks are plastered (flatten to the clay colour); the camera settles. */
+const FLATTEN: readonly [number, number] = [0.975, 1];
+/** Build progress over which AO comes in: off while bricks fly (their shadow refreshes cost enough), on for the clay. */
+const AO_IN: readonly [number, number] = [0.8, 0.9];
+/** A gap between frames this long (ms) means the loop was stopped: the next frame snaps to the page. */
+const STALE_MS = 400;
+/** Look smoothing (1/s): the camera's heading follows the rail's on a damped slerp. */
+const LOOK_RATE = 9;
+/** How long the loader may wait for the world after the bricks are up (ms); the rest loads in lulls. */
+const BOOT_WAIT = 3500;
+/** The loader's counter settle and curtain lift after the bricks are announced (ms): no GPU setup under them. */
+const CURTAIN_MS = 1600;
+/** Front radius (m) beyond which nothing that casts into the shadow box is still moving. */
+const FRONT_SHADOW = 30;
+/** Height (m) the roof starts above its seat before it lowers on the dive. */
+const ROOF_LIFT = 7;
+const FIRST_DWELL = stopStart(0) + STOP_PART.dwell[0] * TOUR.stop;
+const TABLE = new THREE.Color(CLAY_GROUND);
+const TABLE_EXPOSURE = 0.8;
+/** Fog over the table: the far table melts into the backdrop. */
+const TABLE_FOG = [70, 190] as const;
+const TABLE_BG = new THREE.Color(0xe4d5bc);
+const TABLE_SKY = new THREE.Color(0xdfe6ee);
+const TABLE_GROUND = new THREE.Color(0xa88a66);
+const TABLE_SUN = new THREE.Color(0xfff1de);
+/** View offset (fraction of the width / height) that keeps the house clear of the hero copy: right on landscape, up on portrait. */
+const SIDE = { x: 0.16, y: 0.18 };
+/** Front radius (m) past which the drawing under the house has fully given way (its far corner, the band and the wobble). */
+const SHEET_GONE = 36;
+/** Explore progress by which the house has glided back to the centre after the copy left. */
+const SIDE_OUT = 0.04;
+/** Explore progress beyond which a world that comes up late puts the camera where the page is instead of gliding there. */
+const GLIDE_MAX = stopStart(2);
+/**
+ * One sun for bricks, clay and colour (the shadow camera is fitted once): the evening sun's bearing (world.ts
+ * SUN_DIRECTION, which the sky glows at) raised to 34°, so the build and the clay model read with short, crisp
+ * shadows and the rooms still get sun through their windows.
+ */
+const SUN = new THREE.Vector3().setFromSpherical(new THREE.Spherical(1, THREE.MathUtils.degToRad(90 - 34), Math.atan2(SUN_DIRECTION.x, SUN_DIRECTION.z)));
+
+/**
+ * One stage, scene and camera for the hero's brick build and the Explore tour. The brick layer comes up first (it
+ * gates the loader); the world is assembled, linked and uploaded in scroll lulls once warm() is called, and takes over
+ * from the finished clay bricks on the same frame and pose. Null when WebGL is unavailable or aborted.
+ */
+export async function createTour(opts: TourOptions, signal: AbortSignal): Promise<Tour | null> {
   const { container, lite, reduced } = opts;
-  let kit: Kit;
-  try {
-    kit = await take(lite, signal, (p) => onProgress(0.4 + 0.35 * p));
-  } catch {
-    return null;
-  }
-  if (signal.aborted) {
-    disposeKit(kit);
-    return null;
-  }
-  onProgress(0.75);
-  // Scroll lulls: heavy GPU setup (context, compiles, uploads) waits for the page to stop scrolling unless the
-  // section is near, so it never lands on top of the hero's scrubbing.
-  let lastScroll = performance.now();
-  const onScroll = () => (lastScroll = performance.now());
-  addEventListener("scroll", onScroll, { passive: true });
-  const near = () => {
-    const r = container.getBoundingClientRect();
-    return r.bottom > -innerHeight * 0.5 && r.top < innerHeight * 1.5;
-  };
-  const lull = async () => {
-    while (!near() && performance.now() - lastScroll < 400 && !signal.aborted) await new Promise((r) => setTimeout(r, 100));
-    if (signal.aborted) throw aborted();
-  };
-  try {
-    await lull();
-  } catch {
-    removeEventListener("scroll", onScroll);
-    disposeKit(kit);
-    return null;
-  }
-  const { world, exterior, casters } = kit;
+  // Aborted by the caller (unmount mid-boot) or by dispose(): stops the world's assembly, links and uploads.
+  const ac = new AbortController();
+  const outer = () => ac.abort();
+  if (signal.aborted) return null;
+  signal.addEventListener("abort", outer, { once: true });
+  const sig = ac.signal;
+  const aborted_ = () => sig.aborted;
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 3000);
+  let aspect = 1;
   let tall = 0; // portrait weight, from the stage size
-  let lift = 0; // interior framing applied: fraction of the height the view is shifted down
-  let rail = createRail();
-  let fit = 1;
+  let lift = -1; // interior framing applied (fraction of the height the view shifts down); -1: re-apply the lens
+  let fitNow = planFit(1);
+  let rail = createRail(fitNow);
   let composer: EffectComposer | null = null;
   let shadowsDirty = true;
+  let dirty = true; // build phase: something changed, draw
+  let gtao: GTAOPass | null = null;
+  let finish: ShaderPass | null = null;
+  let smaa: SMAAPass | null = null;
+  let shadowless: Promise<void> | null = null;
+  let layer: BrickLayer | null = null;
+  let kit: Kit | null = null;
+  let ready = false; // the world is linked and uploaded
+  let parked = false; // another engine has the screen: no stills (their renders would land on its frames)
+  let disposed = false;
+  const own: { dispose: () => void }[] = [];
 
   const scene = new THREE.Scene();
   const hemi = new THREE.HemisphereLight(0xfff2df, 0x35402f, 0.5);
   const sun = new THREE.DirectionalLight(0xffd2a2, 2);
-  const clay = new THREE.MeshStandardMaterial({ color: CLAY, roughness: 0.9 });
+  const R: Reveal = { clay: { value: 1 }, front: { value: frontAt(0) }, sky: { value: 1 }, paper: { value: new THREE.Color(PAPER) } };
   // Minimap ink: a plan drawing from the top view, shaded by height (wall heads ink, furniture grey, floor paper).
   const plan = new THREE.ShaderMaterial({
     vertexShader: "varying float vY; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }",
     fragmentShader:
       "varying float vY; void main() { vec3 c = mix(vec3(0.925, 0.925, 0.886), vec3(0.78, 0.765, 0.73), smoothstep(0.32, 0.5, vY)); gl_FragColor = vec4(mix(c, vec3(0.16, 0.19, 0.17), smoothstep(2.6, 3.4, vY)), 1.0); }",
   });
+  own.push(plan);
 
-  mark("kit");
+  // Scroll lulls: heavy GPU setup (compiles, uploads) waits until the page has stopped scrolling.
+  let lastScroll = performance.now();
+  const onScroll = () => (lastScroll = performance.now());
+  addEventListener("scroll", onScroll, { passive: true });
+  // The visitor has reached the finished house before the world is up: it holds there, so the setup stops waiting.
+  let waiting = false;
+  // Behind the loader the world's setup runs flat out; then the curtain lifts (calmAt) and the intro plays.
+  let booting = true;
+  let calmAt = 0;
+  let still = true; // the camera's spring and the intro have settled (nothing on screen is moving)
+  const busy = () => {
+    const now = performance.now();
+    return !still || now - lastScroll < 250 || now < calmAt;
+  };
+  const lull = async () => {
+    while (!waiting && !booting && busy() && !sig.aborted) await new Promise((r) => setTimeout(r, 50));
+    if (sig.aborted) throw aborted();
+  };
+
+  mark("create");
   const stage = createStage({
     container,
     lite,
@@ -525,28 +752,28 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
     antialias: false, // desktop: SMAA in the post chain; lite: no MSAA
     exposure: 0.9,
     onResize(w, h) {
-      const aspect = w / h;
+      aspect = w / h;
       camera.aspect = aspect;
-      camera.fov = aspect < 1 ? 65 : 55;
+      camera.fov = planFov(aspect);
       camera.updateProjectionMatrix();
       // Portrait rooms: up to 1 on phones (the room card covers the lower ~45 %), easing out toward square.
       tall = THREE.MathUtils.clamp((1 - aspect) / 0.4, 0, 1);
-      lift = -1; // re-apply the interior framing on the next frame
+      lift = -1;
+      dirty = true;
       composer?.setSize(w, h);
-      // Pull the dollhouse back on narrow screens so the model stays in frame.
-      const next = Math.round(THREE.MathUtils.clamp((1.6 / aspect) ** 0.35, 1, 1.6) * 20) / 20;
-      if (next !== fit) rail = createRail((fit = next));
+      // The same pull-back the brick camera ends on (plan.fit), so both land on one opening pose.
+      const next = planFit(aspect);
+      if (next !== fitNow) rail = createRail((fitNow = next));
     },
     onContextLost: opts.onLost,
     onContextRestored() {
       scene.environment = stage!.environment(); // context restore: a one-off synchronous compile is fine
-      shadowsDirty = true;
+      shadowsDirty = dirty = true;
       opts.onRestored();
     },
     onQuality(q) {
       composer?.setPixelRatio(q.dpr);
-      if (gtao) gtao.enabled = q.ao;
-      if (finish) finish.uniforms.aoMix.value = q.ao ? AO_MIX : 0;
+      dirty = true;
       if (!q.shadow) return void dropShadows();
       shadowless = null;
       if (sun.shadow.mapSize.x !== q.shadow) {
@@ -560,63 +787,72 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
   });
   if (!stage) {
     removeEventListener("scroll", onScroll);
-    disposeKit(kit);
+    plan.dispose();
     return null;
   }
-  mark("stage");
+  stage.hold(true); // released once the reveal is over: a rung change resizes the buffer (a long task) mid-scroll
   const { renderer } = stage;
+  const quality = () => stage.quality;
   const gl = renderer.getContext() as WebGL2RenderingContext;
-  const abort = () => {
+  const scratch = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  own.push(scratch);
+  const teardown = () => {
+    if (disposed) return;
+    disposed = true;
+    ac.abort();
+    signal.removeEventListener("abort", outer);
     removeEventListener("scroll", onScroll);
-    disposeKit(kit);
-    clay.dispose();
-    plan.dispose();
+    stage.stop();
+    layer?.dispose();
+    if (kit) disposeKit(kit);
+    for (const d of own) d.dispose();
+    sun.shadow.map?.dispose();
     composer?.passes.forEach((p) => p.dispose());
     composer?.dispose();
     stage.dispose();
+  };
+  const abort = () => {
+    teardown();
     return null;
   };
-  // Static lighting: the shadow map re-renders only when the scene changes (clay swap, roof, sun).
+  // Static lighting: the shadow map re-renders only when what casts changes (bricks in flight, roof, garden growth).
   renderer.shadowMap.autoUpdate = false;
 
   /** Root, camera, target (null: canvas), lights from (undefined: none), and whether the draw has no fog. */
   type Unit = [THREE.Object3D, THREE.Camera, THREE.WebGLRenderTarget | null, THREE.Scene | undefined, boolean?];
-  /** Links a unit's programs with no main-thread stall (stage.link: fence-gated first use). */
+  /** Links a unit's programs with no main-thread stall (stage.link: fence-gated first use). Hidden roots compile too. */
   const compileUnit = ([o, cam, rt, into, noFog]: Unit) => {
     const fog = into?.fog ?? null;
     if (into && noFog) into.fog = null; // link compiles synchronously before its first await
+    const hidden: THREE.Object3D[] = [];
+    for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) hidden.push(p);
+    hidden.forEach((p) => (p.visible = true));
     const job = stage.link(o, cam, rt, into);
+    hidden.forEach((p) => (p.visible = false));
     if (into) into.fog = fog;
     return job;
   };
-  const scratch = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
-
-  // Let the poster and percentage paint before the GPU work.
-  await frame();
-  if (signal.aborted) return abort();
+  /** A shadow-casting mesh's depth variant: swapped in for the (synchronous) compile, side as the shadow pass sets it. */
+  const depthUnit = (m: THREE.Mesh, depth: THREE.Material, side: THREE.Side): Promise<void> => {
+    const lit = m.material;
+    depth.side = side;
+    m.material = depth;
+    const job = compileUnit([m, camera, scratch, scene, true]);
+    m.material = lit;
+    return job;
+  };
 
   const paper = new THREE.Color(PAPER);
   const backdrop = new THREE.Color(PAPER);
+  const haze = new THREE.Color(HAZE);
+  const paperFog = new THREE.Color();
+  const tone = new THREE.Color();
   scene.background = backdrop;
   scene.fog = new THREE.Fog(PAPER, 40, 90); // always on: toggling fog recompiles every material
-  try {
-    await lull();
-  } catch {
-    return abort();
-  }
-  try {
-    scene.environment = await stage.environmentAsync();
-  } catch {
-    return abort();
-  }
-  if (signal.aborted) return abort();
-  mark("env");
-  scene.add(world.root);
-  for (const c of casters) scene.add(c);
 
-  // ---- Light rig: one shadowed sun, hemisphere + environment fill, and for the current room a warm fill
-  // and (desktop) an area light in its main window. Lights never toggle visibility (that recompiles every
-  // program); they share SHADOW_LAYER so the shadow-only render sees the same light set and reuses programs.
+  // ---- Light rig: one shadowed sun (one direction for bricks, clay and colour), hemisphere + environment fill, and
+  // for the current room a warm fill and (desktop) an area light in its main window. Lights never toggle visibility
+  // (that recompiles every program); they share SHADOW_LAYER so the shadow-only render sees the same light set.
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(stage.quality.shadow || (lite ? 1024 : 2048));
   sun.shadow.bias = -0.0004;
@@ -635,11 +871,12 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
     scene.add(l);
   }
   scene.add(sun.target);
+  own.push(sun);
 
-  /** Fits the shadow camera to SHADOW_BOX as seen from the sun (tight frustum: sharper texels, no acne slack). */
-  const corner = new THREE.Vector3();
-  const fitShadow = (dir: THREE.Vector3) => {
-    sun.position.copy(dir).multiplyScalar(60);
+  // Shadow camera fitted once to SHADOW_BOX as seen from the sun (tight frustum: sharper texels, no acne slack).
+  {
+    const corner = new THREE.Vector3();
+    sun.position.copy(SUN).multiplyScalar(60);
     sun.target.position.set(0, 0, 0);
     sun.updateMatrixWorld();
     sun.target.updateMatrixWorld();
@@ -655,18 +892,9 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
       lo.min(corner);
       hi.max(corner);
     }
-    Object.assign(cam, {
-      left: lo.x,
-      right: hi.x,
-      bottom: lo.y,
-      top: hi.y,
-      near: Math.max(0.5, -hi.z - 1),
-      far: -lo.z + 1,
-    });
+    Object.assign(cam, { left: lo.x, right: hi.x, bottom: lo.y, top: hi.y, near: Math.max(0.5, -hi.z - 1), far: -lo.z + 1 });
     cam.updateProjectionMatrix();
-  };
-  const sunDir = new THREE.Vector3();
-  const sunWant = SUN_DIRECTION;
+  }
 
   let room = -1;
   const fillAt = new THREE.Vector3();
@@ -689,68 +917,49 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
     });
   };
 
+  const WHITE = new THREE.Color(0xffffff);
+  const HEMI_SKY = new THREE.Color(0xfff2df);
+  const HEMI_CLAY_GROUND = new THREE.Color(0xc9c5bc);
+  const HEMI_GROUND = new THREE.Color(0x35402f);
+  const SUN_GOLD = new THREE.Color(0xffd2a2);
   /**
-   * inside: 0 exterior → 1 interior. roomW: the current room's lights (0 at stop edges, where they move).
-   * eye + dwell: between dwells the warm fill rides just under the ceiling above the camera (passages and
-   * doorways otherwise go grey), and settles on the room's anchor as the dwell begins.
+   * c: 0 the clay model (neutral studio light) → 1 colour (golden hour). inside: 0 exterior → 1 interior. roomW: the
+   * current room's lights (0 at stop edges, where they move). eye + dwell: between dwells the warm fill rides just under
+   * the ceiling above the camera (passages otherwise go grey), and settles on the room's anchor as the dwell begins.
+   * Returns the exposure.
    */
-  const rig = (stop: number, inside: number, roomW: number, clayOn: boolean, eye?: THREE.Vector3, dwell = 1) => {
+  const rig = (stop: number, inside: number, roomW: number, c: number, eye?: THREE.Vector3, dwell = 1) => {
     const lerp = THREE.MathUtils.lerp;
-    const dir = clayOn ? CLAY_SUN : sunWant;
-    if (sunDir.distanceToSquared(dir) > 1e-8) {
-      sunDir.copy(dir);
-      fitShadow(dir);
-      shadowsDirty = true;
-    }
-    // Clay reads as a white model under neutral light; the walkthrough is golden hour.
-    hemi.color.set(clayOn ? 0xffffff : 0xfff2df);
-    hemi.groundColor.set(clayOn ? 0xc9c5bc : 0x35402f);
-    sun.color.set(clayOn ? 0xffffff : 0xffd2a2);
-    hemi.intensity = clayOn ? (lite ? 0.45 : 0.8) : lerp(0.55, 0.3, inside);
-    sun.intensity = clayOn ? (lite ? 3.4 : 2.6) : lerp(3.1, 2.6, inside);
-    scene.environmentIntensity = clayOn ? 0.35 : lerp(0.42, 0.16, inside);
+    hemi.color.lerpColors(WHITE, HEMI_SKY, c);
+    hemi.groundColor.lerpColors(HEMI_CLAY_GROUND, HEMI_GROUND, c);
+    sun.color.lerpColors(WHITE, SUN_GOLD, c);
+    hemi.intensity = lerp(lite ? 0.45 : 0.8, lerp(0.55, 0.3, inside), c);
+    sun.intensity = lerp(lite ? 3.4 : 2.6, lerp(3.1, 2.6, inside), c);
+    scene.environmentIntensity = lerp(0.35, lerp(0.42, 0.16, inside), c);
     placeRoom(stop);
     if (eye) fill.position.lerpVectors(carried.set(eye.x, 3.4, eye.z), fillAt, dwell);
     else fill.position.copy(fillAt);
-    fill.intensity = clayOn ? 0 : 26 * inside * (0.35 + 0.65 * roomW) * (0.6 + 0.4 * dwell);
-    glows.forEach((l, k) => (l.intensity = clayOn ? 0 : glowPower[k] * inside * roomW));
+    fill.intensity = c * 26 * inside * (0.35 + 0.65 * roomW) * (0.6 + 0.4 * dwell);
+    glows.forEach((l, k) => (l.intensity = c * glowPower[k] * inside * roomW));
     const inExp = (TOUR_VIEWS[STOPS[stop].view].exposure ?? 1.02) * 0.8;
-    return clayOn ? 1.05 : lerp(0.75, inExp, inside);
+    return lerp(1.05, lerp(0.75, inExp, inside), c);
   };
-
-  const applyClay = (on: boolean) => {
-    scene.overrideMaterial = on ? clay : null;
-    for (const o of exterior) o.visible = !on;
-    shadowsDirty = true;
-  };
-
-  // ---- Shadows: rendered on demand from the proxies by a camera that sees only SHADOW_LAYER and looks at nothing.
-  const shadowOnly = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 1);
-  shadowOnly.position.set(0, -5000, 0);
-  shadowOnly.lookAt(0, -6000, 0);
-  shadowOnly.layers.set(SHADOW_LAYER);
-  shadowOnly.updateMatrixWorld();
-  const refreshShadows = () => {
-    shadowsDirty = false;
-    if (!sun.castShadow || !renderer.shadowMap.enabled) return;
-    const clayOn = scene.overrideMaterial === clay;
-    for (const c of casters) {
-      const role = c.userData.role;
-      c.visible = role === "roof" ? world.roofGroup.visible : role !== "ext" || !clayOn;
-    }
-    const prev = renderer.getRenderTarget();
-    renderer.shadowMap.needsUpdate = true;
-    renderer.setRenderTarget(scratch);
-    renderer.render(scene, shadowOnly);
-    renderer.setRenderTarget(prev);
+  /** The build's table look over the rig, by weight b: warm key, low fill, a strong sun (crisp shadows on the table). */
+  const tableLook = (b: number) => {
+    const lerp = THREE.MathUtils.lerp;
+    hemi.intensity = lerp(hemi.intensity, 0.32, b);
+    hemi.color.lerp(TABLE_SKY, b);
+    hemi.groundColor.lerp(TABLE_GROUND, b);
+    sun.color.lerp(TABLE_SUN, b);
+    sun.intensity = lerp(sun.intensity, 3.4, b);
+    scene.environmentIntensity = lerp(scene.environmentIntensity, 0.2, b);
   };
 
   // ---- Post (desktop): scene → GTAO at half resolution from the depth buffer (normals rebuilt from depth,
   // no second scene pass) → finish (AO, ACES, grade, dither) → SMAA. Lite renders straight to the canvas.
+  // The bricks and the clay model draw through the same chain, AO included from the end of the build (contact
+  // shading keeps the white model legible on the paper), so the hand-off frames match.
   const AO_MIX = 0.9;
-  let gtao: GTAOPass | null = null;
-  let finish: ShaderPass | null = null;
-  let smaa: SMAAPass | null = null;
   if (!lite) {
     const rt = new THREE.WebGLRenderTarget(1, 1, {
       type: THREE.HalfFloatType,
@@ -766,31 +975,16 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
     gtao.setGBuffer(rt.depthTexture!);
     gtao.output = GTAOPass.OUTPUT.Off; // the finish pass multiplies the AO in
     gtao.needsSwap = false;
-    gtao.updateGtaoMaterial({
-      radius: 0.55,
-      distanceExponent: 1.5,
-      thickness: 1.2,
-      scale: 1,
-      samples: 12,
-    });
-    gtao.updatePdMaterial({
-      lumaPhi: 10,
-      depthPhi: 2,
-      normalPhi: 3,
-      radius: 6,
-      rings: 2,
-      samples: 8,
-    });
+    gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.5, thickness: 1.2, scale: 1, samples: 12 });
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
     gtao.setSceneClipBox(SHADOW_BOX);
     composer.addPass(gtao);
     finish = new ShaderPass(FINISH);
     finish.uniforms.tAO.value = gtao.gtaoMap;
-    finish.uniforms.aoMix.value = AO_MIX;
+    finish.uniforms.aoMix.value = 0;
     composer.addPass(finish);
     smaa = new SMAAPass();
     composer.addPass(smaa);
-    gtao.enabled = stage.quality.ao;
-    finish.uniforms.aoMix.value = stage.quality.ao ? AO_MIX : 0;
   }
   if (!stage.quality.shadow) sun.castShadow = false; // a rung pinned below shadows (dev ?rung=N)
   /** RenderPass draws into the composer's read buffer; GTAO samples that buffer's depth. */
@@ -799,27 +993,22 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
     if (gtao && d && gtao.depthTexture !== d) gtao.setGBuffer(d);
   };
 
-  // ---- Programs, compiled before the first frame. On this class of GPU a compile stalls the whole GPU process
-  // for 0.03-0.3 s even with KHR_parallel_shader_compile, so they go one at a time: away from the section only
-  // while the page is not scrolling; near or in it, one per frame (all at once froze the page for over 1 s,
-  // since the compositor waits on the same GPU thread). Program keys depend on the target:
-  // the scene draws into the composer's buffer (desktop) or the canvas (lite), passes into their own targets.
-  rig(0, 1, 1, false);
-  rail.pose(0, camera.position, new THREE.Vector3());
-  camera.updateMatrixWorld();
+  // ---- Programs. On this class of GPU a compile stalls the whole GPU process for 0.03-0.3 s even with
+  // KHR_parallel_shader_compile, so they go one at a time (the world's only in scroll lulls). Program keys depend on
+  // the target: the scene draws into the composer's buffer (desktop) or the canvas (lite), passes into their own.
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const probes: THREE.Material[] = []; // kept alive: a disposed probe would release the program it compiled
-  // Program keys depend on the geometry's attributes too: post passes draw a position+uv triangle (no normals),
-  // the shadow proxies are position-only.
+  // Post passes draw a position+uv triangle (no normals), the shadow proxies are position-only.
   const postGeo = new THREE.BufferGeometry();
   postGeo.setAttribute("position", new THREE.Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3));
   postGeo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
   const posGeo = new THREE.BufferGeometry();
   posGeo.setAttribute("position", postGeo.getAttribute("position"));
+  own.push(quad.geometry, postGeo, posGeo);
   const probe = (m: THREE.Material, g: THREE.BufferGeometry = quad.geometry) => new THREE.Mesh(g, m);
   const live = composer ? composer.readBuffer : null;
-  /** One unit per material and object variant under `root`, lit by `into`'s lights, plus the clay override. */
+  /** One unit per material and object variant under `root`, lit by `into`'s lights. */
   const units = (root: THREE.Object3D, into: THREE.Scene): Unit[] => {
     const seen = new Set<string>();
     const list: Unit[] = [];
@@ -833,100 +1022,270 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
         list.push([o, camera, live, into]);
       }
     });
-    list.push([probe(clay), camera, live, into]);
     return list;
   };
-  const compileAll = async (list: Unit[]) => {
-    for (const unit of list) {
-      await lull();
-      await compileUnit(unit);
+  /**
+   * Units whose program already exists link nothing, so a step runs on until one new program is linking: each link
+   * holds the GPU process for 50-90 ms here, so a frame between two keeps the loader (or the held house) moving.
+   */
+  const compileAll = async (list: Array<Unit | (() => Promise<void>)>, gate: boolean) => {
+    const programs = () => renderer.info.programs?.length ?? 0;
+    for (let i = 0; i < list.length; ) {
+      if (gate) await lull();
+      const unit = list[i];
+      const n0 = programs();
+      if (typeof unit === "function") {
+        i++;
+        await unit();
+      } else {
+        const jobs: Promise<void>[] = [];
+        while (i < list.length && typeof list[i] !== "function" && programs() === n0) jobs.push(compileUnit(list[i++] as Unit));
+        await Promise.all(jobs);
+      }
       await frame();
+      // A link stalls the GPU process (the compositor too): a clean frame after each keeps the loader animating.
+      if (programs() !== n0) await frame();
+      if (sig.aborted) throw aborted();
     }
   };
-  {
-    const list = units(scene, scene);
-    // The shadow pass draws the (position-only) proxies with its depth material: back faces (front-sided) and both
-    // (double-sided), with the scene's lights but no fog.
-    for (const side of [THREE.BackSide, THREE.DoubleSide]) {
-      const m = new THREE.MeshDepthMaterial({ side });
-      probes.push(m);
-      list.push([probe(m, posGeo), camera, scratch, scene, true]);
-    }
-    list.push([probe(plan), ortho, scratch, scene]);
+
+  await frame();
+  if (aborted_()) return abort();
+  try {
+    scene.environment = await stage.environmentAsync();
+  } catch {
+    return abort();
+  }
+  if (aborted_()) return abort();
+  mark("env");
+
+  // ---- Phase 1: the brick layer on a clay floor (the world's ground as the clay model shows it).
+  try {
+    layer = await createBrickLayer({ scene, lite, signal: sig, front: R.front, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) });
+  } catch (e) {
+    teardown();
+    throw e;
+  }
+  if (!layer || aborted_()) return abort();
+  const L = layer;
+  const floorGeo = new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2);
+  const floorMat = new THREE.MeshStandardMaterial({ color: TABLE, roughness: 0.9 });
+  own.push(floorGeo, floorMat);
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.position.y = -0.02;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  rig(0, 0, 0, 0);
+  L.pose(0, aspect, camera);
+  camera.updateMatrixWorld();
+  try {
+    const list: Array<Unit | (() => Promise<void>)> = units(L.group, scene);
+    list.push([floor, camera, live, scene]);
+    for (const m of L.casters) list.push(() => depthUnit(m, m.customDepthMaterial!, THREE.BackSide));
     if (gtao && finish && smaa) {
       const s = smaa as unknown as Record<"_materialEdges" | "_materialWeights" | "_materialBlend", THREE.Material>;
       for (const m of [gtao.gtaoMaterial, gtao.pdMaterial, finish.material, s._materialEdges, s._materialWeights]) list.push([probe(m, postGeo), ortho, live, undefined]);
       list.push([probe(s._materialBlend, postGeo), ortho, null, undefined]);
     }
-    try {
-      await compileAll(list);
-    } catch {
-      return abort();
+    await compileAll(list, false);
+    L.textures.forEach((t) => renderer.initTexture(t));
+    // GTAO allocates its targets and noise textures on its first render (AO comes in mid-build): up front instead.
+    if (gtao) {
+      renderer.initRenderTarget(gtao.gtaoRenderTarget);
+      renderer.initRenderTarget(gtao.pdRenderTarget);
+      for (const m of [gtao.gtaoMaterial, gtao.pdMaterial]) renderer.initTexture(m.uniforms.tNoise.value as THREE.Texture);
     }
-    mark("compiled");
+    await stage.drained();
+  } catch {
+    return abort();
   }
-  if (signal.aborted) return abort();
+  if (aborted_()) return abort();
+  mark("bricks");
 
-  // Upload every texture and buffer before the first visible frame, a slice at a time (the clay hold hides
-  // the garden, so its textures would otherwise upload mid-scroll at the swap).
-  try {
+  // ---- World (phase 2): assembled on the CPU, patched for the reveal, linked and uploaded in lulls. Until it is
+  // ready the finished clay bricks hold the opening pose.
+  let exterior: THREE.Object3D[] = [];
+  const clouds: Array<{ m: THREE.MeshBasicMaterial; opacity: number }> = [];
+  const bootWorld = async () => {
+    const k = await take(lite, sig, () => undefined);
+    try {
+      await lull(); // patching and listing the world is a few ms of main thread: not mid-scroll or mid-intro
+    } catch (e) {
+      disposeKit(k);
+      throw e;
+    }
+    kit = k;
+    const { world, casters } = k;
+    exterior = k.exterior;
+    const ext = new Set<THREE.Object3D>(exterior);
+    const meshes: THREE.Mesh[] = [];
+    world.root.traverse((o) => void ((o as THREE.Mesh).isMesh && meshes.push(o as THREE.Mesh)));
+    const mats = (m: THREE.Mesh) => (Array.isArray(m.material) ? m.material : [m.material]);
+    const inMats = new Set<THREE.Material>();
+    for (const m of meshes) if (!ext.has(m)) mats(m).forEach((x) => inMats.add(x));
+    // A material the house and the garden share: the garden gets its own copy (same program family, growth on).
+    const copies = new Map<THREE.Material, THREE.Material>();
+    const extOf = (x: THREE.Material) => {
+      if (!inMats.has(x) || !(x as THREE.MeshStandardMaterial).isMeshStandardMaterial) return x;
+      let c = copies.get(x);
+      if (!c) {
+        c = x.clone();
+        c.onBeforeCompile = x.onBeforeCompile;
+        c.customProgramCacheKey = x.customProgramCacheKey;
+        copies.set(x, c);
+        own.push(c);
+      }
+      return c;
+    };
+    for (const m of meshes) if (ext.has(m)) m.material = Array.isArray(m.material) ? m.material.map(extOf) : extOf(m.material);
+    const done = new Set<THREE.Material>();
+    for (const m of meshes) {
+      const isExt = ext.has(m);
+      for (const x of mats(m)) {
+        if (done.has(x)) continue;
+        done.add(x);
+        if ((x as THREE.MeshStandardMaterial).isMeshStandardMaterial) clayify(x, R, isExt);
+        else if ((x as THREE.ShaderMaterial).uniforms?.sunPosition) {
+          // The sky: paper while clay (the colour the backdrop lands on), the sky as colour comes in.
+          const sky = x as THREE.ShaderMaterial;
+          sky.uniforms.uClay = R.sky;
+          sky.uniforms.uPaper = R.paper;
+          sky.fragmentShader = `uniform float uClay;\nuniform vec3 uPaper;\n${sky.fragmentShader.replace("gl_FragColor = vec4( texColor, 1.0 );", "gl_FragColor = vec4( mix( texColor, uPaper, uClay ), 1.0 );")}`;
+        } else if (isExt && (x as THREE.MeshBasicMaterial).isMeshBasicMaterial && x.transparent) clouds.push({ m: x as THREE.MeshBasicMaterial, opacity: x.opacity });
+      }
+    }
+    // Shadows follow the pieces: house and plot proxies drop their furniture, the garden's grow (the roof's are fixed).
+    const depthIn = pieceDepth(R, false);
+    const depthExt = pieceDepth(R, true);
+    own.push(depthIn, depthExt);
+    for (const c of casters) {
+      if (c.userData.role !== "roof") c.customDepthMaterial = c.userData.role === "ext" ? depthExt : depthIn;
+      c.visible = false;
+    }
+    world.root.visible = false;
+    world.roofGroup.visible = false;
+    scene.add(world.root);
+    for (const c of casters) scene.add(c);
+    mark("kit");
+
+    const list: Array<Unit | (() => Promise<void>)> = units(world.root, scene);
+    // The shadow pass draws the (position-only) proxies with a depth material: back faces (front-sided) and both
+    // (double-sided), with the scene's lights but no fog; the roof's with the default one, the rest with piece depth.
+    for (const side of [THREE.BackSide, THREE.DoubleSide]) {
+      const m = new THREE.MeshDepthMaterial({ side });
+      probes.push(m);
+      list.push([probe(m, posGeo), camera, scratch, scene, true]);
+    }
+    for (const c of casters.filter((x) => x.customDepthMaterial)) {
+      const side = (c.material as THREE.Material).side === THREE.DoubleSide ? THREE.DoubleSide : THREE.BackSide;
+      list.push(() => depthUnit(c, c.customDepthMaterial!, side));
+    }
+    list.push([probe(plan), ortho, scratch, scene]);
+    await compileAll(list, true);
+    mark("compiled");
+
+    // Upload every texture and buffer before the hand-off, a slice at a time, in lulls.
     const textures = new Set<THREE.Texture>();
-    scene.traverse((o) => {
+    world.root.traverse((o) => {
       const m = (o as THREE.Mesh).material;
       for (const x of m ? (Array.isArray(m) ? m : [m]) : [])
         for (const val of Object.values(x)) if ((val as THREE.Texture)?.isTexture && !(val as THREE.Texture).isRenderTargetTexture) textures.add(val as THREE.Texture);
     });
+    // Each step is capped by CPU time and by texels: an upload's GPU cost (copy, mipmaps) lands after the call returns.
     let t = performance.now();
+    let texels = 0;
     for (const tex of textures) {
       renderer.initTexture(tex);
-      if (performance.now() - t > 6) {
+      const img = tex.image as { width?: number; height?: number } | null;
+      texels += (img?.width ?? 0) * (img?.height ?? 0);
+      if (performance.now() - t > 6 || texels >= 1 << 20) {
+        texels = 0;
         await stage.drained(); // uploads go through a shared transfer buffer: a full one blocks the next upload
         await lull();
         t = performance.now();
       }
     }
-    // Buffers upload on first draw: draw the world in chunks into a 1 px target from a camera that sees it all.
-    // The shadow map goes first: it uploads the proxies (one per frame: each is a buffer of several MB, and the
-    // copy is main-thread time), and the draws below sample it.
+    // The shadow proxies upload through the shadow pass, one per lull (each is a buffer of several MB); the live
+    // shadow map is redrawn after each.
     if (sun.castShadow && renderer.shadowMap.enabled)
       for (const c of casters) {
+        await lull();
         for (const o of casters) o.visible = o === c;
         renderer.shadowMap.needsUpdate = true;
         renderer.setRenderTarget(scratch);
         renderer.render(scene, shadowOnly);
         renderer.setRenderTarget(null);
+        c.visible = false;
+        shadowsDirty = dirty = true;
         await stage.drained();
-        await lull();
       }
-    refreshShadows();
+    // Buffers upload on first draw: draw the world in chunks into a 1 px target from a camera that sees it all.
     const all = new THREE.OrthographicCamera(-600, 600, 600, -600, 1, 4000);
     all.position.set(0, 2000, 0);
     all.lookAt(0, 0, 0);
     all.updateMatrixWorld();
     const parts = [...world.root.children];
-    const shown = parts.map((o) => o.visible);
-    try {
-      for (let i = 0; i < parts.length; i += 24) {
-        parts.forEach((o, k) => (o.visible = shown[k] && k >= i && k < i + 24));
-        // Lite's programs are keyed to the canvas (hidden under the poster), desktop's to any render target.
+    for (let i = 0; i < parts.length; i += 24) {
+      await lull();
+      const shown = parts.map((o) => o.visible);
+      const wasRoot: boolean = world.root.visible;
+      const wasRoof: boolean = world.roofGroup.visible;
+      try {
+        world.root.visible = true;
+        // The roof waits hidden for the dive; its buffers upload now all the same.
+        parts.forEach((o, n) => (o.visible = (shown[n] || o === world.roofGroup) && n >= i && n < i + 24));
+        // Lite's programs are keyed to the canvas, desktop's to any render target.
         renderer.setRenderTarget(live && scratch);
         if (!live) renderer.setViewport(0, 0, 1, 1);
         renderer.render(scene, all);
         if (!live) renderer.setViewport(0, 0, stage.size.width, stage.size.height);
         renderer.setRenderTarget(null);
-        await stage.drained();
-        await lull();
+      } finally {
+        parts.forEach((o, n) => (o.visible = shown[n]));
+        world.root.visible = wasRoot;
+        world.roofGroup.visible = wasRoof;
       }
-    } finally {
-      parts.forEach((o, k) => (o.visible = shown[k]));
+      // Lite drew into the canvas, which clears it: the live view goes back in this task, before it is composited
+      // (the build redraws only on change, so the cleared canvas would otherwise stay on screen).
+      if (!live && brickFrame) render();
+      await stage.drained();
     }
     mark("uploaded");
-  } catch {
-    return abort();
-  }
+    if (sig.aborted) return;
+    for (const o of exterior) o.visible = false; // the garden grows in with the colour
+    ready = true;
+    dirty = true;
+    opts.onLive();
+  };
+  let warming: Promise<void> | null = null;
+  const warm = () =>
+    void (warming ??= bootWorld().catch((e) => {
+      if (!sig.aborted && (e as DOMException)?.name !== "AbortError") console.error("[tour]", e);
+    }));
+
+  // ---- Shadows: the world's are rendered on demand from the proxies by a camera that sees only SHADOW_LAYER; the
+  // bricks' (layer 0) with the next camera pass.
+  const shadowOnly = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 1);
+  shadowOnly.position.set(0, -5000, 0);
+  shadowOnly.lookAt(0, -6000, 0);
+  shadowOnly.layers.set(SHADOW_LAYER);
+  shadowOnly.updateMatrixWorld();
+  /** World shadows for the current state: `garden` casts (growing) once colour has started. */
+  const refreshShadows = (garden: boolean) => {
+    shadowsDirty = false;
+    if (!kit || !sun.castShadow || !renderer.shadowMap.enabled) return;
+    for (const c of kit.casters) {
+      const role = c.userData.role;
+      c.visible = role === "roof" ? kit.world.roofGroup.visible : role !== "ext" || garden;
+    }
+    const prev = renderer.getRenderTarget();
+    renderer.shadowMap.needsUpdate = true;
+    renderer.setRenderTarget(scratch);
+    renderer.render(scene, shadowOnly);
+    renderer.setRenderTarget(prev);
+  };
 
   /** Shadows-off rung: compile the shadowless variants first (in lulls), then drop the shadow (no stall). */
-  let shadowless: Promise<void> | null = null;
   const dropShadows = () =>
     (shadowless ??= (async () => {
       const twin = new THREE.Scene();
@@ -934,26 +1293,56 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
       twin.environment = scene.environment;
       for (const l of [hemi, sun, fill, ...glows]) twin.add(l.clone());
       twin.children.forEach((l) => (l.castShadow = false));
-      await compileAll(units(world.root, twin)).catch(() => undefined);
-      if (!stage.quality.shadow) sun.castShadow = false;
+      const roots: THREE.Object3D[] = [L.group, floor, ...(kit ? [kit.world.root] : [])];
+      await compileAll(
+        roots.flatMap((r) => units(r, twin)),
+        true,
+      ).catch(() => undefined);
+      if (!stage.quality.shadow) {
+        sun.castShadow = false;
+        dirty = true;
+      }
     })());
 
-  onProgress(1);
   mark("ready");
+  const bootUntil = performance.now() + BOOT_WAIT;
+  let brickFrame = false;
+  if (opts.eager) warm();
 
   // ---- Frame state
-  let target = 0;
-  let q = 0;
+  const track = { h0: 0, h1: 1, t0: 1, t1: 2 };
+  let yTarget = 0;
+  let y = 0; // smoothed scroll
+  let yVel = 0;
+  let booted = false; // first setScroll snaps (no fly-in on boot or resume)
+  let intro = 0;
   let pendingQ = 0;
+  let qShown = 0;
   let cutAt = -1;
-  let clayOn = true;
-  let wantClay = true;
-  let swapAt = -1;
-  applyClay(true);
+  let shown = false; // the world (rather than the bricks) is on screen
   let roofOn = false;
-  world.roofGroup.visible = false;
+  let roofDrop = -1;
+  let lookSnap = true;
+  let dwelt = false; // the camera has reached the first room's dwell
+  const lookQ = new THREE.Quaternion();
+  const lookTo = new THREE.Quaternion();
+  let held = true;
+  let lastE = -1;
+  let lastFront = -1;
+  let gardenOn = false;
+  let drawn = 0; // draw() calls
+  let swapAt = -10; // the draw() the bricks and the world swapped on
   let elapsedNow = 0;
   let exposure = 1.05;
+  let bricksAnnounced = false;
+  let wasReady = false;
+  let e = 0;
+  let c = 0;
+  let side = 1; // the hero copy's claim on the frame (SIDE)
+  let silent = false; // snapshot draws: no frame out to the page's UI
+  let cut = false; // this frame jumped: eased state (exposure) lands at once
+  let sideShown = -1;
+  let yDrawn = -1;
 
   const pos = new THREE.Vector3();
   const look = new THREE.Vector3();
@@ -988,53 +1377,193 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
   let overview: THREE.OrthographicCamera | null = null;
   const overlay = new THREE.Group();
   const marker = new THREE.Mesh(new THREE.SphereGeometry(0.25), new THREE.MeshBasicMaterial({ color: 0xff3366, depthTest: false }));
+  own.push(marker.geometry, marker.material as THREE.Material);
   if (dev) {
     const a = stage.size.width / stage.size.height;
     overview = new THREE.OrthographicCamera(-11 * a, 11 * a, 11, -11, 0.1, 200);
     overview.up.set(1, 0, 0);
     overview.position.set(0, 60, -1.3);
     overview.lookAt(0, 0, -1.3);
-    const lineMat = new THREE.LineBasicMaterial({
-      color: 0x1f5e44,
-      depthTest: false,
-    });
-    for (const c of rail.curves) overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(80)), lineMat));
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x1f5e44, depthTest: false });
+    for (const cv of rail.curves) overlay.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(80)), lineMat));
     marker.renderOrder = overlay.renderOrder = 10;
     overlay.add(marker);
     scene.add(overlay);
   }
 
-  /** Paper backdrop and clay fog that land on exactly the page's paper (no band where the floor meets the sky). */
-  const paperize = (exp: number) => {
-    // Desktop tone-maps everything, fog and backdrop included, in the finish pass. Lite draws to the canvas,
-    // where three applies fog after tone mapping and clears to the untouched background: paper as is.
-    if (composer) backdrop.copy(untone(paper, exp, scene.fog!.color));
-    else (scene.fog as THREE.Fog).color.copy(backdrop.copy(paper));
+  /** Lifts the roof (and its shadow proxy) `drop` metres off its seat. */
+  const seatRoof = (drop: number) => {
+    if (!kit) return;
+    kit.world.roofGroup.position.y = drop;
+    for (const cst of kit.casters)
+      if (cst.userData.role === "roof") {
+        cst.position.y = drop;
+        cst.updateMatrix();
+      }
+  };
+
+  /**
+   * Bricks or world on screen (one frame swaps them: the clay bricks lie on the clay walls). The drawing stays under
+   * the house until the front passes it. The swap frame keeps the bricks' shadow map (the flattened bricks cast what
+   * the clay walls do); the world's own shadows are drawn on a later frame, so the swap's first world draw stands alone.
+   */
+  const show = (world: boolean) => {
+    if (world !== shown) {
+      lookSnap = true;
+      swapAt = drawn;
+    }
+    shown = world;
+    L.group.visible = true;
+    for (const o of L.group.children) o.visible = !world || (o === L.sheet && R.front.value < SHEET_GONE);
+    floor.visible = !world;
+    if (kit) kit.world.root.visible = world;
+    if (!world) {
+      for (const cst of kit?.casters ?? []) cst.visible = false;
+      shadowsDirty = true;
+    }
+    lift = -1;
+    dirty = true;
+  };
+
+  const ramp01 = (x: number, a: number, b: number) => Math.min(Math.max((x - a) / (b - a), 0), 1);
+  /** Page scroll at hero progress p / tour progress q. */
+  const atP = (pp: number) => track.h0 + pp * (track.h1 - track.h0);
+  const atQ = (qq: number) => track.t0 + qq * (track.t1 - track.t0);
+
+  /** Shifts the view clear of the hero copy by weight k, plus the portrait interiors' downward lift (fraction of h). */
+  const frameLens = (k: number, down: number) => {
+    const { width: w, height: h } = stage.size;
+    const ox = aspect >= 1.3 ? -SIDE.x * w * k : 0;
+    const oy = (aspect < 1 ? SIDE.y * h * k : 0) + h * down;
+    if (ox || oy) camera.setViewOffset(w, h, ox, oy, w, h);
+    else camera.clearViewOffset(); // both update the projection
+    sideShown = k;
   };
 
   const draw = (dt: number, elapsed: number) => {
     elapsedNow = elapsed;
-    // Progress: rate-3 camera smoothing, or discrete cuts behind the veil when motion is reduced.
+    drawn++;
+    // ---- Progress: one spring on the page scroll, then the build (hero) and tour (Explore) spans of it. A jump (nav
+    // link, Home/End, the stage back on screen after a stop) cuts to the page's place instead of flying through rooms.
+    if (Math.abs(yTarget - y) > JUMP * stage.size.height) {
+      y = yTarget;
+      yVel = 0;
+      lookSnap = cut = true;
+    }
+    if (reduced || instant) {
+      y = yTarget;
+      yVel = 0;
+    } else if (y !== yTarget || yVel !== 0) {
+      const x = y - yTarget;
+      const k = yVel + SPRING * x;
+      const d = Math.exp(-SPRING * dt);
+      y = yTarget + (x + k * dt) * d;
+      yVel = (yVel - SPRING * k * dt) * d;
+      if (Math.abs(y - yTarget) < 0.05 && Math.abs(yVel) < 0.5) {
+        y = yTarget;
+        yVel = 0;
+      }
+    }
+    // Not ready: the finished house holds the opening pose, and the world's setup stops waiting for lulls. Once it is
+    // up the spring glides on from there; a visitor already deep in the tour (deep link) is put where the page is
+    // instead of flown through the rooms.
+    waiting = !ready && yTarget >= atP(BUILD.end);
+    if (!ready && y > track.t0) {
+      y = track.t0;
+      yVel = 0;
+    }
+    if (ready && !wasReady) {
+      wasReady = true;
+      if (ramp01(yTarget, track.t0, track.t1) > GLIDE_MAX) {
+        y = yTarget;
+        yVel = 0;
+        lookSnap = true;
+      }
+    }
+    if (y !== yDrawn) {
+      yDrawn = y;
+      dirty = true;
+    }
+    // The copy holds the house to one side until it leaves, then the house glides to the centre as colour comes in.
+    side = 1 - smooth(atP(HERO_P.hudOut[0]), atQ(SIDE_OUT), y);
+    const p = ramp01(y, track.h0, track.h1);
+    const q = ready ? ramp01(y, track.t0, track.t1) : 0;
+    e = intro + (1 - intro) * ramp01(p, 0, BUILD.end);
+    L.setProgress(e, reduced);
+    const change = L.update(dt);
+    still = !change && y === yTarget;
+    L.setClay(smooth(FLATTEN[0], FLATTEN[1], L.progress));
+    if (change) dirty = true;
+    if (Math.abs(e - lastE) > 1e-7) {
+      lastE = e;
+      dirty = true;
+    }
+    const world = ready && L.progress >= 1;
+    if (world !== shown) show(world);
+
+    // Reduced motion: discrete tour states, cut behind the veil.
     if (reduced) {
-      const s = snap(target);
+      const s = snap(q);
       if (s !== pendingQ) {
         pendingQ = s;
         cutAt = elapsed + VEIL_S;
         opts.onVeil();
       }
       if (cutAt >= 0 && elapsed >= cutAt) {
-        q = pendingQ;
+        qShown = pendingQ;
         cutAt = -1;
       }
-    } else {
-      q += (target - q) * damp(RATE.camera, dt);
-      if (instant || Math.abs(target - q) < 1e-5) q = target;
+    } else qShown = q;
+    if (shown && qShown >= FIRST_DWELL) dwelt = true;
+
+    const revealed = shown && qShown >= TOUR.reveal;
+    if (held === revealed) stage.hold((held = !revealed));
+
+    if (brickFrame && !bricksAnnounced && (ready || !opts.eager || performance.now() >= bootUntil)) {
+      bricksAnnounced = true;
+      booting = false;
+      calmAt = performance.now() + CURTAIN_MS;
+      opts.onBricks({ total: L.total, laid: L.laid });
+    }
+    if (!shown) {
+      // ---- Build: the bricks on the table, in the table look the tour's colour later comes in from; draws only when
+      // something changed (a visitor held at the hand-off redraws nothing).
+      if (!dirty && !shadowsDirty) return;
+      camera.near = 0.5;
+      L.pose(L.progress, aspect, camera);
+      frameLens(side, 0);
+      c = 0;
+      // A jump back from the tour (or a resume) skips the reveal's way down: the drawing is whole again.
+      R.front.value = frontAt(0);
+      R.clay.value = R.sky.value = 1;
+      rig(0, 0, 0, 0);
+      tableLook(1);
+      exposure = TABLE_EXPOSURE;
+      paperize(exposure, 1);
+      const fog = scene.fog as THREE.Fog;
+      fog.color.copy(paperFog);
+      fog.near = TABLE_FOG[0];
+      fog.far = TABLE_FOG[1];
+      renderer.toneMappingExposure = exposure;
+      if (change === 2 || shadowsDirty) {
+        shadowsDirty = false;
+        renderer.shadowMap.needsUpdate = true;
+      }
+      dirty = false;
+      render(smooth(AO_IN[0], AO_IN[1], L.progress));
+      brickFrame = true;
+      cut = false;
+      out.q = 0;
+      if (!silent) opts.onFrame(out);
+      return;
     }
 
-    rail.pose(q, pos, look);
+    // ---- Tour: the world from the opening pose; colour comes in over the reveal.
+    const W = kit!.world;
+    rail.pose(qShown, pos, look);
     if (!reduced) {
-      // Idle orbit, ±3° on a 12 s sine, during the clay hold and the outro.
-      const idle = 1 - smooth(0.03, 0.06, q) + smooth(0.955, 0.975, q);
+      // Idle orbit, ±3° on a 12 s sine, through the outro only (the opening hands over from a still build camera).
+      const idle = smooth(0.955, 0.975, qShown);
       if (idle > 0)
         pos
           .sub(look)
@@ -1043,77 +1572,132 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
     }
     camera.position.copy(pos);
     camera.lookAt(look);
+    // The look eases toward the rail's (one damped slerp): turns at keys and the dwell pans never snap.
+    if (!lookSnap && !reduced && !instant) {
+      lookTo.copy(camera.quaternion);
+      camera.quaternion.copy(lookQ).slerp(lookTo, damp(LOOK_RATE, dt));
+    }
+    lookQ.copy(camera.quaternion);
+    lookSnap = false;
 
-    // Clay swap lands behind the veil.
-    const clayNow = q < TOUR.swap;
-    if (clayNow !== wantClay) {
-      wantClay = clayNow;
-      swapAt = reduced ? elapsed : elapsed + VEIL_S;
-      if (!reduced) opts.onVeil();
-    }
-    if (swapAt >= 0 && elapsed >= swapAt) {
-      applyClay((clayOn = wantClay));
-      swapAt = -1;
-    }
-    const roof = pos.y < ROOF_Y && !overview;
-    if (roof !== roofOn) {
-      roofOn = world.roofGroup.visible = roof;
+    // Colour starts where the build ends (the hero's last stretch) and is in by TOUR.reveal.
+    // Eased out (cubic): the front crosses the house within a few dozen px of the hand-off, so the clay never lingers.
+    // Reduced motion: the clay house while the hero copy is on it, then (a cut) the finished, coloured house.
+    c = reduced ? +(y >= atP(HERO_P.hudOut[0])) : 1 - (1 - ramp01(y, atP(BUILD.end), atQ(TOUR.reveal))) ** 3;
+    // One wavy front from the house outward: colour behind it, furniture dropping in and the garden growing as it passes.
+    const front = frontAt(c);
+    R.front.value = front;
+    R.clay.value = 1 - smooth(0.9, 1, c);
+    R.sky.value = 1 - c;
+    // The garden (and the world's first shadow pass) waits two frames past the swap: its first draws and the shadow
+    // render do not land on the swap frame. Nothing grows that early (the front is still inside the house).
+    const settled = drawn - swapAt >= 2;
+    const garden = c > 0 && settled;
+    if (garden !== gardenOn) {
+      gardenOn = garden;
+      for (const o of exterior) o.visible = garden;
       shadowsDirty = true;
+    }
+    if (settled && swapAt >= 0) {
+      swapAt = -10;
+      shadowsDirty = true; // the world's own shadows replace the bricks'
+    }
+    const sheetOn = front < SHEET_GONE;
+    if (L.sheet.visible !== sheetOn) L.sheet.visible = sheetOn;
+    for (const cl of clouds) cl.m.opacity = cl.opacity * c;
+    // Shadows follow the pieces: refresh at most every other frame while the front crosses the shadow box.
+    if (!settled) shadowsDirty = false;
+    else if (front !== lastFront) {
+      if (Math.min(front, lastFront) < FRONT_SHADOW) shadowsDirty ||= (renderer.info.render.frame & 1) === 0;
+      lastFront = front;
+    }
+    // The roof lowers into place as the camera comes down to the porch (and lifts off again on the crane out).
+    const drop = overview ? ROOF_LIFT : ROOF_LIFT * smooth(ROOF_Y + 0.8, 9.5, pos.y);
+    if (drop !== roofDrop) {
+      const on = drop < ROOF_LIFT - 1e-3;
+      if (on !== roofOn) {
+        roofOn = W.roofGroup.visible = on;
+        shadowsDirty = true;
+      }
+      seatRoof(drop);
+      if (on) shadowsDirty ||= (renderer.info.render.frame & 1) === 0 || drop === 0;
+      roofDrop = drop;
     }
 
     // Room lights follow the stop the camera is in; they fade at the stop edges so they can move unseen.
-    const s = stopAt(q);
-    const stop = s ? s.i : q < TOUR.walk ? 0 : STOPS.length - 1;
-    const roomW = s ? smooth(0, 0.12, s.t) * (1 - smooth(0.9, 1, s.t)) : q < TOUR.walk ? smooth(TOUR.dive, TOUR.walk, q) : 0;
+    const s = stopAt(qShown);
+    const stop = s ? s.i : qShown < TOUR.walk ? 0 : STOPS.length - 1;
+    const roomW = s ? smooth(0, 0.12, s.t) * (1 - smooth(0.9, 1, s.t)) : qShown < TOUR.walk ? smooth(TOUR.dive, TOUR.walk, qShown) : 0;
     const inside = 1 - smooth(ROOF_Y - 1.6, ROOF_Y + 0.4, pos.y);
     const dwell = s ? smooth(0.2, 0.35, s.t) * (1 - smooth(0.85, 0.97, s.t)) : 1;
-    exposure += (rig(stop, inside, roomW, clayOn, pos, dwell) - exposure) * damp(RATE.camera, dt);
+    // Colour comes in over the build's table look (the hand-off frame is the build's light exactly).
+    const lit = rig(stop, inside, roomW, c, pos, dwell);
+    tableLook(1 - c);
+    const goal = THREE.MathUtils.lerp(lit, TABLE_EXPOSURE, 1 - c);
+    exposure = cut ? goal : exposure + (goal - exposure) * damp(RATE.camera, dt);
+    cut = false;
     renderer.toneMappingExposure = exposure;
+    paperize(exposure, 1 - c);
     const fog = scene.fog as THREE.Fog;
-    if (clayOn) paperize(exposure);
-    else fog.color.set(HAZE);
-    const d = pos.distanceTo(look);
-    // Clay: the house (within ~15 m of the look point) stays clear; the floor beyond it melts into the paper.
-    fog.near = clayOn ? d + 18 : 110;
-    fog.far = clayOn ? d + 60 : 380;
+    fog.color.lerpColors(paperFog, haze, c);
+    fog.near = THREE.MathUtils.lerp(TABLE_FOG[0], 110, c);
+    fog.far = THREE.MathUtils.lerp(TABLE_FOG[1], 380, c);
     // Near plane: 6 cm when walking past door jambs, 50 cm outside (depth precision for the dollhouse and AO).
     const near = THREE.MathUtils.lerp(0.5, 0.06, inside);
     // Portrait interiors: a wider lens (a 65° vertical lens is only ~33° across on a phone, all wall) and the
     // view shifted down so the room's subject sits above the room card instead of under it.
     const wantLift = PORTRAIT.lift * tall * inside;
-    if (Math.abs(near - camera.near) > 1e-3 || Math.abs(wantLift - lift) > 1e-4) {
+    if (Math.abs(near - camera.near) > 1e-3 || Math.abs(wantLift - lift) > 1e-4 || side !== sideShown) {
       camera.near = near;
       lift = wantLift;
-      camera.fov = THREE.MathUtils.lerp(camera.aspect < 1 ? 65 : 55, PORTRAIT.fov, tall * inside);
-      const { width: w, height: h } = stage.size;
-      if (lift > 0) camera.setViewOffset(w, h, 0, h * lift, w, h);
-      else camera.clearViewOffset();
-      camera.updateProjectionMatrix();
+      camera.fov = THREE.MathUtils.lerp(planFov(aspect), PORTRAIT.fov, tall * inside);
+      frameLens(side, lift);
     }
 
-    if (!reduced && !lite) world.update(dt);
-    if (shadowsDirty) refreshShadows();
+    if (!reduced && !lite) W.update(dt);
+    if (shadowsDirty) refreshShadows(gardenOn);
     if (overview) {
       marker.position.copy(pos);
       renderer.render(scene, overview);
-    } else if (composer) {
-      bindDepth();
-      finish!.uniforms.exposure.value = exposure;
-      composer.render(dt);
-    } else renderer.render(scene, camera);
+    } else render();
 
     // Frame out: projected anchors, compass, minimap.
-    dir.copy(look).sub(pos).normalize();
-    out.q = q;
+    camera.getWorldDirection(dir);
+    out.q = qShown;
     out.yaw = Math.atan2(-dir.x, -dir.z);
     out.pitch = Math.asin(dir.y);
     out.mu = (pos.z - MAP.z0) / (MAP.z1 - MAP.z0);
     out.mv = (MAP.x - pos.x) / (2 * MAP.x);
-    pinAnchors.forEach((p, i) => project(p, out.pins, i * 3));
+    pinAnchors.forEach((pp, i) => project(pp, out.pins, i * 3));
     project(eyeAnchors[s ? s.i : 0], out.eye, 0);
     if (!s) out.eye[2] = 0;
-    opts.onFrame(out);
+    if (!silent) opts.onFrame(out);
   };
+
+  /**
+   * Backdrop and clay fog that land on exactly the page's paper (no band where the floor meets the sky); table: the
+   * build's warm table tone instead (0..1). The sky's clay colour is the same backdrop, so the sky fades in from it.
+   */
+  function paperize(exp: number, table = 0) {
+    // Desktop tone-maps everything, fog and backdrop included, in the finish pass. Lite draws to the canvas,
+    // where three applies fog after tone mapping and clears to the untouched background: the colour as is.
+    const ground = table > 0 ? tone.lerpColors(paper, TABLE_BG, table) : paper;
+    untone(ground, exp, R.paper.value); // the sky goes through tone mapping on both paths
+    if (composer) backdrop.copy(paperFog.copy(R.paper.value));
+    else paperFog.copy(backdrop.copy(ground));
+  }
+
+  /** ao: AO weight (the build turns it on as the last pieces settle; the half-res pass is skipped while it is 0). */
+  function render(ao = 1) {
+    if (composer) {
+      bindDepth();
+      const w = quality().ao ? ao : 0;
+      if (gtao) gtao.enabled = w > 0;
+      finish!.uniforms.exposure.value = exposure;
+      finish!.uniforms.aoMix.value = AO_MIX * w;
+      composer.render();
+    } else renderer.render(scene, camera);
+  }
 
   // ---- Snapshots: drawn into offscreen targets between live frames, read back asynchronously (PBO) and
   // JPEG-encoded by the browser off the main thread. The live canvas is never resized or blocked.
@@ -1121,18 +1705,7 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
   // Stills supersample 2x2 instead of MSAA: the finish pass's bilinear tap at each output pixel centre averages the
   // four source texels. A multisampled target made Mesa recompile every world program on the first still (a 400 ms
   // GPU-process stall); the live view draws single-sampled (SMAA), so these variants already exist.
-  const stillHdr = new THREE.WebGLRenderTarget(SW * 2, SH * 2, {
-    type: THREE.HalfFloatType,
-  });
-  const stillLdr = new THREE.WebGLRenderTarget(SW, SH);
-  const mapRt = new THREE.WebGLRenderTarget(MAP_W, MAP_H, { samples: 4 });
-  const finishStill = new THREE.ShaderMaterial({
-    ...FINISH,
-    uniforms: THREE.UniformsUtils.clone(FINISH.uniforms),
-  });
-  const finishQuad = new FullScreenQuad(finishStill);
-  let disposed = false;
-
+  // The targets live only for the one shots() pass (the HDR one is ~40 MB on desktop).
   // JPEG encoding runs in a worker: canvas.toBlob on the main thread encodes synchronously when the page never
   // idles (it renders every frame here). The canvas path stays as the fallback (no OffscreenCanvas in workers).
   let encoder: Worker | null = null;
@@ -1150,10 +1723,10 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
       }
       const id = ++seq;
       const worker = encoder;
-      const done = (e: MessageEvent<{ id: number; blob: Blob | null }>) => {
-        if (e.data.id !== id) return;
+      const done = (ev: MessageEvent<{ id: number; blob: Blob | null }>) => {
+        if (ev.data.id !== id) return;
         worker.removeEventListener("message", done);
-        resolve(e.data.blob);
+        resolve(ev.data.blob);
       };
       worker.addEventListener("message", done);
       worker.addEventListener("error", () => resolve(null), { once: true }); // e.g. a CSP without blob: workers
@@ -1183,10 +1756,10 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
         if (disposed) throw aborted();
       }
       for (;;) {
-        while (!disposed && performance.now() - lastScroll < 300) await new Promise((r) => setTimeout(r, 100));
+        while (!disposed && performance.now() - lastScroll < 1000) await new Promise((r) => setTimeout(r, 100));
         if (disposed) throw aborted();
         await new Promise((r) => (typeof requestIdleCallback === "function" ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 0)));
-        if (performance.now() - lastScroll >= 300) break;
+        if (performance.now() - lastScroll >= 1000) break;
       }
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf);
       gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px);
@@ -1204,34 +1777,57 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
     if (blob) return URL.createObjectURL(blob);
     const img = new ImageData(w, h);
     const row = w * 4;
-    for (let y = 0; y < h; y++) img.data.set(fallback.subarray((h - 1 - y) * row, (h - y) * row), y * row); // GL rows are bottom-up
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    c.getContext("2d")!.putImageData(img, 0, 0);
-    return c.toDataURL("image/jpeg", 0.82);
+    for (let yy = 0; yy < h; yy++) img.data.set(fallback.subarray((h - 1 - yy) * row, (h - yy) * row), yy * row); // GL rows are bottom-up
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    cv.getContext("2d")!.putImageData(img, 0, 0);
+    return cv.toDataURL("image/jpeg", 0.82);
   };
 
-  /** Renders one offscreen view with `setup`, then puts the live state back (the next draw refreshes shadows). */
-  const offscreen = (setup: () => void, render: () => void) => {
+  /** Renders one offscreen view of the world with `setup`, then puts the live state back. */
+  const offscreen = (setup: () => void, renderIt: () => void) => {
+    const W = kit!.world;
+    const was = shown;
+    const clay = R.clay.value;
+    const front = R.front.value;
     overlay.visible = false;
+    L.group.visible = floor.visible = false;
+    W.root.visible = true;
     setup();
-    refreshShadows();
-    render();
+    refreshShadows(gardenOn);
+    renderIt();
     overlay.visible = true;
-    world.roofGroup.visible = roofOn;
-    applyClay(clayOn);
+    R.clay.value = clay;
+    R.front.value = front;
+    for (const o of exterior) o.visible = gardenOn;
+    for (const cl of clouds) cl.m.opacity = cl.opacity * c;
+    scene.overrideMaterial = null;
+    W.roofGroup.visible = roofOn;
+    seatRoof(Math.max(0, roofDrop));
+    show(was);
+    shadowsDirty = true; // the shot's shadow map (roof on, garden grown) is not the live one
     room = -1;
   };
 
   const shots = async (): Promise<Shots> => {
     const still = new THREE.PerspectiveCamera(55, 16 / 9, 0.06, 3000);
     const rooms: string[] = [];
-    // Stills only feed the minimap, hover cards and drawer, so they wait for the visitor to stop scrolling
-    // (near the section too): eight offscreen renders and readbacks would otherwise land mid-scroll.
+    const stillHdr = new THREE.WebGLRenderTarget(SW * 2, SH * 2, { type: THREE.HalfFloatType });
+    const stillLdr = new THREE.WebGLRenderTarget(SW, SH);
+    const mapRt = new THREE.WebGLRenderTarget(MAP_W, MAP_H, { samples: 4 });
+    const finishStill = new THREE.ShaderMaterial({ ...FINISH, uniforms: THREE.UniformsUtils.clone(FINISH.uniforms) });
+    const finishQuad = new FullScreenQuad(finishStill);
+    // Stills only feed the minimap, hover cards and drawer, so they wait for the world and for the visitor to stop
+    // scrolling for a second, and until the camera has reached its first room (the hand-off and reveal draw new
+    // programs for the first time) unless the page has been still for longer: renders and readbacks never land mid-scroll.
     const settle = async () => {
       for (let k = 0; k < 3; k++) await frame();
-      while (!disposed && performance.now() - lastScroll < 300) await new Promise((r) => setTimeout(r, 100));
+      for (;;) {
+        const quiet = performance.now() - lastScroll;
+        if (disposed || (!parked && ready && !busy() && quiet >= 1000 && (dwelt || quiet >= 2500))) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
       if (disposed) throw aborted();
     };
     try {
@@ -1247,13 +1843,17 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
         await settle();
         offscreen(
           () => {
-            applyClay(false);
-            world.roofGroup.visible = true;
+            R.clay.value = 0;
+            R.front.value = 1e5;
+            for (const o of exterior) o.visible = true;
+            for (const cl of clouds) cl.m.opacity = cl.opacity;
+            kit!.world.roofGroup.visible = true;
+            seatRoof(0);
             rail.pose(dwellAt(i), still.position, look);
             still.lookAt(look);
             still.updateMatrixWorld();
-            finishStill.uniforms.exposure.value = rig(i, 1, 1, false);
-            (scene.fog as THREE.Fog).color.set(HAZE);
+            finishStill.uniforms.exposure.value = rig(i, 1, 1, 1);
+            (scene.fog as THREE.Fog).color.copy(haze);
             Object.assign(scene.fog!, { near: 110, far: 380 });
           },
           () => {
@@ -1276,9 +1876,9 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
       top.updateMatrixWorld();
       offscreen(
         () => {
-          applyClay(true);
+          for (const o of exterior) o.visible = false;
           scene.overrideMaterial = plan;
-          world.roofGroup.visible = false;
+          kit!.world.roofGroup.visible = false;
         },
         () => {
           renderer.setRenderTarget(mapRt);
@@ -1291,9 +1891,12 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
       encoder?.terminate();
       encoder = null;
       return { map, rooms };
-    } catch (e) {
+    } catch (err) {
       rooms.forEach((u) => URL.revokeObjectURL(u));
-      throw e;
+      throw err;
+    } finally {
+      // After a teardown the context is gone with them; disposing again is harmless.
+      for (const d of [stillHdr, stillLdr, mapRt, finishStill, finishQuad]) d.dispose();
     }
   };
 
@@ -1301,13 +1904,25 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
   // uncapped rAF cannot queue frames until a WebGL call stalls the main thread. Skipped time carries into dt.
   const inFlight: WebGLSync[] = [];
   let owed = 0;
+  let lastTick = 0;
   const loop = (dt: number, elapsed: number) => {
+    // The stage was stopped (off screen, hidden tab): the page moved meanwhile, so the first frame back lands where it
+    // is instead of springing there from a stale spot.
+    const now = performance.now();
+    if (now - lastTick > STALE_MS) {
+      y = yTarget;
+      yVel = 0;
+      lookSnap = cut = true;
+    }
+    lastTick = now;
     // A fence from before a context loss reads null (not UNSIGNALED), so it drains instead of stalling the loop.
     while (inFlight.length && gl.getSyncParameter(inFlight[0], gl.SYNC_STATUS) !== gl.UNSIGNALED) gl.deleteSync(inFlight.shift()!);
     owed = Math.min(0.05, owed + dt);
     if (inFlight.length > 1) return;
+    const before = renderer.info.render.frame;
     draw(owed, elapsed);
     owed = 0;
+    if (renderer.info.render.frame === before) return; // nothing drawn
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (fence) inFlight.push(fence);
   };
@@ -1321,17 +1936,11 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
       camera,
       renderer,
       composer,
-      world,
+      layer: L,
+      world: () => kit?.world,
       rail: () => rail,
-      setTarget: (x: number) => (target = x),
-      state: () => ({
-        q,
-        target,
-        pendingQ,
-        cutAt,
-        elapsed: elapsedNow,
-        frames: renderer.info.render.frame,
-      }),
+      R,
+      state: () => ({ y, yTarget, track: { ...track }, e, q: qShown, c, shown, ready, intro, held, elapsed: elapsedNow, frames: renderer.info.render.frame }),
       info: () => ({
         ...renderer.info.render,
         programs: renderer.info.programs?.length,
@@ -1343,38 +1952,57 @@ export async function createTour(opts: TourOptions, onProgress: (p: number) => v
   }
 
   return {
-    setTarget(x) {
-      target = THREE.MathUtils.clamp(x, 0, 1);
+    setScroll(yy) {
+      yTarget = yy;
+      // Boot: start where the page is (no fly-in).
+      if (!booted) {
+        booted = true;
+        y = yy;
+        yVel = 0;
+        lookSnap = true;
+      }
     },
+    setTrack(tk) {
+      Object.assign(track, tk);
+      dirty = true;
+    },
+    setIntro(i) {
+      intro = i;
+    },
+    land(cut, at) {
+      L.land(cut, at);
+    },
+    warm,
     shots,
     park(on) {
-      if (on) stage.stop();
-      else stage.start(loop);
+      parked = on;
+      if (on) return stage.stop();
+      booted = false; // resume where the page is (the next setScroll snaps)
+      dirty = true;
+      stage.start(loop);
+    },
+    snapshot(into, at) {
+      if (!brickFrame || gl.isContextLost()) return false;
+      const src = renderer.domElement;
+      // The settled view at `at`, drawn and copied in one task: the drawing buffer is not preserved past compositing.
+      y = yTarget = at ?? yTarget;
+      yVel = 0;
+      lookSnap = dirty = silent = true;
+      try {
+        draw(0, elapsedNow);
+      } finally {
+        silent = false;
+      }
+      into.width = src.width;
+      into.height = src.height;
+      const ctx = into.getContext("2d");
+      if (!ctx) return false;
+      ctx.drawImage(src, 0, 0, into.width, into.height);
+      return true;
     },
     dispose() {
-      disposed = true;
-      removeEventListener("scroll", onScroll);
       encoder?.terminate();
-      stage.stop();
-      disposeKit(kit);
-      clay.dispose();
-      plan.dispose();
-      sun.dispose();
-      quad.geometry.dispose();
-      postGeo.dispose();
-      posGeo.dispose();
-      composer?.passes.forEach((p) => p.dispose());
-      composer?.dispose();
-      stillHdr.dispose();
-      stillLdr.dispose();
-      mapRt.dispose();
-      scratch.dispose();
-      finishQuad.dispose();
-      finishStill.dispose();
-      marker.geometry.dispose();
-      (marker.material as THREE.Material).dispose();
-      overlay.traverse((o) => (o as THREE.Line).geometry?.dispose());
-      stage.dispose();
+      teardown();
       if (process.env.NODE_ENV !== "production") delete (window as unknown as { __tour?: unknown }).__tour;
     },
   };

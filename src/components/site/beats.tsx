@@ -18,11 +18,14 @@ export type BeatsProps = {
 };
 
 const PART = "[data-part]";
+/** Exit fade (s); the next beat waits for it. */
+const EXIT = 0.16;
 
 /**
- * Bottom-left crossfade stack (spec §2.2, V1/V6). Every beat stays in the DOM (SSR copy, indexable) in one grid
- * cell, so all share the bottom edge; motion crossfades the children: exit 300 ms quart up and blurred,
- * enter 420 ms expo from below, 60 ms overlap, 50 ms child stagger.
+ * Bottom-left crossfade stack. Every beat stays in the DOM (SSR copy, indexable) in one grid cell, so all share the
+ * bottom edge. The outgoing beat fades in 160 ms (opacity only) and the next rises in after it has gone, so two beats
+ * never overlap; any other beat still mid-animation from a fast scroll is cleared at once. No blur: a filter over the
+ * live canvas costs a GPU pass per frame.
  */
 export function Beats({ beats, active, show, reduced }: BeatsProps) {
   const roots = useRef<(HTMLDivElement | null)[]>([]);
@@ -35,21 +38,21 @@ export function Beats({ beats, active, show, reduced }: BeatsProps) {
     onScreen.current = current;
     const parts = (i: number) => [...(roots.current[i]?.querySelectorAll<HTMLElement>(PART) ?? [])];
 
-    if (prev >= 0 && prev < beats.length) {
-      animate(parts(prev), reduced ? { opacity: 0 } : { opacity: 0, y: -8, filter: "blur(4px)" }, { duration: 0.3, ease: EASE.quart });
-    }
+    const stale = beats.flatMap((_, i) => (i === prev || i === current ? [] : parts(i)));
+    if (stale.length) animate(stale, { opacity: 0, y: 0 }, { duration: 0 });
+    if (prev >= 0 && prev < beats.length) animate(parts(prev), { opacity: 0 }, { duration: EXIT, ease: EASE.quart });
     const next = parts(current);
     if (next.length) {
       // Rise from below only when fully hidden; a beat caught mid-exit returns from where it is.
       const fresh = Number(getComputedStyle(next[0]).opacity) < 0.05;
-      animate(next, reduced ? { opacity: 1 } : { opacity: 1, y: fresh ? [16, 0] : 0, filter: "blur(0px)" }, {
+      animate(next, reduced ? { opacity: 1 } : { opacity: 1, y: fresh ? [16, 0] : 0 }, {
         duration: reduced ? 0.4 : 0.42,
         ease: EASE.expo,
-        // First reveal waits 120 ms after the loader curtain; later swaps overlap the exit by 60 ms.
-        delay: stagger(0.05, { startDelay: prev === -1 ? 0.12 : 0.06 }),
+        // First reveal waits 120 ms after the loader curtain; later swaps start once the exit has finished.
+        delay: stagger(0.05, { startDelay: prev === -1 ? 0.12 : EXIT }),
       });
     }
-  }, [current, beats.length, reduced]);
+  }, [current, beats, reduced]);
 
   return (
     // Bottom clears the HUD ruler by >= 24 px (its chapter labels reach ~56 px on desktop, the bare ruler 38 px on phones).

@@ -17,7 +17,7 @@ const GLOW = "drop-shadow(0 0 6px rgb(159 232 196 / 0.35))";
 const SLATS = Array.from({ length: 29 }, (_, i) => 84 + i * 5);
 
 /**
- * §2.1 Loader (V1): our villa's line elevation assembles part by part while the counter tracks the hero's load
+ * Loader: our villa's line elevation assembles part by part while the counter tracks the hero's load
  * (the brick engine's first frame with WebGL, the first-pass frames without), then the panel lifts like a curtain
  * and calls markReady(). Never blocks for more than 6 s.
  */
@@ -53,12 +53,13 @@ export function Loader() {
     void document.fonts?.ready.then(() => (fonts = true));
 
     const scope = createScope({ root: el }).add((self) => {
-      self?.add("exit", () =>
+      self?.add("exit", () => {
+        el.dataset.exit = ""; // the page scrolls again as the curtain lifts (globals.css)
         animate(el, {
           ...(still ? { opacity: 0, duration: 200, ease: "linear" } : { translateY: ["0%", "-100%"], duration: DUR.curtain, ease: ANIME_EASE.in }),
           onComplete: finish,
-        }),
-      );
+        });
+      });
 
       if (repeat) {
         animate(el, { opacity: 0, duration: 300, ease: "linear", onComplete: finish });
@@ -116,7 +117,7 @@ export function Loader() {
     <div id="loader" ref={root} aria-hidden="true" className="fixed inset-0 z-90 overflow-hidden bg-ink text-paper">
       {/* Without JS nothing would lift the curtain. */}
       <noscript>
-        <style>{"#loader{display:none}"}</style>
+        <style>{"#loader{display:none}html{overflow:visible!important;background:none!important}"}</style>
       </noscript>
       <div className="absolute inset-x-0 top-[38svh] flex flex-col items-center px-4">
         <svg viewBox="0 20 400 160" className="h-auto w-[max(220px,26vw)] overflow-visible" fill="none">

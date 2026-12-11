@@ -1,10 +1,9 @@
 "use client";
 
-// Free roam ("Walk it freely", spec §2.3), ported from Section03Showcase: fullscreen requested inside
-// the click, a fixed z-60 overlay where fullscreen is refused, the 900 ms plan-drawing loader hold,
-// the 3-slide onboarding deck (skippable), Esc and scroll lock. A history entry lets system Back
-// close it. The caller disposes its own WebGL stage while `onActive(true)` (one context, one world)
-// and rebuilds on `onActive(false)`.
+// Free roam ("Walk it freely"): fullscreen requested inside the click, a fixed z-60 overlay where
+// fullscreen is refused, the plan-drawing loader (900 ms at least), the 3-slide onboarding deck
+// (skippable), Esc and scroll lock. A history entry lets system Back close it. The caller disposes its
+// own WebGL stage while `onActive(true)` (one context, one world) and rebuilds on `onActive(false)`.
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type Ref } from "react";
 import { isolate } from "@/components/ui/drawer";
@@ -12,7 +11,7 @@ import { Pill } from "@/components/ui/pill";
 
 const Viewer = dynamic(() => import("./viewer"), { ssr: false, loading: () => <div className="size-full bg-ink" /> });
 
-// Let the loader paint before the main thread blocks on the scene build.
+// The plan drawing plays through at least this long, so a fast world build never flashes the loader.
 const LOADER_HOLD_MS = 900;
 
 export interface RoamHandle {
@@ -21,7 +20,8 @@ export interface RoamHandle {
 }
 
 const noop = () => () => {};
-const touch = () => "ontouchstart" in window || navigator.maxTouchPoints > 0;
+// Touch copy only where touch is the main pointer: a touchscreen laptop walks with keys and a mouse.
+const touch = () => matchMedia("(pointer: coarse)").matches;
 
 function Keycap({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
@@ -54,11 +54,13 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
   const [deckReplay, setDeckReplay] = useState(false);
   const isTouch = useSyncExternalStore(noop, touch, () => false);
   const active = useRef(onActive);
+  const opened = useRef({ at: 0, n: 0 }); // open time and session (a late ready from a closed session is dropped)
   useEffect(() => {
     active.current = onActive;
   });
 
   const stop = useCallback(() => {
+    opened.current.n++;
     setStarted(false);
     setMounted(false);
     setViewerReady(false);
@@ -73,6 +75,7 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
 
   useImperativeHandle(ref, () => ({
     start(next) {
+      opened.current.at = performance.now();
       setRoom(next);
       setStarted(true);
       active.current(true);
@@ -135,12 +138,12 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
     };
   }, [started]);
 
-  // Mount the viewer only after the loader has painted: the build and shader compile block the main thread.
+  // Mount the viewer once the loader has painted; its world builds in idle slices and links asynchronously behind it.
   useEffect(() => {
     if (!started) return;
-    const t = setTimeout(() => setMounted(true), reduced ? 0 : LOADER_HOLD_MS);
+    const t = setTimeout(() => setMounted(true), 50);
     return () => clearTimeout(t);
-  }, [started, reduced]);
+  }, [started]);
 
   // Keep the loader until its cross-fade has finished, then open the onboarding deck.
   useEffect(() => {
@@ -157,7 +160,11 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
     };
   }, [viewerReady]);
 
-  const onReady = useCallback(() => setViewerReady(true), []);
+  const onReady = useCallback(() => {
+    const { at, n } = opened.current;
+    const wait = reduced ? 0 : Math.max(0, LOADER_HOLD_MS - (performance.now() - at));
+    setTimeout(() => n === opened.current.n && setViewerReady(true), wait);
+  }, [reduced]);
   const onGuide = useCallback(() => {
     setDeckSlide(0);
     setDeckReplay(true);
@@ -168,11 +175,10 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
     {
       eyebrow: "Perspective",
       title: "Choose your vantage",
-      body: "Move between first-person, third-person and an elevated overview of the plan — whichever best reads the design.",
+      body: "Move between first person, a dollhouse cut-away and an elevated overview of the plan, whichever best reads the design.",
       art: (
         <div className="flex flex-wrap gap-2">
           <Tag>First person</Tag>
-          <Tag>Third person</Tag>
           <Tag>Overview</Tag>
           <Tag>Dollhouse</Tag>
         </div>
@@ -183,7 +189,7 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
       title: "Walk the residence",
       body: isTouch
         ? "Use the joystick on the left half of the screen to move through the space."
-        : "Navigate with W A S D or the arrow keys. Movement is continuous, so you can pass from the entry hall to the rear garden without leaving the view.",
+        : "Navigate with W A S D or the arrow keys, turn with Q and E, and hold Shift to run. Movement is continuous, so you can pass from the entry hall to the rear garden without leaving the view.",
       art: isTouch ? (
         <Tag>Left half</Tag>
       ) : (
@@ -199,6 +205,13 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
               <Keycap key={k}>{k}</Keycap>
             ))}
           </span>
+          <span className="flex gap-1">
+            {["Q", "E"].map((k) => (
+              <Keycap key={k}>{k}</Keycap>
+            ))}
+          </span>
+          <span className="font-body text-[11px] text-vellum/40">+</span>
+          <Keycap wide>Shift</Keycap>
         </div>
       ),
     },
@@ -280,7 +293,7 @@ export function Roam({ ref, reduced, onActive }: { ref?: Ref<RoamHandle>; reduce
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="How to explore the villa"
+              aria-label="How to explore the house"
               style={{ width: "min(84%, 21rem)", maxHeight: "92%" }}
               className="guide-rise pointer-events-auto relative flex flex-col overflow-y-auto rounded-[18px] border border-signal/25 bg-ink text-vellum shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)]"
             >

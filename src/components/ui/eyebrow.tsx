@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-/** Tracked-caps micro label with a 6 px dot: signal on dark, forest on light (spec §3.5). */
+/** Tracked-caps micro label with a 6 px dot: signal on dark, forest on light. */
 export type EyebrowProps = { tone?: "dark" | "light"; dot?: boolean } & HTMLAttributes<HTMLParagraphElement>;
 
 export function Eyebrow({ tone = "dark", dot = true, className = "", children, ...rest }: EyebrowProps) {

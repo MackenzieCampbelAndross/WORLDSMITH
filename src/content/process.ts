@@ -1,4 +1,4 @@
-// Process "Build it" copy (spec §2.4). Headline lines are Anton caps; A = before the build, B = after.
+// Process "Build it" copy. Headline lines are Anton caps; A = before the build, B = after.
 
 export const PROCESS = {
   a: {

@@ -1,4 +1,4 @@
-// Motion tokens shared by motion and anime.js (spec §3.4). Mirrors the --ease-* CSS vars in globals.css.
+// Motion tokens shared by motion and anime.js. Mirrors the --ease-* CSS vars in globals.css.
 import { cubicBezier } from "animejs/easings";
 
 type Bezier = readonly [number, number, number, number];

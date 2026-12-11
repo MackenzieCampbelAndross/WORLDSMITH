@@ -32,7 +32,15 @@ export interface Kit {
   flush: () => Generator<void, THREE.BufferGeometry[]>;
   /** Drop and dispose everything still queued (an abandoned build). */
   discard: () => void;
+  /**
+   * What the pieces put from now on are, for the tour's reveal (aAnchor.w): 0 fixed, PIECE.drop furniture that drops
+   * in, PIECE.grow garden that grows from its base. Each piece is anchored at its outermost frame's origin.
+   */
+  piece: (kind: number) => void;
 }
+
+/** aAnchor.w values (see Kit.piece). */
+export const PIECE = { fixed: 0, drop: 1, grow: 2 } as const;
 
 // Clay mode (tour.ts) shows the house and its porch alone and hides every other zone (userData.zone). A piece's
 // zone comes from its bounds centre: the house footprint plus the porch and its steps count as "in"; the drive,
@@ -41,6 +49,8 @@ const inHouse = (x: number, z: number) => (x > -7.3 && x < 7.3 && z > -9 && z < 
 const zoneOf = (x: number, z: number) => (inHouse(x, z) ? "in" : z <= -9 ? "s" : z >= 9.4 ? "n" : x <= -7.3 ? "w" : "e");
 
 const KEEP = new Set(["position", "normal", "uv", "color"]);
+/** aAnchor stores the anchor in centimetres (Int16: ±327 m covers the plot and its street). */
+const CM = 100;
 
 /** Indexed, with position/normal/uv (+ optional colour) only: what mergeGeometries needs to agree on. */
 function prep(g: THREE.BufferGeometry) {
@@ -77,6 +87,7 @@ export function createKit(opts: { lite: boolean; house: THREE.Object3D; outside:
   const pv = new THREE.Vector3();
   const sv = new THREE.Vector3();
   const c = new THREE.Vector3();
+  let kind = 0;
 
   const put: Kit["put"] = (geo, mat, p, o = {}) => {
     const g = tplSet.has(geo) ? geo.clone() : geo;
@@ -90,6 +101,23 @@ export function createKit(opts: { lite: boolean; house: THREE.Object3D; outside:
     g.computeBoundingBox();
     g.boundingBox!.getCenter(c);
     const zone = o.roof ? "roof" : zoneOf(c.x, c.z);
+    // Anchor: the outermost frame's origin (a table and what stands on it share one), else the piece's base centre.
+    const n = g.attributes.position.count;
+    const anchor = new Int16Array(n * 4);
+    if (kind && !o.roof) {
+      if (frames.length > 1) pv.setFromMatrixPosition(frames[1]);
+      else pv.set(c.x, g.boundingBox!.min.y, c.z);
+      const ax = Math.round(pv.x * CM);
+      const ay = Math.round(pv.y * CM);
+      const az = Math.round(pv.z * CM);
+      for (let i = 0; i < n * 4; i += 4) {
+        anchor[i] = ax;
+        anchor[i + 1] = ay;
+        anchor[i + 2] = az;
+        anchor[i + 3] = kind;
+      }
+    }
+    g.setAttribute("aAnchor", new THREE.BufferAttribute(anchor, 4));
     const cast = o.cast ?? true;
     const receive = o.receive ?? true;
     const key = `${mat.uuid}|${zone}|${+cast}${+receive}|${g.attributes.color ? 1 : 0}`;
@@ -138,6 +166,7 @@ export function createKit(opts: { lite: boolean; house: THREE.Object3D; outside:
     const nor = new Float32Array(nv * 3);
     const uv = new Float32Array(nv * 2);
     const col = colored ? new Float32Array(nv * 3) : null;
+    const anc = new Int16Array(nv * 4);
     const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     let vo = 0;
     let io = 0;
@@ -148,6 +177,7 @@ export function createKit(opts: { lite: boolean; house: THREE.Object3D; outside:
       nor.set(g.attributes.normal.array as Float32Array, vo * 3);
       uv.set(g.attributes.uv.array as Float32Array, vo * 2);
       if (col) col.set(g.attributes.color.array as Float32Array, vo * 3);
+      anc.set(g.attributes.aAnchor.array as Int16Array, vo * 4);
       const gi = g.index!.array;
       for (let i = 0; i < gi.length; i++) idx[io + i] = gi[i] + vo;
       vo += n;
@@ -164,6 +194,7 @@ export function createKit(opts: { lite: boolean; house: THREE.Object3D; outside:
     out.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
     out.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     if (col) out.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    out.setAttribute("aAnchor", new THREE.BufferAttribute(anc, 4));
     out.setIndex(new THREE.BufferAttribute(idx, 1));
     return out;
   }
@@ -209,5 +240,6 @@ export function createKit(opts: { lite: boolean; house: THREE.Object3D; outside:
     collide,
     tpl,
     flush,
+    piece: (k) => void (kind = k),
   };
 }

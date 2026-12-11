@@ -1,4 +1,4 @@
-// Image-sequence core (spec §4.3): DOM-free maths plus one canvas draw helper.
+// Image-sequence core: DOM-free maths plus one canvas draw helper.
 // Indices are 0-based; files on disk are 1-based and 4-digit (scripts/frames.sh).
 
 /** Desktop and mobile hero sets produced by scripts/frames.sh (w×h: pixel size of every frame). */
