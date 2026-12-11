@@ -23,7 +23,7 @@ export function Compare() {
   };
 
   return (
-    <section id="compare" data-tone="light" className="relative bg-paper px-(--gutter) py-(--section-pad) text-ink">
+    <section id="compare" data-tone="light" className="relative bg-paper px-(--edge) py-(--section-pad) text-ink">
       <Eyebrow tone="light" className="text-stone">
         {COMPARE.eyebrow}
       </Eyebrow>
@@ -48,7 +48,7 @@ export function Compare() {
         {COMPARE.cards.map((card, i) => (
           <motion.figure key={card.chip} variants={fade} className="relative aspect-[3/2] overflow-hidden rounded-[14px] bg-vellum">
             {/* 47vw: a 1261 px retina laptop gets the 1200w file (~1% under its pixels) instead of the 1920w one, at half the GPU upload. */}
-            <Image src={card.image.src} alt={card.image.alt} fill sizes="(min-width: 900px) 47vw, 100vw" className="object-cover" />
+            <Image src={card.image.src} alt={card.image.alt} fill sizes="(min-width: 1440px) 700px, (min-width: 900px) 47vw, 100vw" className="object-cover" />
             <Chip variant={i === 0 ? "light" : "signal"} className="absolute left-[max(12px,1vw)] top-[max(12px,1vw)] font-semibold tracking-[0.14em]">
               {card.chip}
             </Chip>

@@ -282,7 +282,7 @@ export function Process() {
         initial={false}
         animate={{ opacity: shown ? 1 : 0 }}
         transition={fade}
-        className="absolute bottom-[var(--stack-bottom)] left-[var(--inset)] right-[var(--inset)] desk:right-auto"
+        className="absolute bottom-[var(--stack-bottom)] left-(--edge-inset) right-(--edge-inset) desk:right-auto"
       >
         <Eyebrow>{copy.eyebrow}</Eyebrow>
         <h2
@@ -322,7 +322,7 @@ export function Process() {
         </div>
       </motion.div>
 
-      <div className="glass-d absolute bottom-[var(--stack-bottom)] right-[var(--gutter)] hidden rounded-[14px] p-5 font-display text-[11px] font-semibold uppercase tracking-[0.16em] tabular-nums desk:block">
+      <div className="glass-d absolute bottom-[var(--stack-bottom)] right-(--edge) hidden rounded-[14px] p-5 font-display text-[11px] font-semibold uppercase tracking-[0.16em] tabular-nums desk:block">
         <p className="mb-5 flex justify-between gap-8 text-paper/55">
           <span>{PROCESS.sequence}</span>
           <span aria-hidden="true">

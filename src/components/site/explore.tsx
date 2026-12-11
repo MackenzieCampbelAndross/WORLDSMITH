@@ -560,14 +560,14 @@ export function Explore() {
 function NoWebGL() {
   const t = EXPLORE.noWebGL;
   return (
-    <div className="mx-auto max-w-[1200px] px-[var(--gutter)]">
+    <div className="px-(--edge)">
       <div className="relative aspect-[16/9] overflow-hidden rounded-[14px] border border-line-l">
         {/* The clay still of this very world (world.jpg is the hero villa, a different house). */}
         <Image
           src="/stills/clay.webp"
           alt="Casa Verdant, the demo world, as a white model"
           fill
-          sizes="(min-width: 1248px) 1200px, 100vw"
+          sizes="(min-width: 1440px) 1360px, 100vw"
           loading="eager"
           className="object-cover"
         />

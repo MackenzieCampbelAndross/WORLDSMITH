@@ -32,7 +32,11 @@
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 
   --breakpoint-desk: 900px;
-  --container-page: 1440px; /* max-w-page: content cap, so sections stay composed on wide monitors */
+  --container-page: 1440px; /* content cap, so sections stay composed on wide monitors */
+  /* Page edges: the gutter (or inset) until the viewport passes --container-page, then the edge of that centred
+     column. % resolves where used: the padding box or positioned ancestor, so the scrollbar is never counted. */
+  --edge: max(var(--gutter), calc((100% - var(--container-page)) / 2 + var(--gutter)));
+  --edge-inset: max(var(--inset), calc((100% - var(--container-page)) / 2 + var(--gutter)));
 }
 
 /* Layout tokens and the tone-driven progress colour.

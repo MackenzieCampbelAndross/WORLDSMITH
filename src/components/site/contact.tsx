@@ -280,7 +280,7 @@ export const Contact: React.FC = () => {
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(11,16,13,0.55)_100%)]"
         />
 
-        <Eyebrow className="px-[var(--gutter)] pt-[calc(var(--section-pad)+24px)] text-paper/80">{CONTACT.eyebrow}</Eyebrow>
+        <Eyebrow className="px-(--edge) pt-[calc(var(--section-pad)+24px)] text-paper/80">{CONTACT.eyebrow}</Eyebrow>
 
         <motion.div
           style={{ y: reduced ? 0 : wordY }}
@@ -289,7 +289,7 @@ export const Contact: React.FC = () => {
           <motion.p
             aria-hidden="true"
             style={{ opacity: reduced ? 1 : wordOpacity }}
-            className="select-none font-cormorant text-[28vw] font-semibold leading-[0.9] tracking-[-0.01em] text-transparent [-webkit-text-stroke:1.5px_var(--color-signal)] will-change-[opacity] desk:text-[16vw]"
+            className="select-none font-cormorant text-[28vw] font-semibold leading-[0.9] tracking-[-0.01em] text-transparent [-webkit-text-stroke:1.5px_var(--color-signal)] will-change-[opacity] desk:text-[min(16vw,230px)]"
           >
             {CONTACT.word}
           </motion.p>
@@ -303,10 +303,10 @@ export const Contact: React.FC = () => {
       {/* Form band: poster heading left, pill form right, on paper. */}
       <div
         data-tone="light"
-        className="bg-paper px-[var(--gutter)] py-[var(--section-pad)] text-ink selection:bg-forest selection:text-paper"
+        className="bg-paper px-(--edge) py-[var(--section-pad)] text-ink selection:bg-forest selection:text-paper"
       >
         {/* Side by side only from 1200 px: below that the 2/6 submit column is too narrow for the pill. */}
-        <div className="mx-auto grid max-w-page gap-y-12 min-[1200px]:grid-cols-12 min-[1200px]:items-end min-[1200px]:gap-x-6">
+        <div className="grid gap-y-12 min-[1200px]:grid-cols-12 min-[1200px]:items-end min-[1200px]:gap-x-6">
           <div className="min-[1200px]:col-span-5">
             <h2
               id="contact-section-heading"

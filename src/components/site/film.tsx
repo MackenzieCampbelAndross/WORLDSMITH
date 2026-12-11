@@ -103,7 +103,7 @@ export function Film() {
 
   return (
     <section id="film" aria-labelledby="film-title" data-tone="dark" className="relative bg-ink py-(--section-pad) text-paper">
-      <header className="px-(--inset) desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,36ch)] desk:items-end desk:gap-16">
+      <header className="px-(--edge-inset) desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,36ch)] desk:items-end desk:gap-16">
         <div>
           <Eyebrow className="text-paper/80">{FILM.eyebrow}</Eyebrow>
           <h2 id="film-title" className="mt-5 font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">

@@ -47,7 +47,7 @@ export function Numbers() {
 
   return (
     <section id="numbers" aria-labelledby="numbers-title" data-tone="dark" className="relative bg-ink py-(--section-pad) text-paper">
-      <div className="mx-auto max-w-page px-(--gutter)">
+      <div className="px-(--edge)">
         <Eyebrow id="numbers-title" role="heading" aria-level={2} className="text-paper/80">{NUMBERS.eyebrow}</Eyebrow>
         {/* Phones and tablets: one hairline row per figure. Desktop: four columns split by vertical hairlines. */}
         <ul className="mt-[clamp(28px,5vh,56px)] border-b border-line-d desk:grid desk:grid-cols-4 desk:border-t">

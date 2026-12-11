@@ -70,7 +70,7 @@ export function Gallery() {
   return (
     // The anchor wraps the heading too, so #worlds and the nav marker cover it.
     <div id="worlds">
-      <div data-tone="dark" className="flex min-h-[40vh] flex-col justify-end bg-ink-2 px-(--gutter) pb-[clamp(24px,5vh,48px)] pt-(--section-pad) text-paper">
+      <div data-tone="dark" className="flex min-h-[40vh] flex-col justify-end bg-ink-2 px-(--edge) pb-[clamp(24px,5vh,48px)] pt-(--section-pad) text-paper">
         {/* Re-keyed on `reduced` so `initial` matches the preference that loads after hydration. */}
         <motion.div
           key={String(reduced)}
@@ -186,7 +186,7 @@ function Panel({ panel, i, pos, pinned, entered, active }: PanelProps) {
       {/* The base grade is tuned for dark photos; near-white paper needs more under the copy. */}
       {"light" in panel && <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,16,13,.6),transparent_50%)]" />}
 
-      <figcaption className="absolute bottom-(--stack-bottom) left-(--gutter) right-(--gutter) desk:right-auto">
+      <figcaption className="absolute bottom-(--stack-bottom) left-(--edge) right-(--edge) desk:right-auto">
         <motion.p initial={false} animate={state} variants={COPY} custom={0} className="font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-paper">
           {panel.eyebrow}
         </motion.p>

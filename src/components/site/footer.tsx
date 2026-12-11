@@ -19,7 +19,7 @@ const MailIcon = () => (
 export const Footer: React.FC = () => {
   return (
     <footer data-tone="dark" className="relative overflow-hidden border-t border-line-d bg-ink font-body text-paper">
-      <div className="flex flex-col gap-4 px-[var(--gutter)] pt-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 px-(--edge) pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-paper/60">
           {BRAND} · {LOADER.tagline}
         </p>
@@ -35,7 +35,7 @@ export const Footer: React.FC = () => {
       {/* Ghost wordmark: the shared grain-filled .footer-wordmark, tinted toward ink. */}
       <p
         aria-hidden="true"
-        className="footer-wordmark mt-[clamp(32px,6vw,96px)] select-none whitespace-nowrap text-center font-cormorant text-[12.4vw] font-semibold tracking-[0.02em]"
+        className="footer-wordmark mt-[clamp(32px,6vw,96px)] select-none whitespace-nowrap text-center font-cormorant text-[min(12.4vw,179px)] font-semibold tracking-[0.02em]"
         style={{ backgroundColor: "#1b241e", lineHeight: 0.8 }}
       >
         {BRAND}

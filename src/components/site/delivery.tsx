@@ -32,7 +32,7 @@ export function Delivery() {
       data-tone="dark"
       className="relative flex min-h-[110vh] items-center overflow-hidden bg-ink py-(--section-pad) text-paper"
     >
-      <div className="grid w-full items-center gap-14 px-(--gutter) desk:grid-cols-[minmax(0,1fr)_46vw] desk:gap-[7vw] desk:px-[6vw]">
+      <div className="mx-auto grid w-full max-w-page items-center gap-14 px-(--gutter) desk:grid-cols-[minmax(0,1fr)_min(46vw,662px)] desk:gap-[min(7vw,100px)] desk:px-[min(6vw,86px)]">
         {/* Re-keyed on `reduced` so `initial` matches the preference that loads after hydration. */}
         <motion.div key={String(reduced)} variants={COLUMN} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.35 }} className="max-w-[460px]">
           <motion.div variants={item}>
@@ -81,7 +81,7 @@ export function Delivery() {
               </div>
               <div className="relative aspect-video overflow-hidden">
                 {/* A still until a screen capture exists: no loop and no LIVE badge on it (the card's motion is the drift and Tilt). */}
-                <Image src={card.image.src} alt={card.image.alt} fill sizes="(min-width: 900px) 46vw, 100vw" className="object-cover" />
+                <Image src={card.image.src} alt={card.image.alt} fill sizes="(min-width: 1440px) 662px, (min-width: 900px) 46vw, 100vw" className="object-cover" />
                 <div aria-hidden="true" className="glass-d absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1">
                   {card.modes.map((m, i) => (
                     <span

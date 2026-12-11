@@ -56,7 +56,7 @@ export function Beats({ beats, active, show, reduced }: BeatsProps) {
 
   return (
     // Bottom clears the HUD ruler by >= 24 px (its chapter labels reach ~56 px on desktop, the bare ruler 38 px on phones).
-    <div className="pointer-events-none absolute bottom-[max(var(--stack-bottom),62px)] left-[var(--inset)] right-[var(--inset)] z-20 grid desk:right-auto desk:bottom-[max(var(--stack-bottom),80px)] desk:w-[max(320px,46vw)]">
+    <div className="pointer-events-none absolute bottom-[max(var(--stack-bottom),62px)] left-(--edge-inset) right-(--edge-inset) z-20 grid desk:right-auto desk:bottom-[max(var(--stack-bottom),80px)] desk:w-[clamp(320px,46vw,662px)]">
       {beats.map((b, i) => {
         const on = i === active;
         const dark = b.tone === "paper";
