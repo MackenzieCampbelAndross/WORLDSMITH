@@ -3,7 +3,7 @@
 import type { ButtonHTMLAttributes, Ref } from "react";
 
 /**
- * Numbered room pin (spec §2.3, V3): 36 px dark glass disc with a 6 px tail whose tip is the anchor,
+ * Numbered room pin: 36 px dark glass disc with a 6 px tail whose tip is the anchor,
  * 44 px hit area. `selected` (or hover) flips it to paper. Position it with the wrapper's transform.
  * `inner` is the node anime.js scales in (the wrapper's transform belongs to the projection).
  */
@@ -33,7 +33,7 @@ export function Pin({ n, selected = false, inner, className = "", ...rest }: { n
   );
 }
 
-/** Eye hotspot glyph (V2): ink eye on a 44 px #F4F5ED disc. Motion/pulse are the caller's job. */
+/** Eye hotspot glyph: ink eye on a 44 px #F4F5ED disc. Motion/pulse are the caller's job. */
 export function EyeGlyph() {
   return (
     <span className="grid size-11 place-items-center rounded-full bg-[#F4F5ED] text-ink shadow-[0_8px_24px_-8px_rgba(11,16,13,.55)]">

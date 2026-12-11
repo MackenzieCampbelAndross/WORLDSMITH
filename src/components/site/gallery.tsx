@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { GALLERY } from "@/content/editorial";
 import { SKIP } from "@/content/site";
 import { EASE } from "@/lib/ease";
@@ -30,7 +29,7 @@ function pick(p: number, cur: number) {
   return Math.min(Math.max(i, 0), N - 1);
 }
 
-/** §2.7 Worlds: V6 pinned "scroll to pan" gallery with snap and window parallax. */
+/** Worlds: pinned "scroll to pan" gallery with snap and window parallax. */
 export function Gallery() {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -70,7 +69,7 @@ export function Gallery() {
   return (
     // The anchor wraps the heading too, so #worlds and the nav marker cover it.
     <div id="worlds">
-      <div data-tone="dark" className="flex min-h-[40vh] flex-col justify-end bg-ink-2 px-(--gutter) pb-[clamp(24px,5vh,48px)] pt-(--section-pad) text-paper">
+      <div data-tone="dark" className="flex min-h-[40vh] flex-col justify-end bg-ink-2 px-(--edge) pb-[clamp(24px,5vh,48px)] pt-(--section-pad) text-paper">
         {/* Re-keyed on `reduced` so `initial` matches the preference that loads after hydration. */}
         <motion.div
           key={String(reduced)}
@@ -79,8 +78,7 @@ export function Gallery() {
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.7, ease: EASE.expo }}
         >
-          <Eyebrow className="text-paper/80">{GALLERY.eyebrow}</Eyebrow>
-          <h2 className="mt-5 font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
+          <h2 className="font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
             {GALLERY.heading.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -88,7 +86,7 @@ export function Gallery() {
             ))}
           </h2>
           {/* CSS picks the hint (mirrors PIN) so it is right before hydration. */}
-          <p className="mt-5 font-display text-[10px] font-medium uppercase tracking-[0.24em] text-paper/60">
+          <p className="mt-5 font-display text-[11px] font-medium uppercase tracking-[0.24em] text-paper/60">
             <span className="hidden desk:motion-safe:inline">{GALLERY.hint.pin}</span>
             <span className="desk:motion-safe:hidden">{GALLERY.hint.swipe}</span>
           </p>
@@ -98,7 +96,7 @@ export function Gallery() {
       <section ref={track} data-tone="dark" aria-label={GALLERY.heading.join(" ")} className="relative bg-ink text-paper desk:motion-safe:h-[500vh]">
         <a
           href="#delivery"
-          className="sr-only z-20 rounded-full bg-paper font-body text-[13px] font-semibold text-ink focus:not-sr-only focus:absolute focus:left-(--gutter) focus:top-20 focus:px-4 focus:py-2 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-paper"
+          className="sr-only z-20 rounded-full bg-paper font-body text-[13px] font-semibold text-ink focus:not-sr-only focus:absolute focus:left-(--gutter) focus:top-20 focus:flex focus:min-h-11 focus:items-center focus:px-4 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-paper"
         >
           {SKIP}
         </a>
@@ -135,7 +133,7 @@ export function Gallery() {
                 aria-label={panel.eyebrow}
                 aria-current={i === cur ? "true" : undefined}
                 onClick={() => go(i)}
-                className="group grid size-8 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-paper"
+                className="group grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-paper"
               >
                 <span
                   className={`w-1.5 rounded-full bg-paper transition-[height,opacity] duration-300 ease-expo ${
@@ -186,8 +184,8 @@ function Panel({ panel, i, pos, pinned, entered, active }: PanelProps) {
       {/* The base grade is tuned for dark photos; near-white paper needs more under the copy. */}
       {"light" in panel && <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,16,13,.6),transparent_50%)]" />}
 
-      <figcaption className="absolute bottom-(--stack-bottom) left-(--gutter) right-(--gutter) desk:right-auto">
-        <motion.p initial={false} animate={state} variants={COPY} custom={0} className="font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-paper">
+      <figcaption className="absolute bottom-(--stack-bottom) left-(--edge) right-(--edge) desk:right-auto">
+        <motion.p initial={false} animate={state} variants={COPY} custom={0} className="font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-paper">
           {panel.eyebrow}
         </motion.p>
         <motion.h3
@@ -208,7 +206,7 @@ function Panel({ panel, i, pos, pinned, entered, active }: PanelProps) {
         </motion.p>
       </figcaption>
 
-      <p className="glass-d absolute right-(--gutter) top-[88px] rounded-full px-2.5 py-1 font-display text-[9px] font-medium uppercase tracking-[0.24em] text-paper/80 desk:top-auto desk:bottom-(--stack-bottom) desk:motion-safe:right-[max(64px,4.6vw)]">
+      <p className="glass-d absolute right-(--gutter) top-[88px] rounded-full px-2.5 py-1 font-display text-[11px] font-medium uppercase tracking-[0.24em] text-paper/80 desk:top-auto desk:bottom-(--stack-bottom) desk:motion-safe:right-[max(64px,4.6vw)]">
         {panel.tag}
       </p>
     </figure>

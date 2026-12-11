@@ -110,7 +110,8 @@ export default function OpsDashboardPage() {
   }, []);
 
   useEffect(() => {
-    void loadQueue();
+    // A microtask, not a direct call: loadQueue only sets state after its first await.
+    queueMicrotask(() => void loadQueue());
     const timer = window.setInterval(() => void loadQueue(), 10000);
     return () => window.clearInterval(timer);
   }, [loadQueue]);

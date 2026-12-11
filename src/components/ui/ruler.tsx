@@ -19,7 +19,7 @@ export type RulerProps = {
 const TICKS = "repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 8px)";
 const MAJORS = "repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 40px)";
 
-/** V6 tape ruler (spec §2.2): 8 px ticks, 40 px majors, a 1 px fill and a glowing comet riding the fill tip. */
+/** Tape ruler: 8 px ticks, 40 px majors, a 1 px fill and a glowing comet riding the fill tip. */
 export function Ruler({ progress, tone = "dark", marks = [], active = -1, className = "" }: RulerProps) {
   // The comet rides a full-width layer translated by progress, so its x is a pure transform.
   const tip = useTransform(progress, (v) => `${Math.min(Math.max(v, 0), 1) * 100}%`);

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { animate, scrambleText } from "animejs";
 
 /**
- * Scramble-in text (spec §2.6, V6). The final text is server-rendered; when `play` is true the
+ * Scramble-in text. The final text is server-rendered; when `play` is true the
  * characters scramble through `chars` and settle left to right. Re-plays whenever `text` changes.
  */
 export type CounterProps = {

@@ -1,13 +1,13 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
 type Common = {
-  /** primary: filled CTA with icon disc · ghost: hairline · bar: full-width caps bar (spec §3.5). */
+  /** primary: filled CTA with icon disc · ghost: hairline · bar: full-width caps bar. */
   variant?: "primary" | "ghost" | "bar";
   /** Surface the pill sits on. Light flips primary to forest and focus rings to ink. */
   tone?: "dark" | "light";
   /** Trailing glyph. `diag` (↗) rotates 45° on hover. */
   icon?: "arrow" | "diag" | "play" | "none";
-  /** sm = 40 px tall with a 24 px disc (nav). */
+  /** sm = 40 px tall with a 24 px disc (nav); its hit area still reaches 44 px. */
   size?: "md" | "sm";
   className?: string;
   children: ReactNode;
@@ -57,7 +57,7 @@ export function Pill({ variant = "primary", tone = "dark", icon = "arrow", size 
   const sm = size === "sm";
   const shape = bar
     ? "h-11 w-full justify-between rounded-[10px] px-4 font-display text-[11px] font-semibold uppercase tracking-[0.14em]"
-    : `${sm ? "h-10" : "h-11 pointer-coarse:h-12"} rounded-full font-body text-[13px] font-semibold tracking-[0.02em] ${
+    : `${sm ? "relative h-10 before:absolute before:inset-x-0 before:-inset-y-0.5" : "h-11 pointer-coarse:h-12"} rounded-full font-body text-[13px] font-semibold tracking-[0.02em] ${
         variant === "primary" && icon !== "none" ? (sm ? "pl-4 pr-1" : "pl-5 pr-1.5") : sm ? "px-4" : "px-5"
       }`;
   const focus = tone === "light" ? "focus-visible:outline-ink" : "focus-visible:outline-paper";

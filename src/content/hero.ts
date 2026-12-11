@@ -1,4 +1,4 @@
-// Hero "Plan to world" copy (spec §2.2). Headline parts: `lead` in Cormorant, `accent` in Instrument Serif italic.
+// Hero "Plan to world" copy. Headline parts: `lead` in Cormorant, `accent` in Instrument Serif italic.
 
 export type Cta = { label: string; href: string };
 
@@ -12,17 +12,19 @@ export interface Beat {
   lead: string;
   accent: string;
   body: string;
-  /** Text tone: ink over the build (B0-B2), paper over photoreal (B3). */
+  /** Text tone over the photo frames of the no-WebGL path: ink (B0-B2), paper over photoreal (B3). The build is all ink. */
   tone: "ink" | "paper";
   primary?: Cta;
   ghost?: Cta;
   chips?: readonly string[];
+  /** Copy over the brick build (WebGL) where the photo frames' copy would describe what is not on screen. */
+  build?: Partial<Pick<Beat, "eyebrow" | "body">>;
 }
 
 export const BEATS: readonly Beat[] = [
   {
     id: "b0",
-    range: [0, 0.12], // the plan inks in and the first courses fall (intro), then the walls start rising
+    range: [0, 0.14], // the plan inks in, the plinth lowers and the first courses fall (intro), then the walls start rising
     eyebrow: "PLAN TO WORLD",
     mark: "PLAN",
     lead: "A world, before",
@@ -34,27 +36,29 @@ export const BEATS: readonly Beat[] = [
   },
   {
     id: "b1",
-    range: [0.12, 0.31], // walls rise to full height
+    range: [0.14, 0.42], // walls rise to full height
     eyebrow: "CHAPTER 01 · WALLS RISE",
     mark: "MODEL",
     lead: "Every wall, raised",
     accent: "from your drawings.",
     body: "Walls, openings and levels are modelled to the dimensions on your plans.",
     tone: "ink",
+    build: { body: "Every course and opening is laid to the dimensions on your plans." },
   },
   {
     id: "b2",
-    range: [0.31, 0.6], // slab, upper floor, cedar, roof, glass, pool, camera settle
+    range: [0.42, 0.7], // plates, porch columns, frames, glass, cedar and the door
     eyebrow: "CHAPTER 02 · DRESSED TO SPEC",
     mark: "MATERIAL",
     lead: "Finished in the",
     accent: "specification you sold.",
     body: "Stone, timber, glass and water, dressed from your finish schedule and lit for golden hour.",
     tone: "ink",
+    build: { body: "Frames, glass, the cedar screen and the porch, placed where your drawings put them." },
   },
   {
     id: "b3",
-    range: [0.6, 0.94], // the switch dissolves to the photo (engine e 0.92-0.94, where the house is complete and still), then frames 88-113; ends where the HUD and copy leave (HERO_P.hudOut)
+    range: [0.7, 0.91], // the house is complete, turns to clay and the camera settles on the tour's opening; ends where the HUD and copy leave (HERO_P.hudOut)
     eyebrow: "CHAPTER 03 · OPEN TO BUYERS",
     mark: "WORLD",
     lead: "Your buyers walk in",
@@ -66,33 +70,30 @@ export const BEATS: readonly Beat[] = [
   },
 ];
 
-/** Scroll choreography thresholds in pinned progress p (spec §2.2). scrubStart and scrimIn are the image-sequence fallback's. */
+/** Scroll choreography thresholds in pinned progress p. scrubStart, scrubEnd and scrimIn are the image-sequence fallback's. */
 export const HERO_P = {
   scrubStart: 0.03,
   scrubEnd: 0.9,
   hysteresis: 0.01,
-  // Starts at the B2→B3 switch, not before it: darkening under B2's ink copy (spec had 0.68) muddies frames 85-88.
+  // Starts at the B2→B3 switch, not before it: darkening any earlier, under B2's ink copy, muddies frames 85-88.
   scrimIn: [0.705, 0.75],
-  hudOut: [0.94, 0.97],
-  dive: [0.95, 1],
+  hudOut: [0.91, 0.98], // over ~10 vh on a laptop: the copy and HUD ease out as the house glides to the centre
 } as const;
 
 /**
  * Brick build (WebGL): engine e = intro + (1 - intro) * p / end; the intro autoplays after the loader, then scroll builds.
- * The B3 switch must stay inside the engine's still range (BricksEngine.dissolve, e 0.92-1) both ways (± hysteresis).
+ * e reaches 1 (clay house on the tour's opening pose) at p = end; the Explore track follows the hero's directly.
  */
 export const BUILD = {
-  intro: { to: 0.25, secs: 2.8 },
-  end: 0.66,
-  /** 1-based master frame the engine's final pose lines up with. */
-  photoFrom: 88,
+  intro: { to: 0.2, secs: 2.4 },
+  end: 0.9,
 } as const;
 
-/** Beat starts of the image-sequence fallback (no WebGL), as the hero ran before the brick build. */
+/** Beat starts of the image-sequence fallback (no WebGL). */
 export const SEQ_STARTS = [0, 0.21, 0.52, 0.71] as const;
 
 export const HUD = {
-  caption: "DRAWING → WORLD · SCROLL TO BUILD",
+  caption: "SCROLL TO BUILD",
   frame: "FRAME",
   /** Build counter: bricks landed of the total. */
   bricks: "BRICKS",
@@ -101,7 +102,7 @@ export const HUD = {
 } as const;
 
 /**
- * End-state hover polygons (V3), traced on frame 113 in its native 1920×1080 space. The mobile set is the
+ * End-state hover polygons (no-WebGL path), traced on frame 113 in its native 1920×1080 space. The mobile set is the
  * centre crop x 528..1392 of the same frames, so a viewBox swap keeps them registered.
  * The tooltip never says "walk this level": Explore is a different (procedural) house.
  */

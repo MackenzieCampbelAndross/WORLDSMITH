@@ -622,14 +622,10 @@ function drawPlan(): HTMLCanvasElement {
 }
 
 let plan: HTMLCanvasElement | undefined;
-/**
- * The drawn sheet, made once per page: Process shows this same canvas as its CSS poster while Explore holds
- * the WebGL context, then uploads it as the 3D sheet's texture.
- */
-export const vellumPlan = () => (plan ??= drawPlan());
 
+/** The drawn sheet as a texture, drawn once per page (public/stills/sheet.webp is this sheet, toned, for Process's poster). */
 export function createVellumPlanTexture(): THREE.CanvasTexture {
-  const texture = new THREE.CanvasTexture(vellumPlan());
+  const texture = new THREE.CanvasTexture((plan ??= drawPlan()));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;

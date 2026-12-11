@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { Pill } from "@/components/ui/pill";
 import { Tilt } from "@/components/ui/tilt";
 import { DELIVERY } from "@/content/editorial";
@@ -12,11 +11,11 @@ import { useLanding } from "./context";
 
 const COLUMN = { hidden: {}, shown: { transition: { staggerChildren: 0.06 } } };
 
-/** §2.8 Delivery: copy and specs on the left, the shared link as a 3D browser card on the right. */
+/** Delivery: copy and specs on the left, the shared link as a 3D browser card on the right. */
 export function Delivery() {
   const { reduced } = useLanding();
   const section = useRef<HTMLElement>(null);
-  // The card drifts 120 px up across the section while the copy scrolls 1:1 (V6 ~1.3x depth).
+  // The card drifts 120 px up across the section while the copy scrolls 1:1 (~1.3x depth).
   const { scrollYProgress } = useScroll({ target: section, offset: ["start end", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], [60, -60]);
   const item = {
@@ -32,15 +31,12 @@ export function Delivery() {
       data-tone="dark"
       className="relative flex min-h-[110vh] items-center overflow-hidden bg-ink py-(--section-pad) text-paper"
     >
-      <div className="grid w-full items-center gap-14 px-(--gutter) desk:grid-cols-[minmax(0,1fr)_46vw] desk:gap-[7vw] desk:px-[6vw]">
+      <div className="mx-auto grid w-full max-w-page items-center gap-14 px-(--gutter) desk:grid-cols-[minmax(0,1fr)_min(46vw,662px)] desk:gap-[min(7vw,100px)] desk:px-[min(6vw,86px)]">
         {/* Re-keyed on `reduced` so `initial` matches the preference that loads after hydration. */}
         <motion.div key={String(reduced)} variants={COLUMN} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.35 }} className="max-w-[460px]">
-          <motion.div variants={item}>
-            <Eyebrow className="text-paper/80">{DELIVERY.eyebrow}</Eyebrow>
-          </motion.div>
-          <motion.h2 variants={item} className="mt-5 font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
+          <motion.h2 variants={item} className="font-anton text-[clamp(40px,4.4vw,80px)] uppercase leading-[0.9]">
             <span className="block">{DELIVERY.heading[0]}</span>
-            <span className="block text-signal">{DELIVERY.heading[1]}</span>
+            <span className="block">{DELIVERY.heading[1]}</span>
           </motion.h2>
           <motion.p variants={item} className="mt-6 max-w-[34ch] text-[17px] font-normal leading-[1.55] text-paper/85">
             {DELIVERY.body}
@@ -49,7 +45,7 @@ export function Delivery() {
           <motion.dl variants={item} className="mt-6 grid grid-cols-3 gap-x-5 gap-y-5">
             {DELIVERY.stats.map((s) => (
               <div key={s.label}>
-                <dt className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-paper/70">{s.label}</dt>
+                <dt className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-paper/70">{s.label}</dt>
                 <dd className="mt-1.5 text-[13px] font-semibold leading-snug text-paper">{s.value}</dd>
               </div>
             ))}
@@ -81,12 +77,12 @@ export function Delivery() {
               </div>
               <div className="relative aspect-video overflow-hidden">
                 {/* A still until a screen capture exists: no loop and no LIVE badge on it (the card's motion is the drift and Tilt). */}
-                <Image src={card.image.src} alt={card.image.alt} fill sizes="(min-width: 900px) 46vw, 100vw" className="object-cover" />
+                <Image src={card.image.src} alt={card.image.alt} fill sizes="(min-width: 1440px) 662px, (min-width: 900px) 46vw, 100vw" className="object-cover" />
                 <div aria-hidden="true" className="glass-d absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1">
                   {card.modes.map((m, i) => (
                     <span
                       key={m}
-                      className={`whitespace-nowrap rounded-full px-2.5 py-1.5 font-display desk:px-3 text-[10px] font-semibold uppercase tracking-[0.14em] ${i === 0 ? "bg-paper text-ink" : "text-paper/75"}`}
+                      className={`whitespace-nowrap rounded-full px-2.5 py-1.5 font-display desk:px-3 text-[11px] font-semibold uppercase tracking-[0.14em] ${i === 0 ? "bg-paper text-ink" : "text-paper/75"}`}
                     >
                       {m}
                     </span>

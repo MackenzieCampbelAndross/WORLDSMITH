@@ -6,7 +6,7 @@
   --font-instrument-serif: var(--font-instrument-serif), serif;
 }
 
-/* Landing design tokens (spec §3.1, §3.4). `static` emits every variable so inline
+/* Landing design tokens. `static` emits every variable so inline
    styles and JS can read them, not only the utilities Tailwind finds in source.
    Utilities: bg-ink, text-paper, text-signal, border-line-d, ease-expo, desk:… (>=900px). */
 @theme static {
@@ -32,9 +32,14 @@
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 
   --breakpoint-desk: 900px;
+  --container-page: 1440px; /* content cap, so sections stay composed on wide monitors */
+  /* Page edges: the gutter (or inset) until the viewport passes --container-page, then the edge of that centred
+     column. % resolves where used: the padding box or positioned ancestor, so the scrollbar is never counted. */
+  --edge: max(var(--gutter), calc((100% - var(--container-page)) / 2 + var(--gutter)));
+  --edge-inset: max(var(--inset), calc((100% - var(--container-page)) / 2 + var(--gutter)));
 }
 
-/* Layout tokens (spec §3.3) and the tone-driven progress colour (spec §2.0).
+/* Layout tokens and the tone-driven progress colour.
    z-index ladder: HUD 10 · stage overlays 20 · nav 40 · progress 41 · drawer 45 ·
    free roam 60 · loader 90 · auth 100. */
 :root {
@@ -49,7 +54,7 @@
   --progress: var(--color-signal);
 }
 
-/* Frosted surfaces (spec §3.1). Prefixed for Safari 16. */
+/* Frosted surfaces. Prefixed for Safari 16. */
 @utility glass-l {
   background-color: var(--color-glass-l);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
@@ -67,7 +72,8 @@
     --bg-primary: #1f5e44;
     --fg-primary: #f0f1e6;
     --paper-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
-    --wordmark-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='wordmarkNoise' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23wordmarkNoise)' opacity='0.13'/%3E%3C/svg%3E");
+    /* A static tile: an feTurbulence SVG costs a 50+ ms first raster when the footer scrolls in. */
+    --wordmark-noise: url("/stills/grain.png");
   }
 
   body {
@@ -257,6 +263,14 @@ body.portal-shell .font-cormorant {
 
 .auth-sheet[data-state='exiting'] {
   transform: translate3d(0, -100%, 0);
+}
+
+/* While the landing loader is up the page stays put; programmatic scrolls (restoration, #hash) still work. The
+   gutter keeps the scrollbar's width, painted as the loader. */
+html:has(#loader:not([data-exit])) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background-color: var(--color-ink);
 }
 
 /* Keep the scrollbar's width but mute its paint while the overlay is open. */

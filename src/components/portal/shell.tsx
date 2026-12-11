@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -159,6 +159,35 @@ const NotificationsMenu = () => (
   </details>
 );
 
+// Sidebar collapse lives in localStorage (default collapsed); the server render assumes collapsed.
+const COLLAPSED_KEY = "crestion:sidebar-collapsed";
+const collapsedListeners = new Set<() => void>();
+let collapsedMemo: boolean | null = null;
+const subscribeCollapsed = (listener: () => void) => {
+  collapsedListeners.add(listener);
+  return () => void collapsedListeners.delete(listener);
+};
+const readCollapsed = () => {
+  if (collapsedMemo === null) {
+    try {
+      const saved = localStorage.getItem(COLLAPSED_KEY);
+      collapsedMemo = saved === null || saved === "true";
+    } catch {
+      collapsedMemo = true;
+    }
+  }
+  return collapsedMemo;
+};
+const writeCollapsed = (next: boolean) => {
+  collapsedMemo = next;
+  try {
+    localStorage.setItem(COLLAPSED_KEY, String(next));
+  } catch {}
+  collapsedListeners.forEach((listener) => listener());
+};
+const toggleCollapsed = () => writeCollapsed(!readCollapsed());
+const expandSidebar = () => writeCollapsed(false);
+
 export const PortalShell = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const { user, isStaff } = useAuth();
@@ -166,7 +195,7 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
     ? [...NAV_PRIMARY, { href: "/ops", label: "Operations", icon: "ops" }]
     : NAV_PRIMARY;
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(true);
+  const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => true);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -177,32 +206,6 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("crestion:sidebar-collapsed");
-      if (saved !== null) {
-        setCollapsed(saved === "true");
-      }
-    } catch {}
-  }, []);
-
-  const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("crestion:sidebar-collapsed", String(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const expandSidebar = () => {
-    setCollapsed(false);
-    try {
-      localStorage.setItem("crestion:sidebar-collapsed", "false");
-    } catch {}
-  };
 
   const handleResizeStart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -232,13 +235,13 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
     window.addEventListener("mouseup", onMouseUp);
   };
 
-  const handleToggleSidebar = () => {
+  const handleToggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
       setDrawerOpen((prev) => !prev);
     } else {
       toggleCollapsed();
     }
-  };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -249,7 +252,7 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [handleToggleSidebar]);
 
   useEffect(() => {
     document.body.classList.add("portal-shell");

@@ -451,8 +451,9 @@ export function* villaSteps({ lite = false }: VillaOptions = {}): Generator<void
   const plinth = rect(new THREE.Shape(), 0.2, 0.8, 14.4, 9.6);
   plinth.holes.push(rect(new THREE.Path(), POOL.x, POOL.z, POOL.w, POOL.d));
   put(extrudeUp(plinth, gBase, 0.04), travertineMat, 0.02, 0.12);
-  put(rbox(1.8, 0.22, 2.6, -7.6, 0, 1.4, 0.03), travertineMat, 0.02, 0.12);
-  put(rbox(1.1, 0.12, 2.6, -8.3, 0, 1.4, 0.03), travertineMat, 0.02, 0.12);
+  // even 14 cm risers up to the plinth top (gBase)
+  put(rbox(1.8, 0.28, 2.6, -7.6, 0, 1.4, 0.03), travertineMat, 0.02, 0.12);
+  put(rbox(1.1, 0.14, 2.6, -8.3, 0, 1.4, 0.03), travertineMat, 0.02, 0.12);
   const coping = rect(new THREE.Shape(), POOL.x, POOL.z, POOL.w + 0.5, POOL.d + 0.4);
   coping.holes.push(rect(new THREE.Path(), POOL.x, POOL.z, POOL.w, POOL.d));
   put(extrudeUp(coping, 0.06, 0.018, gBase - 0.005), limestoneMat, 0.04, 0.14);
@@ -627,7 +628,7 @@ export function* villaSteps({ lite = false }: VillaOptions = {}): Generator<void
     cedarMat,
     Array.from({ length: 14 }, (_, i) => ({ at: [-4.56, deckY + pH + 0.18, -3.3 + i * 0.4], start: 0.68 + i * 0.005, end: 0.76 + i * 0.005 })),
   );
-  put(rbox(4.6, 0.95, 0.025, -4.4, deckY + 0.04, 2.0, 0.008, 1), glassMat, 0.69, 0.78, "fade", [0, deckY, 0], false);
+  put(rbox(4.6, 0.99, 0.025, -4.4, deckY, 2.0, 0.008, 1), glassMat, 0.69, 0.78, "fade", [0, deckY, 0], false);
   put(rbox(4.6, 0.05, 0.07, -4.4, deckY + 0.99, 2.0, 0.015, 1), bronzeMat, 0.7, 0.78, "riseY", [0, deckY, 0]);
 
   yield;
@@ -759,7 +760,7 @@ export function* villaSteps({ lite = false }: VillaOptions = {}): Generator<void
       const z = pos.getZ(i);
       const r = Math.hypot(x, z);
       const swell = THREE.MathUtils.smoothstep(r, 16, 30) * (Math.sin(x * 0.14) * Math.cos(z * 0.11) + 1) * 0.9;
-      pos.setY(i, -0.05 + swell);
+      pos.setY(i, -0.005 + swell); // grounded objects stand at y 0
       c.lerpColors(lawn, meadow, THREE.MathUtils.smoothstep(r, 11, 22));
       // Broad mottling out of step with the texture's 18 m tile, so the tiling never reads as a grid
       c.multiplyScalar(1 + 0.05 * (Math.sin(x * 0.31 + 1.2) * Math.sin(z * 0.27 - 0.4) + 0.5 * Math.sin(x * 0.67 - z * 0.53 + 2.1)));

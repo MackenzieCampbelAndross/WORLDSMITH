@@ -86,11 +86,83 @@ test("buildAt joins the intro and the scroll build without a jump", () => {
   assert.equal(ramp(0.5, 0.92, 1), 0);
 });
 
-test("the B3 switch (photo dissolve) stays inside the engine's still range both ways", async () => {
+test("the build ends on the opening pose before the hero copy leaves, with the house up by B3", async () => {
   const { BEATS, BUILD, HERO_P } = await import("../src/content/hero.ts");
+  // e = 1 (the clay house on the tour's opening pose) is reached inside the hero, whatever the intro reached.
+  assert.equal(buildAt(BUILD.end, 0, BUILD.end), 1);
+  assert.equal(buildAt(BUILD.end, BUILD.intro.to, BUILD.end), 1);
+  assert.ok(BUILD.end < HERO_P.hudOut[0]);
+  // Beats tile the build in order, and B3 ("walk in today") only shows once the walls are up (layer walls end at e 0.7).
+  for (let i = 1; i < BEATS.length; i++) assert.equal(BEATS[i].range[0], BEATS[i - 1].range[1]);
   const edge = BEATS[3].range[0];
   for (const p of [edge - HERO_P.hysteresis, edge + HERO_P.hysteresis]) {
     const e = buildAt(p, BUILD.intro.to, BUILD.end);
-    assert.ok(e >= 0.92 && e <= 1, `e=${e} at p=${p}`);
+    assert.ok(e >= 0.7 && e < 1, `e=${e} at p=${p}`);
+  }
+});
+
+test("the tour rail starts on the opening pose at rest and never jumps", async () => {
+  // path.ts uses the app's "@/" alias and extensionless imports: resolve them for this one import.
+  const { registerHooks } = await import("node:module");
+  const src = new URL("../src/", import.meta.url);
+  registerHooks({
+    resolve(spec, ctx, next) {
+      if (spec.startsWith("@/")) return next(new URL(`${spec.slice(2)}.ts`, src).href, ctx);
+      if (spec.startsWith("./") && ctx.parentURL?.includes("/src/three/") && !/\.\w+$/.test(spec)) return next(`${spec}.ts`, ctx);
+      return next(spec, ctx);
+    },
+  });
+  const THREE = await import("three");
+  const { createRail } = await import("../src/three/path.ts");
+  const { OPENING } = await import("../src/three/plan.ts");
+  const { TOUR } = await import("../src/content/rooms.ts");
+  const rail = createRail(1);
+  const pos = new THREE.Vector3();
+  const look = new THREE.Vector3();
+  rail.pose(0, pos, look);
+  assert.ok(pos.distanceTo(new THREE.Vector3(...OPENING.pos)) < 1e-6 && look.distanceTo(new THREE.Vector3(...OPENING.target)) < 1e-6);
+  rail.pose(1e-4, pos, look);
+  assert.ok(pos.distanceTo(new THREE.Vector3(...OPENING.pos)) < 1e-3, "leaves the opening pose from rest");
+  // C1 in practice: per 1e-4 of q the camera moves under 10 cm and the view turns under 2°, with no speed spikes.
+  const prev = new THREE.Vector3();
+  const prevDir = new THREE.Vector3();
+  const dir = new THREE.Vector3();
+  let lastStep = 0;
+  for (let i = 0; i <= 10000; i++) {
+    const q = (i / 10000) * TOUR.outro;
+    rail.pose(q, pos, look);
+    dir.copy(look).sub(pos).normalize();
+    if (i) {
+      const step = pos.distanceTo(prev);
+      assert.ok(step < 0.1, `q=${q.toFixed(4)} moves ${step.toFixed(3)} m`);
+      assert.ok(dir.angleTo(prevDir) < THREE.MathUtils.degToRad(2), `q=${q.toFixed(4)} turns`);
+      if (i > 1) assert.ok(Math.abs(step - lastStep) < 0.02, `q=${q.toFixed(4)} speed jump`);
+      lastStep = step;
+    }
+    prev.copy(pos);
+    prevDir.copy(dir);
+  }
+  // No whip-pans: the view turns at most a few degrees per 11 px of scroll anywhere on the rail, desktop (700vh track)
+  // and phone (540vh, exterior pulled back by fit), and the dive from the orbit into the living room stays calmer still.
+  const { fit } = await import("../src/three/plan.ts");
+  const { STOP_PART, stopStart } = await import("../src/content/rooms.ts");
+  const firstDwell = stopStart(0) + STOP_PART.dwell[0] * TOUR.stop;
+  for (const [w, h, track] of [[1261, 665, 7], [390, 844, 5.4]]) {
+    const r = createRail(fit(w / h));
+    const notch = 11 / (track * h);
+    const sub = 4;
+    const turns = [];
+    for (let q = 0; q <= TOUR.outro; q += notch / sub) {
+      r.pose(q, pos, look);
+      dir.copy(look).sub(pos).normalize();
+      turns.push(q > 0 ? THREE.MathUtils.radToDeg(dir.angleTo(prevDir)) : 0);
+      prevDir.copy(dir);
+    }
+    for (let i = sub; i < turns.length; i++) {
+      const q = (i * notch) / sub;
+      const deg = turns.slice(i - sub + 1, i + 1).reduce((a, b) => a + b, 0);
+      const cap = q > TOUR.pins && q < firstDwell ? 2.8 : 3.6;
+      assert.ok(deg < cap, `${w}x${h} q=${q.toFixed(4)} turns ${deg.toFixed(2)}° per 11 px`);
+    }
   }
 });

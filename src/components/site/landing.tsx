@@ -7,6 +7,8 @@ import { Nav } from "./nav";
 import { Progress } from "./progress";
 import { Hero } from "./hero";
 import { Explore } from "./explore";
+import { World } from "./world";
+import { Film } from "./film";
 import { Process } from "./process";
 import { Compare } from "./compare";
 import { Numbers } from "./numbers";
@@ -15,7 +17,7 @@ import { Delivery } from "./delivery";
 import { Contact } from "./contact";
 import { Footer } from "./footer";
 
-/** Landing page root (spec §2.0 order). The tone probe lives in LandingProvider. */
+/** Landing page root. The tone probe lives in LandingProvider. */
 export function Landing() {
   return (
     <LandingProvider>
@@ -39,8 +41,11 @@ function Page() {
       />
       <Progress />
       <main aria-busy={!ready}>
-        <Hero />
-        <Explore />
+        <World>
+          <Hero />
+          <Explore />
+        </World>
+        <Film />
         <Process />
         <Compare />
         <Numbers />

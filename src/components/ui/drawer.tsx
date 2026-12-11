@@ -29,7 +29,7 @@ export function isolate(el: HTMLElement): () => void {
 }
 
 /**
- * Room drawer (spec §2.3, V3): left, full height, clamp(360px, 40vw, 560px); a 70svh bottom sheet
+ * Room drawer: left, full height, clamp(360px, 40vw, 560px); a 70svh bottom sheet
  * when `sheet`. Opens 320 ms expo, closes 180 ms in-out. While open the rest of the page is inert
  * (that is the focus trap), Esc closes and focus returns to whatever opened it.
  */

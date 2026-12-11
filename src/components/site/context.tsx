@@ -14,6 +14,12 @@ export interface Landing {
   loadProgress: number;
   /** Hero reports its load fraction (see loadProgress). */
   reportLoad: (p: number) => void;
+  /**
+   * Settles once the loader's drawing has played (at once on a repeat visit or with reduced motion). The 3D engine
+   * waits for it: each shader link holds the GPU process for 50-100 ms on some GPUs, which would stutter the drawing.
+   */
+  intro: Promise<void>;
+  markIntro: () => void;
   /** prefers-reduced-motion: reduce. False during SSR. */
   reduced: boolean;
   /** WebGL2 probe (three.js needs WebGL2); null until known on the client. */
@@ -21,12 +27,6 @@ export interface Landing {
   /** Explore (or its free roam) holds the page's one WebGL context; Process waits until it lets go. */
   exploreGL: boolean;
   setExploreGL: (on: boolean) => void;
-  /**
-   * The hero's opening has finished (intro played, visitor scrolled, or no intro to play).
-   * Explore waits for it before creating its GL context so its world build does not stall the intro.
-   */
-  introDone: boolean;
-  setIntroDone: (on: boolean) => void;
 }
 
 const Ctx = createContext<Landing | null>(null);
@@ -63,7 +63,7 @@ const noop = () => () => {};
 const READY_CAP_MS = 8000; // loader's own cap is 6 s + curtain; this only guards a broken loader
 
 /**
- * Landing context plus the tone probe (spec §2.0): the section root whose box crosses y = 24 px sets
+ * Landing context plus the tone probe: the section root whose box crosses y = 24 px sets
  * document.documentElement.dataset.tone. Tone elements are the outermost `[data-tone]` nodes under
  * this provider; a section may change its own data-tone at runtime (the hero does at B3).
  */
@@ -71,13 +71,17 @@ export function LandingProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [loadProgress, setLoad] = useState(0);
   const [exploreGL, setExploreGL] = useState(false);
-  const [introDone, setIntroDone] = useState(false);
   const reduced = useSyncExternalStore(subscribeReduced, () => matchMedia(REDUCED).matches, () => false);
   const hasWebGL = useSyncExternalStore<boolean | null>(noop, probeWebGL, () => null);
   const root = useRef<HTMLDivElement>(null);
 
   const markReady = useCallback(() => setReady(true), []);
   const reportLoad = useCallback((p: number) => setLoad((prev) => Math.max(prev, Math.min(1, p))), []);
+  const [gate] = useState(() => {
+    let open = () => {};
+    const done = new Promise<void>((r) => (open = r));
+    return { done, open };
+  });
 
   useEffect(() => {
     if (ready) return;
@@ -128,8 +132,8 @@ export function LandingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Landing>(
-    () => ({ ready, markReady, loadProgress, reportLoad, reduced, hasWebGL, exploreGL, setExploreGL, introDone, setIntroDone }),
-    [ready, markReady, loadProgress, reportLoad, reduced, hasWebGL, exploreGL, introDone],
+    () => ({ ready, markReady, loadProgress, reportLoad, intro: gate.done, markIntro: gate.open, reduced, hasWebGL, exploreGL, setExploreGL }),
+    [ready, markReady, loadProgress, reportLoad, gate, reduced, hasWebGL, exploreGL],
   );
 
   return (

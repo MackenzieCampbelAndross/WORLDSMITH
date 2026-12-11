@@ -1,5 +1,6 @@
-// Explore copy (spec §2.3): the 7 tour stops in walking order, plus the section's fixed UI copy.
+// Explore copy: the 7 tour stops in walking order, plus the section's fixed UI copy.
 import type { TourViewId } from "@/three/views";
+import { FLOORS, PORCH } from "@/three/plan";
 
 export type Stat = { label: string; value: string };
 
@@ -19,11 +20,15 @@ export interface Stop {
   stats: readonly [Stat, Stat, Stat];
 }
 
-// AREA is the floor-plate size modelled in three/world.ts (the floor(...) calls), so it is real for this demo world.
-const area = (w: number, d: number): Stat => ({ label: "AREA", value: `${Math.round(w * d)} m²` });
+// AREA is the floor plate modelled in the world (three/plan.ts FLOORS), so it is real for this demo world.
+const m2 = (w: number, d: number): Stat => ({ label: "AREA", value: `${Math.round(w * d)} m²` });
+const area = (id: string) => {
+  const f = FLOORS.find((p) => p.id === id)!;
+  return m2(f.w, f.d);
+};
 const CEILING: Stat = { label: "CEILING", value: "4.0 m" };
 
-/** Walking order (reordered from TOUR_ORDER for a continuous path). */
+/** Walking order: one continuous path through the house. */
 export const STOPS: readonly Stop[] = [
   {
     view: "living",
@@ -34,91 +39,89 @@ export const STOPS: readonly Stop[] = [
     label: "LIVING ROOM",
     title: "Garden outlook, soft west light",
     body: "Buyers judge the light before the layout. Every window here is placed from the drawings.",
-    stats: [area(4.58, 6.78), CEILING, { label: "LIGHT", value: "West" }],
+    stats: [area("living"), CEILING, { label: "LIGHT", value: "West" }],
   },
   {
     view: "dining",
     room: "dining",
     short: "DINING",
-    eye: [-4.65, 0.95, 1.4],
+    eye: [-4.73, 1.45, 1.35],
     index: "02",
     label: "DINING AREA",
     title: "Open plan, westward garden window",
     body: "Walk the sightlines your buyers will live with: table to garden, kitchen to lounge.",
-    stats: [area(4.58, 5.44), { label: "SEATS", value: "5" }, { label: "LIGHT", value: "West" }],
+    stats: [area("dining"), { label: "SEATS", value: "5" }, { label: "LIGHT", value: "West" }],
   },
   {
     view: "kitchen",
     room: "kitchen",
     short: "KITCHEN",
-    eye: [-3.25, 1.4, 8.3],
+    eye: [-3.75, 1.95, 8.4],
     index: "03",
     label: "KITCHEN",
     title: "Stone and timber, garden-facing sink",
     body: "Finishes come from your schedule, so the kitchen they tour is the kitchen they buy.",
-    stats: [area(2.54, 4.38), CEILING, { label: "FINISH", value: "Stone/timber" }],
+    stats: [area("kitchen"), CEILING, { label: "FINISH", value: "Stone/timber" }],
   },
   {
     view: "bed2",
     room: "bed2",
     short: "BED 2",
-    eye: [6.2, 1.15, 6.85],
+    eye: [6.45, 2.0, 6.25],
     index: "04",
     label: "BEDROOM 2",
     title: "Leafy outlook, quiet rear corner",
     body: "Second bedrooms sell families. Show the space, not a floor-plan rectangle.",
-    stats: [area(4.58, 4.88), { label: "OUTLOOK", value: "Rear garden" }, { label: "BED", value: "1.8 m" }],
+    stats: [area("bed2"), { label: "OUTLOOK", value: "Rear garden" }, { label: "BED", value: "1.8 m" }],
   },
   {
     view: "bed3",
     room: "bed3",
     short: "BED 3",
-    eye: [6.45, 1.6, 1.7],
+    eye: [6.45, 2.1, 1.2],
     index: "05",
     label: "BEDROOM 3",
     title: "Private garden access, eastern light",
     body: "Morning light, mapped to the real orientation of the plot.",
-    stats: [area(4.58, 3.54), { label: "ASPECT", value: "East" }, { label: "ACCESS", value: "Garden" }],
+    stats: [area("bed3"), { label: "ASPECT", value: "East" }, { label: "ACCESS", value: "Garden" }],
   },
   {
     view: "master",
     room: "master",
     short: "MASTER",
-    eye: [6.2, 1.15, -6.15],
+    eye: [6.45, 2.1, -6.55],
     index: "06",
     label: "MASTER BEDROOM",
     title: "Garden aspect, a calm private suite",
     body: "The room that closes the sale, furnished and lit before a single block is laid.",
-    stats: [area(4.58, 5.58), CEILING, { label: "OUTLOOK", value: "Garden" }],
+    stats: [area("master"), CEILING, { label: "OUTLOOK", value: "Garden" }],
   },
   {
     view: "balcony",
     room: "porch",
     short: "PORCH",
-    eye: [-2.4, 1.0, -10.3],
+    eye: [-1.3, 1.6, -10.9],
     index: "07",
     label: "FRONT PORCH",
     title: "Covered sit-out at the front door",
     body: "Outdoor rooms count. Buyers can stand on them today.",
-    stats: [area(6.8, 2.7), { label: "COVER", value: "Yes" }, { label: "VIEW", value: "Front garden" }],
+    stats: [m2(PORCH.deck.w, PORCH.deck.d), { label: "COVER", value: "Yes" }, { label: "VIEW", value: "Front garden" }],
   },
 ];
 
 export const WORLD_NAME = "CASA VERDANT";
 
 /**
- * Explore choreography in pinned progress q (spec §2.3). Shared by the engine (camera) and the
+ * Explore choreography in pinned progress q. Shared by the engine (camera) and the
  * section (UI), so it stays free of three.js.
  */
 export const TOUR = {
-  /** Clay hold ends: caption out. */
-  caption: 0.05,
-  /** Clay to materials swap, behind the paper veil. */
-  swap: 0.057,
-  /** Pins in, orbit +20°. */
-  pins: 0.06,
+  /** Clay to colour: materials, light and garden come in over q 0..reveal while the camera starts its orbit. */
+  reveal: 0.07,
+  /** Pins in (the orbit runs from q 0 to the dive). */
+  pins: 0.07,
   /** Dive: pins out, frame/rail/minimap in. */
-  dive: 0.11,
+  dive: 0.1,
   /** First stop starts. */
   walk: 0.15,
   /** Crane out. */
@@ -129,8 +132,12 @@ export const TOUR = {
   stop: (0.87 - 0.15) / 7,
 } as const;
 
-/** Fractions of a stop's window: travel 0–.35, dwell .35–.85, exit .85–1; card .30–.88. */
-export const STOP_PART = { dwell: [0.35, 0.85], card: [0.3, 0.88] } as const;
+/**
+ * Fractions of a stop's window: travel in 0–.44, dwell .44–.76, exit .76–1 (the legs get the larger share: their turns
+ * need scroll). The card holds from mid-way down the leg in to just before the leg out (.15–.96), so a settling scroll
+ * never shows a card and then takes it away.
+ */
+export const STOP_PART = { dwell: [0.44, 0.76], card: [0.15, 0.96] } as const;
 
 export const stopStart = (i: number) => TOUR.walk + i * TOUR.stop;
 /** Dwell centre of stop i: where pins, rail stops and keys scroll to. */
@@ -144,11 +151,7 @@ export function stopAt(q: number): { i: number; t: number } | null {
 }
 
 export const EXPLORE = {
-  caption: "Casa Verdant, a demo world",
-  breadcrumb: ["PLAN", "MODEL", "WORLD"],
-  preparing: "PREPARING THE WORLD",
-  /** Replaces the preparing line once the world renders; readyLive is the one screen-reader announcement. */
-  ready: "WORLD READY",
+  /** The one screen-reader announcement once the live world is up. */
   readyLive: "World ready.",
   /** Card index line: `${stop.index} · ${WORLD_NAME}` (the outro shows WORLD_NAME alone). */
   floor: "GROUND FLOOR",

@@ -35,12 +35,16 @@ function OpsLayoutInner({ children }: { children: React.ReactNode }) {
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
+  // Signed out: reset the session during render (React's "adjust state on a prop change" pattern).
+  const signedOut = !loading && !user;
+  const [wasSignedOut, setWasSignedOut] = useState(false);
+  if (signedOut !== wasSignedOut) {
+    setWasSignedOut(signedOut);
+    if (signedOut) setSessionState({ checked: true, isStaff: false, role: "client", email: "" });
+  }
+
   useEffect(() => {
-    if (loading) return;
-    if (!user) {
-      setSessionState({ checked: true, isStaff: false, role: "client", email: "" });
-      return;
-    }
+    if (loading || !user) return;
 
     let active = true;
     void (async () => {

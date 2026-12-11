@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Re-encode the hero sequence (spec §4.4) and cut the shared stills.
+# Re-encode the hero sequence and cut the shared stills.
 # Bump the v2 folder name on any re-encode: it is the cache-buster for the immutable headers.
 # The JPEG source was removed after encoding: restore it first with
 #   git checkout 072dee3 -- public/hero-sequence

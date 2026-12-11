@@ -5,7 +5,7 @@ import { useRef, type KeyboardEvent } from "react";
 import { EASE } from "@/lib/ease";
 
 /**
- * Room rail (spec §3.5, V4): evenly spaced stops on a 1 px line. Visited 6 px ink, active 10 px ink
+ * Room rail: evenly spaced stops on a 1 px line. Visited 6 px ink, active 10 px ink
  * with a 3 px signal ring, future 5 px ink at 25 %. Buttons; arrow keys step between them.
  * Dots and the progress line animate scale only (no layout) to stay off the 3D frame budget.
  */
@@ -44,7 +44,7 @@ export function Rail({ labels, active, onSelect, className = "" }: { labels: rea
                 tabIndex={i === active ? 0 : -1}
                 aria-current={i === active ? "step" : undefined}
                 onClick={() => onSelect(i)}
-                className="group flex flex-col items-center gap-2 rounded-sm px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="group flex min-h-11 min-w-11 flex-col items-center gap-2 rounded-sm px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <span className="grid h-[11px] place-items-center">
                   <span

@@ -19,7 +19,7 @@ export type NavProps = {
 const FOCUS = "rounded-sm outline-offset-4 focus-visible:outline-2";
 const TEXT = `font-body text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${FOCUS}`;
 
-/** Floating glass nav pill (spec §3.5, V1). Login / Log out here is the site's only login entry point. */
+/** Floating glass nav pill. Login / Log out here is the site's only login entry point. */
 export function Nav({ signedIn, onLogin, onLogout }: NavProps) {
   const { ready } = useLanding();
   const [active, setActive] = useState<string | null>(null);
@@ -111,7 +111,7 @@ export function Nav({ signedIn, onLogin, onLogout }: NavProps) {
                   <a
                     href={`#${l.id}`}
                     aria-current={on ? "true" : undefined}
-                    className={`relative -my-3 block py-3 focus-visible:outline-ink ${TEXT} ${on ? "text-ink" : "text-ink/70 hover:text-ink"}`}
+                    className={`relative -my-3 block min-w-11 py-3 text-center focus-visible:outline-ink ${TEXT} ${on ? "text-ink" : "text-ink/70 hover:text-ink"}`}
                   >
                     {l.label}
                     <span

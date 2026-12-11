@@ -126,6 +126,12 @@ function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => 
 
 export type Materials = ReturnType<typeof palette>;
 
+/**
+ * Finishes the clay hand-off keeps (userData.clayKeep): the brick layer draws its frames, glass, slabs and timber in
+ * colour through the flatten, so the clay world shows these in colour too and the openings never blink empty.
+ */
+const FINISH_KEPT = ["frameDark", "glass", "glassClear", "floorStone", "floorWood", "floorTile", "travertine", "oak", "walnut", "cedar", "fascia"] as const;
+
 function palette(lite: boolean, T: Record<string, THREE.Texture>, own: (m: THREE.Material) => void) {
   const std = (o: THREE.MeshStandardMaterialParameters) => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
@@ -216,7 +222,7 @@ function palette(lite: boolean, T: Record<string, THREE.Texture>, own: (m: THREE
     art2: std({ color: 0xc08a5c, roughness: 0.9 }),
     art3: std({ color: 0x2e4638, roughness: 0.9 }),
     paper: std({ color: 0xe9e3d6, roughness: 0.9 }),
-    // ---- street and people
+    // ---- street
     carBlack: std({ color: 0x14181c, roughness: 0.08, metalness: 0.9, envMapIntensity: 2.6 }),
     carWhite: std({ color: 0xeae8e1, roughness: 0.1, metalness: 0.85, envMapIntensity: 2.6 }),
     carSilver: std({ color: 0x9aa2a6, roughness: 0.12, metalness: 0.92, envMapIntensity: 2.4 }),
@@ -224,11 +230,6 @@ function palette(lite: boolean, T: Record<string, THREE.Texture>, own: (m: THREE
     rim: std({ color: 0xcdd2d2, roughness: 0.15, metalness: 0.95 }),
     headlight: std({ color: 0xffffff, emissive: 0xfff6da, emissiveIntensity: 1.4 }),
     taillight: std({ color: 0x5a0f0f, emissive: 0xff2a1a, emissiveIntensity: 1.2 }),
-    skin: std({ color: 0x9a6b4f, roughness: 0.75 }),
-    hair: std({ color: 0x1c1613, roughness: 0.85 }),
-    shirt: std({ color: 0xf0ede3, roughness: 0.9 }),
-    pants: std({ color: 0x36404a, roughness: 0.9 }),
-    shoes: std({ color: 0x1c1e22, roughness: 0.4 }),
   };
 }
 
@@ -535,5 +536,6 @@ export function* materialSteps(lite: boolean): Generator<void, { M: Materials; t
   const textures = Object.values(T);
   const materials: THREE.Material[] = [];
   const M = palette(lite, T, (m) => materials.push(m));
+  for (const k of FINISH_KEPT) M[k].userData.clayKeep = true;
   return { M, textures, materials };
 }

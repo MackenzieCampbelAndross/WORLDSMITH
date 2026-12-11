@@ -1,8 +1,8 @@
-// Process "Build it" engine (spec §2.4): the villa rig standing on its own vellum plan, seen from a
+// Process "Build it" engine: the villa rig standing on its own vellum plan, seen from a
 // 3/4 overhead camera with a slow idle orbit. The section's anime timeline drives set(p, cam).
 import * as THREE from "three";
 import { createStage } from "./stage";
-import { PLAN_SHEET, createVellumPlanTexture, vellumPlan } from "./textures";
+import { PLAN_SHEET, createVellumPlanTexture } from "./textures";
 import { revealMaterial, villaSteps, type VillaWorldRig } from "./villa";
 
 /** Dev timeline marks (build:*), for correlating frame gaps with boot steps. */
@@ -30,6 +30,9 @@ export interface BuildOptions {
   /** The first real frame is about to be drawn; the canvas shows nothing (keep the poster up) until then. */
   onReady?: () => void;
 }
+
+/** Layout size (CSS px) of the poster image: the drawn sheet's 4:3 canvas. */
+const SHEET_PX = { w: 2048, h: 1536 };
 
 /** Sizes the lens for a w×h stage. Returns the pull-back factor narrow screens need to keep the plot's width. */
 function lens(camera: THREE.PerspectiveCamera, w: number, h: number) {
@@ -66,16 +69,19 @@ export function quadMatrix(p: number[][], W: number, H: number) {
 }
 
 /**
- * The plan sheet as a 2D canvas, CSS-projected exactly where the engine's first frame draws it. Process shows
- * it while Explore holds the page's one WebGL context, so the section never scrolls in as bare ink, and the
- * engine then fades in over it without a jump. Returns a disposer.
+ * The plan sheet as an image (the drawn sheet, exported with this poster's tone baked in), CSS-projected exactly
+ * where the engine's first frame draws it. Process shows it while Explore holds the page's one WebGL context, so
+ * the section never scrolls in as bare ink, and the engine then fades in over it without a jump. An image decodes
+ * off the main thread; drawing the sheet here cost a long task and a 40+ ms GPU raster mid-scroll. Returns a disposer.
  */
 export function createPoster(container: HTMLElement): () => void {
-  const sheet = vellumPlan();
+  const sheet = new Image(SHEET_PX.w, SHEET_PX.h);
+  sheet.decoding = "async";
+  sheet.alt = "";
+  sheet.src = "/stills/sheet.webp";
   const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
   const v = new THREE.Vector3();
-  // Brightness and warmth roughly match the lit, tone-mapped sheet in the first 3D frame.
-  sheet.style.cssText = `position:absolute;left:0;top:0;width:${sheet.width}px;height:${sheet.height}px;transform-origin:0 0;filter:brightness(.8) sepia(.12)`;
+  sheet.style.cssText = `position:absolute;left:0;top:0;width:${SHEET_PX.w}px;height:${SHEET_PX.h}px;max-width:none;transform-origin:0 0;image-rendering:-webkit-optimize-contrast`; // an upscaled stand-in: bilinear is enough
   const layout = () => {
     const w = container.clientWidth;
     const h = container.clientHeight;
@@ -91,7 +97,7 @@ export function createPoster(container: HTMLElement): () => void {
       v.set((sx * PLAN_SHEET.w) / 2, 0, (sz * PLAN_SHEET.d) / 2).project(camera);
       return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h];
     });
-    sheet.style.transform = quadMatrix(quad, sheet.width, sheet.height);
+    sheet.style.transform = quadMatrix(quad, SHEET_PX.w, SHEET_PX.h);
   };
   layout();
   container.appendChild(sheet);
@@ -121,17 +127,28 @@ const advance = (j: RigJob) => {
   return j.rig;
 };
 
-/** Builds the villa (textures first) in idle slices ahead of the engine. Returns a canceller. */
+/**
+ * Builds the villa (textures first) in idle slices ahead of the engine, only while the page is at rest: a step
+ * (one generated texture) can take 20 ms, a dropped frame mid-scroll. Returns a canceller.
+ */
 export function prewarm(lite: boolean): () => void {
   const j = rigJob(lite);
   const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 50));
   const cancel = window.cancelIdleCallback ?? window.clearTimeout;
-  const run = (d?: IdleDeadline) => {
-    while (!advance(j) && (d?.timeRemaining() ?? 0) > 2);
-    if (!j.rig) id = idle(run, { timeout: 50 });
+  let lastScroll = performance.now();
+  const onScroll = () => void (lastScroll = performance.now());
+  addEventListener("scroll", onScroll, { passive: true });
+  const stop = () => {
+    cancel(id);
+    removeEventListener("scroll", onScroll);
   };
-  let id = idle(run, { timeout: 50 });
-  return () => cancel(id);
+  const run = (d?: IdleDeadline) => {
+    for (let n = 0; !j.rig && performance.now() - lastScroll > 300 && (d ? d.timeRemaining() > 2 : n < 1); n++) advance(j);
+    if (j.rig) stop();
+    else id = idle(run);
+  };
+  let id = idle(run);
+  return stop;
 }
 
 /** Returns null when WebGL is unavailable. */

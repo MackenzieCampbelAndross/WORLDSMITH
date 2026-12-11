@@ -131,14 +131,14 @@ export const Contact: React.FC = () => {
   const formRef = useRef<HTMLFormElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
 
-  // V6 outline word: rises 40 px and brightens from 0.2 as the band scrolls in (spec §2.9).
+  // Outline word: rises 40 px and brightens from 0.2 as the band scrolls in.
   const { scrollYProgress } = useScroll({ target: bandRef, offset: ["start end", "center center"] });
   const wordOpacity = useTransform(scrollYProgress, [0, 1], [0.2, 1]);
   const wordY = useTransform(scrollYProgress, [0, 1], [40, 0]);
 
   const sending = status === "sending";
 
-  // Activity hides the page without unmounting it: come back to a fresh form, not the thank-you (spec §5.2).
+  // Activity hides the page without unmounting it: come back to a fresh form, not the thank-you.
   useLayoutEffect(() => () => setStatus((current) => (current === "success" ? "idle" : current)), []);
 
   useEffect(() => {
@@ -259,7 +259,7 @@ export const Contact: React.FC = () => {
 
   return (
     <section id="contact" aria-labelledby="contact-section-heading" className="relative font-body">
-      {/* Top band: V6 giant outline word over the dimmed cantilever still. */}
+      {/* Top band: giant outline word over the dimmed cantilever still. */}
       <div
         ref={bandRef}
         data-tone="dark"
@@ -270,14 +270,17 @@ export const Contact: React.FC = () => {
           alt={CONTACT.image.alt}
           fill
           sizes="100vw"
-          className="-z-10 object-cover brightness-[0.45] saturate-[0.85]"
+          // A dimmed backdrop upscaled about 2.5x on wide screens: bilinear is enough, and cheaper to raster than bicubic.
+          className="-z-10 object-cover [image-rendering:-webkit-optimize-contrast]"
         />
+        {/* Dimmed by an overlay, not a CSS filter: a filtered image re-runs its filter graph on every raster. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/55" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(11,16,13,0.55)_100%)]"
         />
 
-        <Eyebrow className="px-[var(--gutter)] pt-[calc(var(--section-pad)+24px)] text-paper/80">{CONTACT.eyebrow}</Eyebrow>
+        <Eyebrow className="px-(--edge) pt-[calc(var(--section-pad)+24px)] text-paper/80">{CONTACT.eyebrow}</Eyebrow>
 
         <motion.div
           style={{ y: reduced ? 0 : wordY }}
@@ -286,7 +289,7 @@ export const Contact: React.FC = () => {
           <motion.p
             aria-hidden="true"
             style={{ opacity: reduced ? 1 : wordOpacity }}
-            className="select-none font-cormorant text-[28vw] font-semibold leading-[0.9] tracking-[-0.01em] text-transparent [-webkit-text-stroke:1.5px_var(--color-signal)] [filter:drop-shadow(0_0_24px_rgba(159,232,196,0.35))] will-change-[opacity] desk:text-[16vw]"
+            className="select-none font-cormorant text-[28vw] font-semibold leading-[0.9] tracking-[-0.01em] text-transparent [-webkit-text-stroke:1.5px_var(--color-signal)] will-change-[opacity] desk:text-[min(16vw,230px)]"
           >
             {CONTACT.word}
           </motion.p>
@@ -297,10 +300,10 @@ export const Contact: React.FC = () => {
 
       </div>
 
-      {/* Form band: V5 poster heading left, pill form right, on paper. */}
+      {/* Form band: poster heading left, pill form right, on paper. */}
       <div
         data-tone="light"
-        className="bg-paper px-[var(--gutter)] py-[var(--section-pad)] text-ink selection:bg-forest selection:text-paper"
+        className="bg-paper px-(--edge) py-[var(--section-pad)] text-ink selection:bg-forest selection:text-paper"
       >
         {/* Side by side only from 1200 px: below that the 2/6 submit column is too narrow for the pill. */}
         <div className="grid gap-y-12 min-[1200px]:grid-cols-12 min-[1200px]:items-end min-[1200px]:gap-x-6">
@@ -311,19 +314,19 @@ export const Contact: React.FC = () => {
             >
               {CONTACT.heading}
             </h2>
-            <p className="mt-5 max-w-[34ch] text-pretty text-[15px] leading-[1.55] text-stone desk:text-[16px]">{CONTACT.body}</p>
+            <p className="mt-5 max-w-[34ch] text-pretty text-[16px] leading-[1.55] text-stone desk:text-[18px]">{CONTACT.body}</p>
           </div>
 
           <div className="min-[1200px]:col-span-7 min-[1200px]:col-start-6">
             {status === "success" ? (
-              // min-h = idle form height (3 rows of 64 px + 2 gaps of 20) so the bottom-aligned heading does not jump.
+              // min-h = idle form height (3 rows of 68 px + 2 gaps of 20) so the bottom-aligned heading does not jump.
               <div
                 id="contact-success"
                 ref={successRef}
                 role="status"
                 aria-live="polite"
                 tabIndex={-1}
-                className="flex min-h-[232px] flex-col justify-end border-t border-line-l pt-8 focus:outline-none"
+                className="flex min-h-[244px] flex-col justify-end border-t border-line-l pt-8 focus:outline-none"
               >
                 <Eyebrow tone="light" className="text-forest">
                   Demo requested
@@ -362,7 +365,7 @@ export const Contact: React.FC = () => {
                       <div key={field.name} className={field.wide ? "sm:col-span-4" : "sm:col-span-3"}>
                         <label
                           htmlFor={fieldId(field.name)}
-                          className="mb-2 flex h-3 items-center gap-1 pl-5 font-display text-[10px] font-semibold uppercase leading-none tracking-[0.16em] text-ink/70"
+                          className="mb-2 flex h-3 items-center gap-1 pl-5 font-display text-[11px] font-semibold uppercase leading-none tracking-[0.16em] text-ink/70"
                         >
                           {field.label}
                           {field.required ? (
@@ -393,7 +396,7 @@ export const Contact: React.FC = () => {
                           placeholder={field.placeholder}
                           // 16 px on touch: iOS Safari zooms the page into any input below 16 px.
                           // Idle edge ink/50: 3.5:1 on paper, the 3:1 a field boundary needs (WCAG 1.4.11).
-                          className={`h-11 w-full rounded-full border bg-white/55 px-5 font-body text-[14px] text-ink shadow-[inset_0_1px_2px_rgba(11,16,13,0.07)] transition-[border-color,background-color,box-shadow] duration-200 ease-quart placeholder:text-stone focus:bg-white/80 focus:outline-hidden focus:ring-2 disabled:cursor-wait disabled:opacity-55 pointer-coarse:h-12 pointer-coarse:text-[16px] ${
+                          className={`h-12 w-full rounded-full border bg-white/55 px-5 font-body text-[15px] text-ink shadow-[inset_0_1px_2px_rgba(11,16,13,0.07)] transition-[border-color,background-color,box-shadow] duration-200 ease-quart placeholder:text-stone focus:bg-white/80 focus:outline-hidden focus:ring-2 disabled:cursor-wait disabled:opacity-55 pointer-coarse:h-12 pointer-coarse:text-[16px] ${
                             error
                               ? "border-[#9a4636]/60 focus:border-[#9a4636] focus:ring-[#9a4636]"
                               : "border-ink/50 hover:border-ink/70 focus:border-forest focus:ring-forest"
@@ -414,7 +417,7 @@ export const Contact: React.FC = () => {
                       tone="light"
                       disabled={sending}
                       aria-busy={sending}
-                      className="w-full justify-between disabled:cursor-wait disabled:opacity-60"
+                      className="h-12! w-full justify-between disabled:cursor-wait disabled:opacity-60"
                     >
                       {sending ? CONTACT.sending : CONTACT.submit}
                     </Pill>

@@ -7,11 +7,12 @@ import { Pill } from "./pill";
 import { EASE } from "@/lib/ease";
 import { EXPLORE, WORLD_NAME, type Stop } from "@/content/rooms";
 
-// Room card (spec §3.5, V4): frosted paper, index line, caps label, Cormorant title, stone body, one AREA chip.
-// Enter 220 ms quart (opacity and y only: the blur is static, an animated blur re-filters the 3D every frame);
-// children at 0/100/180 ms. Paper at 88 % and an ink/75 body keep the 14 px copy above 4.5:1 over bright or dark rooms.
+// Room card: paper, index line, caps label, Cormorant title, stone body, one AREA chip.
+// Enter 220 ms quart (opacity and y only); children at 0/100/180 ms. Near-opaque paper instead of a backdrop blur: a
+// blur over the live 3D re-filters every frame, and its first use stalls the GPU mid-scroll. Paper at 94 % and an
+// ink/75 body keep the 14 px copy above 4.5:1 over bright or dark rooms.
 const SHELL =
-  "pointer-events-auto w-[min(92vw,372px)] rounded-2xl bg-[rgba(240,237,227,.88)] p-4 text-ink shadow-[0_20px_50px_-24px_rgba(11,16,13,.35)] backdrop-blur-[20px] backdrop-saturate-[1.2] desk:p-6";
+  "pointer-events-auto w-[min(92vw,372px)] rounded-2xl bg-[rgba(240,237,227,.94)] p-4 text-ink shadow-[0_20px_50px_-24px_rgba(11,16,13,.35)] desk:p-6";
 
 function Shell({ reduced, label, children }: { reduced: boolean; label: string; children: ReactNode }) {
   return (
@@ -82,7 +83,7 @@ export function RoomCard({ stop, reduced }: { stop: Stop; reduced: boolean }) {
   );
 }
 
-/** "Make it yours" variant (V4 outro): CTA bar to #contact and a ghost pill into free roam. */
+/** "Make it yours" variant (outro): CTA bar to #contact and a ghost pill into free roam. */
 export function OutroCard({ reduced, onRoam }: { reduced: boolean; onRoam: () => void }) {
   const o = EXPLORE.outro;
   return (
@@ -103,7 +104,7 @@ export function OutroCard({ reduced, onRoam }: { reduced: boolean; onRoam: () =>
   );
 }
 
-/** Pin preview (V3): 260 px, 16:9 runtime snapshot over a #14170F body. Fades in 80 ms. */
+/** Pin preview: 260 px, 16:9 runtime snapshot over a #14170F body. Fades in 80 ms. */
 export function HoverCard({ stop, image, ref }: { stop: Stop; image?: string; ref?: Ref<HTMLDivElement> }) {
   const area = stop.stats.find((s) => s.label === "AREA");
   return (
