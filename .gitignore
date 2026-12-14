@@ -48,8 +48,7 @@ next-env.d.ts
 *.webm
 *.avi
 
-# nested backend repo
-/propertyai
+# external working folders
 /Working
 public/*backup*/
 public/test_*

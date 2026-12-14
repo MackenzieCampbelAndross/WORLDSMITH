@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "pack": "creston_architectural_test_pack",
+  "generator": "build_test_pack.py",
+  "render_scale_px_per_m": 100.0,
+  "pdf_dpi": 300,
+  "note": "ground_truth.json is evaluation data. It must never be read by the reconstruction engine or passed as a runtime calibration input.",
+  "sheets": {
+    "01_ground_floor_plan": {
+      "document_type": "floor_plan",
+      "storey_index": 0,
+      "storey_name": "Ground Floor",
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/01_ground_floor_plan.png",
+      "pdf": "sheets/01_ground_floor_plan.pdf",
+      "png_bytes": 52387,
+      "pdf_bytes": 134479,
+      "pixel_size": [
+        1520,
+        1350
+      ],
+      "revision": "A"
+    },
+    "02_first_floor_plan": {
+      "document_type": "floor_plan",
+      "storey_index": 1,
+      "storey_name": "First Floor",
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/02_first_floor_plan.png",
+      "pdf": "sheets/02_first_floor_plan.pdf",
+      "png_bytes": 53551,
+      "pdf_bytes": 134614,
+      "pixel_size": [
+        1520,
+        1350
+      ],
+      "revision": "A"
+    },
+    "03_front_elevation": {
+      "document_type": "elevation",
+      "storey_index": null,
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/03_front_elevation.png",
+      "pdf": "sheets/03_front_elevation.pdf",
+      "png_bytes": 37258,
+      "pdf_bytes": 102471,
+      "pixel_size": [
+        1640,
+        1410
+      ],
+      "revision": "A"
+    },
+    "04_building_section": {
+      "document_type": "section",
+      "storey_index": null,
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/04_building_section.png",
+      "pdf": "sheets/04_building_section.pdf",
+      "png_bytes": 43126,
+      "pdf_bytes": 110480,
+      "pixel_size": [
+        1640,
+        1450
+      ],
+      "revision": "A"
+    },
+    "05_uncalibrated_cottage_plan": {
+      "document_type": "floor_plan",
+      "storey_index": null,
+      "has_dimensions": false,
+      "units": "unknown",
+      "png": "sheets/05_uncalibrated_cottage_plan.png",
+      "pdf": "sheets/05_uncalibrated_cottage_plan.pdf",
+      "png_bytes": 30332,
+      "pdf_bytes": 75761,
+      "pixel_size": [
+        1320,
+        1250
+      ],
+      "revision": "A"
+    },
+    "06_l_shaped_residence": {
+      "document_type": "floor_plan",
+      "storey_index": null,
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/06_l_shaped_residence.png",
+      "pdf": "sheets/06_l_shaped_residence.pdf",
+      "png_bytes": 57139,
+      "pdf_bytes": 146441,
+      "pixel_size": [
+        1540,
+        1480
+      ],
+      "revision": "A",
+      "footprint_m": {
+        "width": 12,
+        "depth": 10
+      },
+      "outline_area_m2": 90.0,
+      "room_count": 6
+    },
+    "07_u_courtyard_residence": {
+      "document_type": "floor_plan",
+      "storey_index": null,
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/07_u_courtyard_residence.png",
+      "pdf": "sheets/07_u_courtyard_residence.pdf",
+      "png_bytes": 61213,
+      "pdf_bytes": 173563,
+      "pixel_size": [
+        1740,
+        1580
+      ],
+      "revision": "A",
+      "footprint_m": {
+        "width": 14,
+        "depth": 11
+      },
+      "outline_area_m2": 126.0,
+      "room_count": 7
+    },
+    "08_irregular_residence": {
+      "document_type": "floor_plan",
+      "storey_index": null,
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/08_irregular_residence.png",
+      "pdf": "sheets/08_irregular_residence.pdf",
+      "png_bytes": 60532,
+      "pdf_bytes": 141629,
+      "pixel_size": [
+        1540,
+        1480
+      ],
+      "revision": "A",
+      "footprint_m": {
+        "width": 12,
+        "depth": 10
+      },
+      "outline_area_m2": 106.0,
+      "room_count": 5
+    },
+    "09_irregular_commercial": {
+      "document_type": "floor_plan",
+      "storey_index": null,
+      "has_dimensions": true,
+      "units": "metric",
+      "png": "sheets/09_irregular_commercial.png",
+      "pdf": "sheets/09_irregular_commercial.pdf",
+      "png_bytes": 71971,
+      "pdf_bytes": 200661,
+      "pixel_size": [
+        2140,
+        1680
+      ],
+      "revision": "A",
+      "footprint_m": {
+        "width": 18,
+        "depth": 12
+      },
+      "outline_area_m2": 150.0,
+      "room_count": 8
+    }
+  }
+}
