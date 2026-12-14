@@ -1,25 +1,18 @@
 import type { NextConfig } from "next";
 
-// public/ is served with max-age=0; only seq/ is versioned by path (seq/hero/v2), so cache it forever.
-// stills/ is not versioned (clay.webp is re-rendered with the scene), so it keeps the default.
-const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+// Founder tools live in the admin dashboard on the backend side (the engine
+// machine), not on this client website. Old /ops links and bookmarks land there.
+const ADMIN_URL = (process.env.CRESTION_ADMIN_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
-  experimental: {
-    agentUpgrade: "security",
-  },
-  images: {
-    // 90 keeps the auth overlay's quality={90} valid.
-    qualities: [60, 75, 90],
-    formats: ["image/avif", "image/webp"],
-  },
-  async headers() {
+  async redirects() {
     return [
-      { source: "/seq/:path*", headers: immutable },
+      { source: "/ops", destination: `${ADMIN_URL}/ops`, permanent: false },
+      { source: "/ops/:path*", destination: `${ADMIN_URL}/ops/:path*`, permanent: false },
     ];
   },
+  cacheComponents: true,
+  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

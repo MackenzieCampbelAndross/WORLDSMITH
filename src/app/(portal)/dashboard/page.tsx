@@ -3,9 +3,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useAuth } from "@/components/auth/provider";
-import { EmptyState, LoadingBlock } from "@/components/portal/empty-state";
-import { ProjectsTable } from "@/components/portal/projects-table";
+import { useAuth } from "@/components/auth-provider";
+import { EmptyState, LoadingBlock } from "@/components/portal/EmptyState";
+import { ProjectsTable } from "@/components/portal/ProjectsTable";
 import { formatRelative } from "@/lib/format";
 import { fetchDashboard, type Activity, type DashboardData, type Project } from "@/lib/portal";
 import {
@@ -13,7 +13,7 @@ import {
   SUBMISSION_STAGES,
   isDeliveredStatus,
   submissionStageIndex,
-} from "@/lib/production-status";
+} from "@/lib/productionStatus";
 
 // High-precision green & neutral gradient palette for stages
 const PIPELINE_PALETTE = [
@@ -227,6 +227,35 @@ export default function DashboardOverviewPage() {
       .sort((a, b) => b.count - a.count);
   }, [projects]);
 
+  // Real Sparkline curves
+  const projectGrowthSparkline = useMemo(() => {
+    if (!projects.length) return null;
+    const values = chronologicalProjects.map((_, i) => i + 1);
+    return generateSmoothSvgCurve(values, 120, 36, 4);
+  }, [projects.length, chronologicalProjects]);
+
+  const deliverySparkline = useMemo(() => {
+    if (!projects.length) return null;
+    let deliveredCount = 0;
+    const values = chronologicalProjects.map((p) => {
+      if (isDeliveredStatus(p.status)) deliveredCount += 1;
+      return deliveredCount;
+    });
+    return generateSmoothSvgCurve(values, 120, 36, 4);
+  }, [projects.length, chronologicalProjects]);
+
+  const areaSparkline = useMemo(() => {
+    if (!projects.length) return null;
+    let cumulativeArea = 0;
+    const values = chronologicalProjects.map((p) => {
+      if (p.planWidthMeters && p.planLengthMeters) {
+        cumulativeArea += p.planWidthMeters * p.planLengthMeters;
+      }
+      return cumulativeArea;
+    });
+    return generateSmoothSvgCurve(values, 120, 36, 4);
+  }, [projects.length, chronologicalProjects]);
+
   // Real Velocity timeline trajectory points
   const timelineVelocityData = useMemo(() => {
     if (!projects.length) return null;
@@ -354,9 +383,7 @@ export default function DashboardOverviewPage() {
 
   // SVG Concentric Arc parameters
   const circumference = 2 * Math.PI * 52;
-  const segmentOffsets = stageCounts.map(
-    (_, i) => (stageCounts.slice(0, i).reduce((sum, st) => sum + st.count, 0) / (pipelineTotal || 1)) * circumference,
-  );
+  let accumulatedAngle = 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -607,7 +634,8 @@ export default function DashboardOverviewPage() {
                       if (!stage.count || pipelineTotal === 0) return null;
                       const segmentLength = (stage.count / pipelineTotal) * circumference;
                       const strokeDasharray = `${segmentLength} ${circumference - segmentLength}`;
-                      const strokeDashoffset = -segmentOffsets[idx];
+                      const strokeDashoffset = -accumulatedAngle;
+                      accumulatedAngle += segmentLength;
                       const isHovered = hoveredStage === idx;
 
                       return (

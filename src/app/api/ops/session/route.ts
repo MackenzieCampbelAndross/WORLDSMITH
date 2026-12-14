@@ -1,4 +1,4 @@
-import { authenticateRequest, jsonNoStore } from "@/lib/server-auth";
+import { authenticateRequest, jsonNoStore } from "@/lib/serverAuth";
 
 export async function GET(request: Request) {
   const auth = await authenticateRequest(request);

@@ -2,14 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import DeliveredWorld from "@/components/portal/delivered-world";
-import { LoadingBlock } from "@/components/portal/empty-state";
-import { StatusPill } from "@/components/portal/status-pill";
-import { useProjectWorkspace } from "@/components/portal/workspace-context";
+import { WorldWithCatalog } from "@/components/portal/WorldCatalogDrawer";
+import { LoadingBlock } from "@/components/portal/EmptyState";
+import { StatusPill } from "@/components/portal/StatusPill";
+import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
 import { fetchWorld, saveProjectCover, type World } from "@/lib/portal";
 import { syncProductionStatus } from "@/lib/production";
-import { STATUS_DESCRIPTIONS } from "@/lib/production-status";
-import { useSignedUrls } from "@/lib/signed-urls";
+import { STATUS_DESCRIPTIONS } from "@/lib/productionStatus";
+import { useSignedUrls } from "@/lib/use-signed-urls";
+import { usePublishedScene } from "@/lib/use-published-scene";
+import Ue5Delivery from "@/components/portal/Ue5Delivery";
 
 export default function ProjectWorldPage() {
   const { project, refresh } = useProjectWorkspace();
@@ -39,7 +41,12 @@ export default function ProjectWorldPage() {
   }, [project.id]);
 
 
+  // Once the world is published there is nothing left to sync. Polling on
+  // regardless re-rendered the page under the walkthrough every six seconds.
+  const settled = world?.status === "ready" && project.status === "COMPLETED";
+
   useEffect(() => {
+    if (settled) return;
     let active = true;
     const poll = async () => {
       try {
@@ -60,12 +67,17 @@ export default function ProjectWorldPage() {
       active = false;
       window.clearInterval(timer);
     };
-  }, [project.id, refresh]);
+  }, [project.id, refresh, settled]);
 
   const collisionPath = world?.glbPath
     ? `${world.glbPath.slice(0, world.glbPath.lastIndexOf("/"))}/collision.json`
     : null;
   const previews = useSignedUrls([world?.previewPath, world?.glbPath, collisionPath]);
+  // A published scene_version (scenes bucket) wins over the legacy world GLB.
+  const published = usePublishedScene(project.id, world?.status === "ready");
+  const scene = published.scene;
+  const glbUrl = scene?.glbUrl ?? (world?.glbPath ? previews[world.glbPath] ?? null : null);
+  const collisionUrl = scene ? scene.collisionUrl : collisionPath ? previews[collisionPath] ?? null : null;
 
   const handleStill = useCallback(
     async (blob: Blob) => {
@@ -90,7 +102,7 @@ export default function ProjectWorldPage() {
     }
   };
 
-  if (loading) {
+  if (loading || published.loading) {
     return (
       <div>
         <LoadingBlock className="h-7 w-48" />
@@ -176,6 +188,7 @@ export default function ProjectWorldPage() {
             Your interactive architectural environment.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         {readyWorld.worldUrl ? (
           <a
             href={readyWorld.worldUrl}
@@ -189,13 +202,17 @@ export default function ProjectWorldPage() {
         ) : (
           <span className="font-body text-[10px] text-neutral-500">Delivery details pending</span>
         )}
+        </div>
       </div>
 
       <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-[16px] border border-black/[0.08] bg-black">
-        {readyWorld.glbPath && previews[readyWorld.glbPath] ? (
-          <DeliveredWorld
-            glbUrl={previews[readyWorld.glbPath]}
-            collisionUrl={collisionPath ? previews[collisionPath] ?? null : null}
+        {scene?.renderer === "ue5" ? (
+          <Ue5Delivery scene={scene} title={project.name} />
+        ) : glbUrl ? (
+          <WorldWithCatalog
+            projectId={project.id}
+            glbUrl={glbUrl}
+            collisionUrl={collisionUrl}
             onStill={project.coverPath ? undefined : handleStill}
             className="h-full w-full rounded-[16px]"
           />

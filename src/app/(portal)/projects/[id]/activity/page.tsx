@@ -2,16 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { EmptyState, LoadingBlock } from "@/components/portal/empty-state";
-import { useProjectWorkspace } from "@/components/portal/workspace-context";
-import { StatusPill } from "@/components/portal/status-pill";
+import { EmptyState, LoadingBlock } from "@/components/portal/EmptyState";
+import { useProjectWorkspace } from "@/components/portal/ProjectWorkspaceContext";
+import { StatusPill } from "@/components/portal/StatusPill";
 import { formatDate, formatRelative } from "@/lib/format";
 import { fetchProjectActivity, type Activity } from "@/lib/portal";
 import {
   STATUS_DESCRIPTIONS,
   SUBMISSION_STAGES,
   submissionStageIndex,
-} from "@/lib/production-status";
+} from "@/lib/productionStatus";
 
 export default function ProjectActivityPage() {
   const { project } = useProjectWorkspace();

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import SharedWorld from "@/components/portal/shared-world";
+import SharedWorld from "@/components/portal/SharedWorld";
 
 interface Props {
   params: Promise<{ slug: string }>;

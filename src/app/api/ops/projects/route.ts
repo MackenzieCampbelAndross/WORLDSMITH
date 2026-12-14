@@ -1,5 +1,5 @@
-import { jsonNoStore, requireStaff } from "@/lib/server-auth";
-import { createServiceSupabase } from "@/lib/supabase-rest";
+import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
+import { createServiceSupabase } from "@/lib/supabaseRest";
 import { extractOpsMetadata } from "@/lib/workflow";
 
 export async function GET(request: Request) {
@@ -18,6 +18,7 @@ export async function GET(request: Request) {
     ]);
 
   if (projErr) {
+    console.error("[ops/projects] Supabase projects query failed", { message: projErr.message, code: (projErr as { code?: string }).code, details: (projErr as { details?: string }).details, hint: (projErr as { hint?: string }).hint });
     return jsonNoStore({ message: "Failed to load operations queue.", detail: projErr.message }, 502);
   }
 

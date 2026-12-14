@@ -1,5 +1,5 @@
-import { jsonNoStore, verifyWorkerSignature } from "@/lib/server-auth";
-import { createServiceSupabase, createSignedUploadUrlMap } from "@/lib/supabase-rest";
+import { jsonNoStore, verifyWorkerSignature } from "@/lib/serverAuth";
+import { createServiceSupabase, createSignedUploadUrlMap } from "@/lib/supabaseRest";
 import { extractOpsMetadata, workerAssetPath } from "@/lib/workflow";
 
 const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]{1,80}$/;
@@ -9,7 +9,7 @@ export async function POST(
   context: { params: Promise<{ projectId: string }> },
 ) {
   const raw = Buffer.from(await request.arrayBuffer());
-  const auth = verifyWorkerSignature(request, raw);
+  const auth = await verifyWorkerSignature(request, raw);
   if (!auth.ok) return auth.response;
 
   const { projectId } = await context.params;

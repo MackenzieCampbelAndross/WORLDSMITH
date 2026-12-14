@@ -3,9 +3,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/auth/provider";
+import { useAuth } from "@/components/auth-provider";
 import { formatBytes } from "@/lib/format";
-import { inspectPlanFile, PLAN_EXTENSIONS, planFormatError } from "@/lib/plan-check";
+import { inspectPlanFile, PLAN_EXTENSIONS, planFormatError } from "@/lib/planCheck";
 import { submitProductionRequest } from "@/lib/production";
 import {
   createDraftProject,
@@ -337,7 +337,7 @@ export default function NewProjectPage() {
               inputMode="decimal"
               min={2}
               max={100}
-              step="0.1"
+              step="0.01"
               value={width}
               onChange={(event) => setWidth(event.target.value)}
               placeholder="12.0"
@@ -354,7 +354,7 @@ export default function NewProjectPage() {
               inputMode="decimal"
               min={2}
               max={100}
-              step="0.1"
+              step="0.01"
               value={length}
               onChange={(event) => setLength(event.target.value)}
               placeholder="9.0"

@@ -1,10 +1,10 @@
-import { jsonNoStore, verifyWorkerSignature } from "@/lib/server-auth";
+import { jsonNoStore, verifyWorkerSignature } from "@/lib/serverAuth";
 import {
   createServiceSupabase,
   PROJECT_FILES_BUCKET,
   recordProjectActivity,
   upsertProcessingJob,
-} from "@/lib/supabase-rest";
+} from "@/lib/supabaseRest";
 import {
   extractOpsMetadata,
   mergeOpsMetadata,
@@ -16,7 +16,7 @@ export async function POST(
   context: { params: Promise<{ projectId: string }> },
 ) {
   const raw = Buffer.from(await request.arrayBuffer());
-  const auth = verifyWorkerSignature(request, raw);
+  const auth = await verifyWorkerSignature(request, raw);
   if (!auth.ok) return auth.response;
 
   const { projectId } = await context.params;

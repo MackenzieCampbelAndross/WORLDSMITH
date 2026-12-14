@@ -1,10 +1,11 @@
-import { buildProductionPayload } from "@/lib/production-payload";
-import { jsonNoStore, requireStaff } from "@/lib/server-auth";
+import { buildProductionPayload } from "@/lib/productionPayload";
+import { buildQueueMode } from "@/lib/buildQueue";
+import { jsonNoStore, requireStaff } from "@/lib/serverAuth";
 import {
   createServiceSupabase,
   recordProjectActivity,
   upsertProcessingJob,
-} from "@/lib/supabase-rest";
+} from "@/lib/supabaseRest";
 import { extractOpsMetadata, mergeOpsMetadata } from "@/lib/workflow";
 
 type Row = Record<string, unknown>;
@@ -57,6 +58,28 @@ export async function POST(
       );
     }
 
+    // A value the founder typed must either be used or refused: silently
+    // falling back to the client's figures would build the wrong model.
+    const invalid = (
+      [
+        ["planWidthMeters", "Width", 2, 100],
+        ["planLengthMeters", "Length", 2, 100],
+        ["floors", "Floors", 1, 5],
+        ["floorToFloorMeters", "Storey height", 2.2, 6],
+      ] as const
+    ).find(([key, , min, max]) => {
+      const value = body[key];
+      if (value === undefined || value === null || value === "") return false;
+      return typeof value !== "number" || !Number.isFinite(value) || value < min || value > max;
+    });
+    if (invalid) {
+      const [, label, min, max] = invalid;
+      return jsonNoStore(
+        { message: `${label} must be a number between ${min} and ${max}. Nothing was saved.` },
+        400,
+      );
+    }
+
     const widthOverride =
       typeof body.planWidthMeters === "number" &&
       Number.isFinite(body.planWidthMeters) &&
@@ -78,6 +101,24 @@ export async function POST(
     const floorsOverride =
       typeof body.floors === "number" && Number.isFinite(body.floors) && body.floors >= 1 && body.floors <= 5
         ? Math.round(body.floors)
+        : null;
+    const floorToFloorOverride =
+      typeof body.floorToFloorMeters === "number" &&
+      Number.isFinite(body.floorToFloorMeters) &&
+      body.floorToFloorMeters >= 2.2 &&
+      body.floorToFloorMeters <= 6.0
+        ? body.floorToFloorMeters
+        : null;
+    const finishPreset =
+      body.finishPreset && typeof body.finishPreset === "object"
+        ? (body.finishPreset as Record<string, unknown>)
+        : null;
+    const variantOverride =
+      typeof body.furnishingVariant === "number" &&
+      Number.isFinite(body.furnishingVariant) &&
+      body.furnishingVariant >= 0 &&
+      body.furnishingVariant <= 3
+        ? Math.round(body.furnishingVariant)
         : null;
     const notes = typeof body.notes === "string" ? body.notes.trim() : null;
 
@@ -112,6 +153,25 @@ export async function POST(
         approvedLengthMeters: lengthOverride ?? (project.plan_length_meters as number | null),
         approvedFurnishingStyle: styleOverride ?? String(project.furnishing_style ?? "modern"),
         approvedNumFloors: floorsOverride ?? Math.max(1, Number(project.floors ?? 1) || 1),
+        approvedFloorToFloorMeters:
+          floorToFloorOverride ?? currentOps.approvedFloorToFloorMeters ?? null,
+        approvedFinishPreset: finishPreset ?? currentOps.approvedFinishPreset ?? null,
+        furnishingVariant: variantOverride ?? currentOps.furnishingVariant ?? 0,
+        // The proposal has now been replaced by an explicitly confirmed value.
+        scaleProposal: null,
+        scaleConfirmation: {
+          source: "operations",
+          by: auth.ctx.userId,
+          email: auth.ctx.email,
+          at: now,
+          widthMeters: widthOverride ?? (project.plan_width_meters as number | null),
+          lengthMeters: lengthOverride ?? (project.plan_length_meters as number | null),
+          floorToFloorMeters: floorToFloorOverride ?? null,
+          numFloors: floorsOverride ?? Math.max(1, Number(project.floors ?? 1) || 1),
+        },
+        // A new approval gets a fresh retry budget (WORKER_MAX_ATTEMPTS).
+        attemptCount: 0,
+        workerErrorCode: null,
         workerId: null,
         runId: null,
         leaseExpiresAt: null,
@@ -138,6 +198,31 @@ export async function POST(
       return jsonNoStore({ message: "Could not approve project.", detail: updErr.message }, 502);
     }
 
+    // BUILD_QUEUE=jobs: the approval also becomes a build_jobs row that the
+    // desktop admin app claims atomically. Idempotent per approval stamp.
+    let buildJobId: string | null = null;
+    if (buildQueueMode() === "jobs") {
+      const { data: job, error: enqueueErr } = await sb.rpc("enqueue_build_job", {
+        p_project_id: projectId,
+        p_renderer: body.renderer === "ue5" ? "ue5" : "threejs",
+        p_approval_stamp: now,
+        p_settings: (nextScope as { ops?: unknown }).ops ?? {},
+      });
+      if (enqueueErr) {
+        console.error("[ops/decision] enqueue_build_job failed", { projectId, detail: enqueueErr.message, code: enqueueErr.code });
+        return jsonNoStore(
+          {
+            message:
+              "Approved, but the build queue refused the job. Is the build_jobs migration applied, and is another build of this project still running?",
+            detail: enqueueErr.message,
+          },
+          502,
+        );
+      }
+      buildJobId = (job as { id?: string } | null)?.id ?? null;
+      console.log("[ops/decision] approved", { projectId, buildJobId, buildQueueMode: buildQueueMode() });
+    }
+
     await upsertProcessingJob(sb, {
       projectId,
       status: "queued",
@@ -160,6 +245,7 @@ export async function POST(
       projectId,
       status: "REVIEWING",
       workflowState: "APPROVED_FOR_PROCESSING",
+      buildJobId,
     });
   }
 

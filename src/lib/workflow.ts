@@ -13,6 +13,7 @@ export const OPS_WORKFLOW_STATES = [
   "APPROVED_FOR_PROCESSING",
   "WORKER_CLAIMED",
   "PROCESSING",
+  "NEEDS_SCALE_CONFIRMATION",
   "QUALITY_INSPECTION",
   "QA_FAILED",
   "PUBLISHED",
@@ -29,6 +30,7 @@ export const OPS_STATE_LABELS: Record<OpsWorkflowState, string> = {
   APPROVED_FOR_PROCESSING: "Approved (Worker Queue)",
   WORKER_CLAIMED: "Claimed by Worker",
   PROCESSING: "Reconstructing",
+  NEEDS_SCALE_CONFIRMATION: "Scale Confirmation Needed",
   QUALITY_INSPECTION: "Quality Inspection",
   QA_FAILED: "QA Rejected",
   PUBLISHED: "Published",
@@ -50,6 +52,34 @@ export interface WorkerAssetManifest {
   floorPlanDebugPath?: string | null;
 }
 
+/**
+ * A dimension the engine proposed but has not proven. Nothing is built from it
+ * until a human confirms it, at which point the confirmed values move into
+ * approvedWidthMeters/approvedLengthMeters.
+ */
+export interface ScaleProposal {
+  widthMeters?: number | null;
+  lengthMeters?: number | null;
+  storey?: number | null;
+  file?: string | null;
+  source?: string | null;
+  reason?: string | null;
+  message?: string | null;
+  receivedAt?: string | null;
+}
+
+/** Provenance for the dimensions that authorised geometry. */
+export interface ScaleConfirmation {
+  source: "client" | "operations";
+  by?: string | null;
+  email?: string | null;
+  at?: string | null;
+  widthMeters?: number | null;
+  lengthMeters?: number | null;
+  floorToFloorMeters?: number | null;
+  numFloors?: number | null;
+}
+
 export interface OpsMetadata {
   workflowState: OpsWorkflowState;
   submittedAt?: string | null;
@@ -62,6 +92,11 @@ export interface OpsMetadata {
   approvedLengthMeters?: number | null;
   approvedFurnishingStyle?: string | null;
   approvedNumFloors?: number | null;
+  approvedFloorToFloorMeters?: number | null;
+  approvedFinishPreset?: Record<string, unknown> | null;
+  furnishingVariant?: number | null;
+  scaleProposal?: ScaleProposal | null;
+  scaleConfirmation?: ScaleConfirmation | null;
   workerId?: string | null;
   runId?: string | null;
   attemptCount?: number;
@@ -72,6 +107,10 @@ export interface OpsMetadata {
   workerProgress?: number;
   workerMessage?: string | null;
   workerError?: string | null;
+  /** Structured code from src/lib/jobErrors.ts; workerError keeps the detail. */
+  workerErrorCode?: string | null;
+  /** project:approval-stamp; one build per founder approval (see buildIdempotencyKey). */
+  idempotencyKey?: string | null;
   workerLogs?: string[];
   validationReport?: Record<string, unknown> | null;
   assetManifest?: WorkerAssetManifest | null;
@@ -177,6 +216,24 @@ export function mergeOpsMetadata(
   return base;
 }
 
+/**
+ * How many times one approval may be claimed. Every claim counts, including a
+ * re-claim after a lease expired because a worker died. A founder approval or
+ * re-queue resets the count (decision, dimensions and publish routes).
+ */
+export const WORKER_MAX_ATTEMPTS = 3;
+
+/**
+ * One founder approval authorises one build. The key is stable across lease
+ * re-claims of the same approval and changes whenever operations re-approve,
+ * re-queue or the client confirms new dimensions (all of which stamp
+ * reviewedAt or scaleConfirmation.at).
+ */
+export function buildIdempotencyKey(projectId: string, ops: OpsMetadata): string {
+  const stamp = ops.scaleConfirmation?.at || ops.reviewedAt || ops.submittedAt || "unapproved";
+  return `${projectId}:${stamp}`;
+}
+
 export function isWorkerClaimable(
   projectStatus: unknown,
   visualizationScope: unknown,
@@ -195,6 +252,12 @@ export function isWorkerClaimable(
       : null;
 
   if (!rawOps) return false;
+  // A job paused for scale confirmation must never be re-claimed on the same
+  // unconfirmed dimensions; a human has to supply verified values first.
+  if (ops.workflowState === "NEEDS_SCALE_CONFIRMATION") return false;
+  // Retry limit: a job that has been claimed WORKER_MAX_ATTEMPTS times for the
+  // same approval waits for a human instead of looping.
+  if ((ops.attemptCount ?? 0) >= WORKER_MAX_ATTEMPTS) return false;
   if (ops.workflowState === "APPROVED_FOR_PROCESSING") {
     return true;
   }

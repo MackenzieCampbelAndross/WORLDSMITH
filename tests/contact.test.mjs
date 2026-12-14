@@ -7,8 +7,8 @@ import {
   buildMailOptions,
   formatSubmissionTimestamp,
   sendEnquiryMail,
-} from "../src/lib/enquiry-email.ts";
-import { checkRateLimit } from "../src/lib/rate-limit.ts";
+} from "../src/lib/enquiryEmail.ts";
+import { checkRateLimit } from "../src/lib/rateLimit.ts";
 
 const validInput = {
   fullName: "  Ada Lovelace  ",
