@@ -156,14 +156,35 @@ export class AdminApi {
     return res.scenes ?? [];
   }
 
-  async claimNext(renderer: "threejs" | "ue5" | null = "threejs"): Promise<BuildJob | null> {
+  async claimNext(renderer: "threejs" | "ue5" | null = "threejs", jobId?: string): Promise<BuildJob | null> {
     const { workerId, leaseSeconds } = this.cfg();
     const res = await this.site<{ job?: BuildJob | null }>("/api/admin/jobs/claim", {
       workerId,
       leaseSeconds,
       renderer,
+      ...(jobId ? { jobId } : {}),
     });
     return res.job ?? null;
+  }
+
+  async cancelJob(jobId: string): Promise<BuildJob> {
+    const res = await this.site<{ job: BuildJob }>(`/api/admin/jobs/${encodeURIComponent(jobId)}/cancel`, {});
+    return res.job;
+  }
+
+  async pauseJob(jobId: string): Promise<BuildJob> {
+    const res = await this.site<{ job: BuildJob }>(`/api/admin/jobs/${encodeURIComponent(jobId)}/pause`, {});
+    return res.job;
+  }
+
+  async resumeJob(jobId: string): Promise<BuildJob> {
+    const res = await this.site<{ job: BuildJob }>(`/api/admin/jobs/${encodeURIComponent(jobId)}/resume`, {});
+    return res.job;
+  }
+
+  async setJobPriority(jobId: string, priority: number): Promise<BuildJob> {
+    const res = await this.site<{ job: BuildJob }>(`/api/admin/jobs/${encodeURIComponent(jobId)}/priority`, { priority });
+    return res.job;
   }
 
   async advance(jobId: string, status: string, progress: number, message: string): Promise<BuildJob> {

@@ -10,7 +10,13 @@ const api = {
   renderers: { check: () => ipcRenderer.invoke("renderers:check") },
   engine: { ping: () => ipcRenderer.invoke("engine:ping") },
   auth: { session: (s: unknown) => ipcRenderer.invoke("auth:session", s) },
-  jobs: { list: () => ipcRenderer.invoke("jobs:list") },
+  jobs: {
+    list: () => ipcRenderer.invoke("jobs:list"),
+    cancel: (jobId: string) => ipcRenderer.invoke("jobs:cancel", jobId),
+    pause: (jobId: string) => ipcRenderer.invoke("jobs:pause", jobId),
+    resume: (jobId: string) => ipcRenderer.invoke("jobs:resume", jobId),
+    priority: (jobId: string, priority: number) => ipcRenderer.invoke("jobs:priority", { jobId, priority }),
+  },
   decisions: {
     queue: () => ipcRenderer.invoke("decisions:queue"),
     approve: (args: unknown) => ipcRenderer.invoke("decisions:approve", args),
@@ -19,7 +25,11 @@ const api = {
   logs: { get: () => ipcRenderer.invoke("logs:get") },
   uploads: { list: () => ipcRenderer.invoke("uploads:list"), drain: () => ipcRenderer.invoke("uploads:drain") },
   update: { status: () => ipcRenderer.invoke("update:status") },
-  build: { next: (renderer?: "threejs" | "ue5") => ipcRenderer.invoke("build:next", renderer ?? "threejs"), cancel: () => ipcRenderer.invoke("build:cancel") },
+  build: {
+    next: (arg?: "threejs" | "ue5" | { renderer?: "threejs" | "ue5"; jobId?: string }) => ipcRenderer.invoke("build:next", arg ?? "threejs"),
+    cancel: () => ipcRenderer.invoke("build:cancel"),
+    pause: () => ipcRenderer.invoke("build:pause"),
+  },
   publish: (args: unknown) => ipcRenderer.invoke("publish", args),
   openPath: (p: string) => ipcRenderer.invoke("open:path", p),
   on: (channel: "log" | "job" | "update", fn: (payload: unknown) => void) => {

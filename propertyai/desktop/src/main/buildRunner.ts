@@ -64,6 +64,8 @@ const SAFE = /[^a-zA-Z0-9._-]/g;
 
 export class BuildRunner {
   private current: AbortController | null = null;
+  private currentJobId: string | null = null;
+  private abortReason: "cancel" | "pause" | null = null;
 
   constructor(private readonly deps: RunnerDeps) {}
 
@@ -71,25 +73,37 @@ export class BuildRunner {
     return !!this.current;
   }
 
+  get activeJobId(): string | null {
+    return this.currentJobId;
+  }
+
   cancel(): void {
+    this.abortReason = "cancel";
+    this.current?.abort();
+  }
+
+  pause(): void {
+    this.abortReason = "pause";
     this.current?.abort();
   }
 
   /**
-   * Claims and builds the next approved job. Returns null when the queue is
-   * empty. Standard (threejs) and premium (ue5) jobs are separate queues, so
-   * a premium build never holds up a standard one.
+   * Claims and builds the next approved job (or a specific jobId when provided).
    */
-  async buildNext(renderer: "threejs" | "ue5" = "threejs"): Promise<BuildOutcome | null> {
+  async buildNext(renderer: "threejs" | "ue5" = "threejs", jobId?: string): Promise<BuildOutcome | null> {
     if (this.current) throw new Error("A build is already running.");
     if (renderer === "ue5" && !this.deps.runUe5) throw new JobError("RENDERER_FAILED", "UE5 is not configured on this machine.");
-    const job = await this.deps.api.claimNext(renderer);
+    const job = await this.deps.api.claimNext(renderer, jobId);
     if (!job) return null;
     this.current = new AbortController();
+    this.currentJobId = job.id;
+    this.abortReason = null;
     try {
       return await this.build(job, this.current.signal);
     } finally {
       this.current = null;
+      this.currentJobId = null;
+      this.abortReason = null;
     }
   }
 
@@ -320,6 +334,16 @@ export class BuildRunner {
       await this.rememberOutput(job.project_id, blenderOut);
       return { jobId: job.id, projectId: job.project_id, sceneVersionId, quality, outDir: blenderOut };
     } catch (err) {
+      if (signal.aborted && this.abortReason === "pause") {
+        log(job.id, "Build paused by operator.", "warn");
+        await api.pauseJob(job.id).catch(() => undefined);
+        return { jobId: job.id, projectId: job.project_id, sceneVersionId: "", quality: { pass: false, overrides: [], checks: [] } as unknown as QualityResult, outDir: blenderOut };
+      }
+      if (signal.aborted && this.abortReason === "cancel") {
+        log(job.id, "Build cancelled by operator.", "warn");
+        await api.cancelJob(job.id).catch(() => undefined);
+        throw asJobError(err);
+      }
       const jobErr = asJobError(err);
       log(job.id, `Build failed: ${jobErr.code}: ${jobErr.message}`, "error");
       try {

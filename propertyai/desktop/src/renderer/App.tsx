@@ -1,11 +1,42 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  ArrowDown,
+  ArrowUp,
+  GripVertical,
+  Layers,
+  LogOut,
+  PanelRight,
+  Pause,
+  Play,
+  RotateCcw,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  Terminal,
+  X,
+} from "lucide-react";
 import type { BuildJob, LogLine, OpsDecisionProject, QualityResult, SceneVersion, Settings } from "../shared/types";
 import type { UpdateStatus, VersionCheck } from "../preload/api";
 import { publishState } from "./quality";
 import { supabaseFor } from "./supabase";
+import { MorphingSquare } from "./MorphingSquare";
+import crstLogo from "./assets/crst-logo.png";
 
-type View = "jobs" | "decisions" | "settings" | "log";
+type View = "jobs" | "decisions" | "settings";
 const bridge = () => window.creston;
+
+type ControlMeta = { paused?: boolean; priority?: number };
+function jobControl(job: BuildJob): ControlMeta {
+  const settings = (job.approved_settings as Record<string, unknown> | null) ?? {};
+  return ((settings._control as ControlMeta | undefined) ?? {}) as ControlMeta;
+}
+function isJobPaused(job: BuildJob): boolean {
+  return jobControl(job).paused === true && job.status === "queued";
+}
+function jobPriority(job: BuildJob): number {
+  return Number(jobControl(job).priority ?? 0);
+}
+const ACTIVE_STATUSES = new Set(["claimed", "parsing", "reconstructing", "furnishing", "optimizing", "validating", "uploading"]);
 
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -14,6 +45,8 @@ export function App() {
   const [autoBuildSignal, setAutoBuildSignal] = useState(0);
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
   const [logs, setLogs] = useState<LogLine[]>([]);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [selectedJob, setSelectedJob] = useState<BuildJob | null>(null);
 
   useEffect(() => {
     void bridge().settings.get().then(setSettings);
@@ -28,10 +61,6 @@ export function App() {
 
   const sb = settings ? supabaseFor(settings.supabaseUrl, settings.supabasePublishableKey) : null;
 
-  // Keep the main process's access token in sync with Supabase, including
-  // silent token refreshes. The subscription must live for the whole app
-  // lifetime (not only while the sign-in screen is mounted), otherwise the
-  // main process keeps using a stale JWT until it expires.
   useEffect(() => {
     if (!sb) return;
     let cancelled = false;
@@ -53,55 +82,267 @@ export function App() {
 
   if (!settings) return <main>Loading…</main>;
 
+  const navItems: Array<{ id: View; label: string; icon: typeof Layers }> = [
+    { id: "jobs", label: "Build Queue", icon: Layers },
+    { id: "decisions", label: "Decisions", icon: ShieldCheck },
+    { id: "settings", label: "Settings", icon: SettingsIcon },
+  ];
+
   return (
-    <div className="shell">
-      <nav>
-        <strong style={{ marginBottom: 12 }}>Creston Admin</strong>
-        {(["jobs", "decisions", "log", "settings"] as View[]).map((v) => (
-          <button key={v} className={view === v ? "active" : ""} onClick={() => setView(v)}>
-            {v === "jobs" ? "Jobs" : v === "decisions" ? "Decisions" : v === "log" ? "Progress log" : "Settings"}
-          </button>
-        ))}
-        <div style={{ marginTop: "auto", fontSize: 12, opacity: 0.8 }}>
-          {session ? `${session.email} (${session.role})` : "Signed out"}
+    <div className="shell shell-top">
+      <div className="titlebar">
+        <img src={crstLogo} alt="CRST" className="titlebar-logo" />
+        <span className="titlebar-brand">CRESTION.</span>
+      </div>
+      <header className="topbar">
+        <div className="topbar-left">
+          <nav className="topnav" aria-label="Primary">
+            {navItems.map((item) => {
+              const NavIcon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  className={`tab-btn ${view === item.id ? "active" : ""}`}
+                  onClick={() => setView(item.id)}
+                >
+                  <NavIcon size={15} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+        <div className="topbar-right">
+          <div className="user-pill">
+            {session ? `${session.email} (${session.role})` : "Signed out"}
+          </div>
           {session && sb && (
             <button
+              className="ghost-btn"
               onClick={async () => {
                 await sb.auth.signOut();
                 await bridge().auth.session(null);
                 setSession(null);
               }}
+              title="Sign out"
             >
-              Sign out
+              <LogOut size={14} />
+              <span>Sign out</span>
             </button>
           )}
-        </div>
-      </nav>
-      <main>
-        {update?.blocked && (
-          <div className="banner bad">
-            {update.message} {update.downloadUrl && <a href={update.downloadUrl}>Download</a>}
-          </div>
-        )}
-        {view === "settings" ? (
-          <SettingsView settings={settings} onSaved={setSettings} />
-        ) : !sb ? (
-          <div className="panel">Set the Supabase URL and publishable key in Settings first.</div>
-        ) : !session ? (
-          <SignIn sb={sb} onSignedIn={setSession} />
-        ) : view === "jobs" ? (
-          <JobsView blocked={!!update?.blocked} logs={logs} autoBuildSignal={autoBuildSignal} />
-        ) : view === "decisions" ? (
-          <DecisionsView
-            onApprovedAndBuild={() => {
-              setAutoBuildSignal((n) => n + 1);
-              setView("jobs");
+          <button
+            className={`ghost-btn ${inspectorOpen ? "active" : ""}`}
+            onClick={() => {
+              setInspectorOpen((v) => {
+                if (v) setSelectedJob(null);
+                return !v;
+              });
             }}
-          />
-        ) : (
-          <LogView logs={logs} />
-        )}
-      </main>
+            title={inspectorOpen ? "Hide Inspector" : "Show Inspector"}
+          >
+            <PanelRight size={15} />
+            <span>Logs</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="workspace">
+        <main
+          className="main-content"
+          onClick={(e) => {
+            if (!(e.target as HTMLElement).closest("tbody tr, button, a, input, select, textarea")) {
+              setSelectedJob(null);
+            }
+          }}
+        >
+          {update?.blocked && (
+            <div className="banner bad">
+              {update.message} {update.downloadUrl && <a href={update.downloadUrl}>Download</a>}
+            </div>
+          )}
+          <motion.div
+            key={view + (session ? "-in" : "-out")}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.12, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {view === "settings" ? (
+              <SettingsView settings={settings} onSaved={setSettings} />
+            ) : !sb ? (
+              <div className="panel">Set the Supabase URL and publishable key in Settings first.</div>
+            ) : !session ? (
+              <SignIn sb={sb} onSignedIn={setSession} />
+            ) : view === "jobs" ? (
+              <JobsView
+                blocked={!!update?.blocked}
+                logs={logs}
+                autoBuildSignal={autoBuildSignal}
+                selectedJobId={selectedJob?.id ?? null}
+                onSelectJob={(job) => {
+                  setSelectedJob(job);
+                  if (job) setInspectorOpen(true);
+                }}
+              />
+            ) : (
+              <DecisionsView
+                onApprovedAndBuild={() => {
+                  setAutoBuildSignal((n) => n + 1);
+                  setView("jobs");
+                }}
+              />
+            )}
+          </motion.div>
+        </main>
+
+        <AnimatePresence initial={false}>
+          {inspectorOpen && (
+            <motion.aside
+              className="inspector-drawer"
+              aria-label="Job Inspector"
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 340, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+              style={{ overflow: "hidden" }}
+            >
+            <div className="inspector-header">
+              <div className="inspector-title">
+                <Terminal size={14} />
+                <span>{selectedJob ? selectedJob.project_name || "Job Inspector" : "Job Inspector"}</span>
+              </div>
+              <button
+                className="icon-btn"
+                onClick={() => {
+                  setInspectorOpen(false);
+                  setSelectedJob(null);
+                }}
+                title="Close"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            {selectedJob ? (
+              <div className="inspector-split">
+                <div className="inspector-top">
+                  <div className="inspector-meta">
+                    <div className="inspector-kv">
+                      <span>Status</span>
+                      <strong className="pill-badge">{selectedJob.status}</strong>
+                    </div>
+                    <div className="inspector-kv">
+                      <span>Progress</span>
+                      <strong>{Math.round(selectedJob.progress ?? 0)}%</strong>
+                    </div>
+                    <div className="inspector-kv">
+                      <span>Drawing</span>
+                      <strong>v{selectedJob.drawing_version}</strong>
+                    </div>
+                    <div className="inspector-kv">
+                      <span>Job ID</span>
+                      <strong style={{ fontFamily: "monospace", fontSize: 11 }}>{selectedJob.id.slice(0, 8)}…</strong>
+                    </div>
+                    <div className="inspector-kv">
+                      <span>Project ID</span>
+                      <strong style={{ fontFamily: "monospace", fontSize: 11 }}>{selectedJob.project_id.slice(0, 8)}…</strong>
+                    </div>
+                    <div className="inspector-kv">
+                      <span>Attempts</span>
+                      <strong>{selectedJob.attempts ?? 1}</strong>
+                    </div>
+                    <div className="inspector-kv">
+                      <span>Updated</span>
+                      <strong>{new Date(selectedJob.updated_at).toLocaleString()}</strong>
+                    </div>
+                    {selectedJob.error_code && (
+                      <div className="inspector-kv">
+                        <span>Error</span>
+                        <strong style={{ color: "#dc2626" }}>{selectedJob.error_code}</strong>
+                      </div>
+                    )}
+                  </div>
+                  {(selectedJob.status === "queued" ||
+                    selectedJob.status === "paused" ||
+                    ACTIVE_STATUSES.has(selectedJob.status)) && (
+                    <div className="inspector-publish" style={{ display: "flex", gap: 8 }}>
+                      {selectedJob.status === "paused" ? (
+                        <button
+                          className="primary"
+                          style={{ flex: 1, borderRadius: 999 }}
+                          onClick={async () => {
+                            await bridge().jobs.resume(selectedJob.id);
+                            setSelectedJob({ ...selectedJob, status: "queued" });
+                          }}
+                        >
+                          Resume
+                        </button>
+                      ) : (
+                        <button
+                          className="secondary"
+                          style={{ flex: 1, borderRadius: 999 }}
+                          onClick={async () => {
+                            await bridge().jobs.pause(selectedJob.id);
+                            setSelectedJob({ ...selectedJob, status: "paused" });
+                          }}
+                        >
+                          Pause
+                        </button>
+                      )}
+                      <button
+                        className="secondary"
+                        style={{ flex: 1, borderRadius: 999, color: "#fca5a5" }}
+                        onClick={async () => {
+                          await bridge().jobs.cancel(selectedJob.id);
+                          setSelectedJob({ ...selectedJob, status: "cancelled" });
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                  {selectedJob.scene_version_id && (
+                    <div className="inspector-publish">
+                      <button
+                        className="primary"
+                        style={{ width: "100%", borderRadius: 999 }}
+                        onClick={async () => {
+                          const res = await bridge().publish({
+                            sceneVersionId: selectedJob.scene_version_id!,
+                            overrideReason: undefined,
+                          });
+                          alert(res.ok ? "Published. The client viewer now loads this version." : `Publish refused: ${res.message}`);
+                        }}
+                      >
+                        Publish to client
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="inspector-bottom">
+                  <div className="inspector-logs">
+                    {(() => {
+                      const jobLogs = logs.filter((l) => l.jobId === selectedJob.id);
+                      if (jobLogs.length === 0) {
+                        return <div className="inspector-empty">No logs recorded for this job.</div>;
+                      }
+                      return jobLogs.slice(-100).map((l, idx) => (
+                        <div key={`${l.at}-${idx}`} className={`inspector-log-line ${l.level || "info"}`}>
+                          <span className="log-ts">{new Date(l.at).toLocaleTimeString()}</span>
+                          <span className="log-msg">{l.message}</span>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="inspector-logs">
+                <div className="inspector-empty">Click any row in the Build Queue to inspect its details and logs.</div>
+              </div>
+            )}
+            </motion.aside>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -126,7 +367,19 @@ function SignIn({ sb, onSignedIn }: { sb: NonNullable<ReturnType<typeof supabase
   );
 
   useEffect(() => {
-    void sb.auth.getSession().then(({ data }) => adopt(data.session));
+    void sb.auth.getSession().then(async ({ data }) => {
+      if (data.session) {
+        await adopt(data.session);
+        return;
+      }
+      const autoEmail = (import.meta as { env?: Record<string, string> }).env?.VITE_AUTO_STAFF_EMAIL?.trim();
+      const autoPass = (import.meta as { env?: Record<string, string> }).env?.VITE_AUTO_STAFF_PASSWORD;
+      if (autoEmail && autoPass) {
+        const { data: signed, error: err } = await sb.auth.signInWithPassword({ email: autoEmail, password: autoPass });
+        if (err) setError(err.message);
+        else await adopt(signed.session);
+      }
+    });
     return undefined;
   }, [sb, adopt]);
 
@@ -155,17 +408,38 @@ function SignIn({ sb, onSignedIn }: { sb: NonNullable<ReturnType<typeof supabase
   );
 }
 
-function statusPill(status: string) {
-  const cls = status === "ready" ? "ok" : status === "failed" ? "bad" : status === "queued" ? "" : "warn";
-  return <span className={`pill ${cls}`}>{status}</span>;
+function statusPill(job: BuildJob) {
+  if (isJobPaused(job)) return <span className="pill paused">paused</span>;
+  const cls = job.status === "ready" ? "ok" : job.status === "failed" || job.status === "cancelled" ? "bad" : job.status === "queued" ? "" : "warn";
+  return <span className={`pill ${cls}`}>{job.status}</span>;
 }
 
-function JobsView({ blocked, logs, autoBuildSignal }: { blocked: boolean; logs: LogLine[]; autoBuildSignal: number }) {
+function JobsView({
+  blocked,
+  logs,
+  autoBuildSignal,
+  selectedJobId,
+  onSelectJob,
+}: {
+  blocked: boolean;
+  logs: LogLine[];
+  autoBuildSignal: number;
+  selectedJobId?: string | null;
+  onSelectJob?: (job: BuildJob | null) => void;
+}) {
   const [jobs, setJobs] = useState<BuildJob[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<BuildJob | null>(null);
+  const [draggedJobId, setDraggedJobId] = useState<string | null>(null);
+  const [dragOverJobId, setDragOverJobId] = useState<string | null>(null);
   const [building, setBuilding] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const showToast = useCallback((text: string) => {
+    setToast(text);
+    setTimeout(() => setToast((cur) => (cur === text ? null : cur)), 3000);
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -173,35 +447,39 @@ function JobsView({ blocked, logs, autoBuildSignal }: { blocked: boolean; logs: 
       setError(null);
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setLoading(false);
     }
   }, []);
+
   const lastSignal = useRef(0);
-  const runNextBuild = useCallback(async (renderer: "threejs" | "ue5" = "threejs") => {
+  const runNextBuild = useCallback(async (renderer: "threejs" | "ue5" = "threejs", targetJobId?: string) => {
     if (blocked) return;
     setBuilding(true);
-    setMessage(null);
-    const res = await bridge().build.next(renderer);
+    const res = await bridge().build.next(targetJobId ? { renderer, jobId: targetJobId } : renderer);
     setBuilding(false);
-    setMessage(
+    showToast(
       res.ok
         ? res.outcome
-          ? renderer === "ue5"
-            ? `Built a UE5 premium scene version for ${res.outcome.projectId}.`
-            : `Built scene version for ${res.outcome.projectId}. Quality gate ${res.outcome.quality.passed ? "passed" : "failed"}.`
+          ? res.outcome.sceneVersionId
+            ? `Built scene version for ${res.outcome.projectId}.`
+            : `Paused build ${res.outcome.jobId.slice(0, 8)}.`
           : (res.message ?? (renderer === "ue5" ? "No premium jobs are waiting." : "Nothing to build."))
         : `${res.code}: ${res.message}`,
     );
     void refresh();
-  }, [blocked, refresh]);
+  }, [blocked, refresh, showToast]);
+
   useEffect(() => {
     void refresh();
-    const t = setInterval(refresh, 15_000);
+    const t = setInterval(refresh, 8_000);
     const off = bridge().on("job", () => void refresh());
     return () => {
       clearInterval(t);
       off();
     };
   }, [refresh]);
+
   useEffect(() => {
     if (autoBuildSignal > lastSignal.current) {
       lastSignal.current = autoBuildSignal;
@@ -209,60 +487,315 @@ function JobsView({ blocked, logs, autoBuildSignal }: { blocked: boolean; logs: 
     }
   }, [autoBuildSignal, runNextBuild]);
 
+  const sortedJobs = useMemo(() => {
+    const rankGroup = (j: BuildJob) => {
+      if (ACTIVE_STATUSES.has(j.status)) return 0;
+      if (j.status === "queued" && !isJobPaused(j)) return 1;
+      if (isJobPaused(j)) return 2;
+      return 3;
+    };
+    return [...jobs].sort((a, b) => {
+      const ga = rankGroup(a);
+      const gb = rankGroup(b);
+      if (ga !== gb) return ga - gb;
+      if (ga === 1 || ga === 2) {
+        const pa = jobPriority(a);
+        const pb = jobPriority(b);
+        if (pb !== pa) return pb - pa;
+        return a.created_at.localeCompare(b.created_at);
+      }
+      return b.updated_at.localeCompare(a.updated_at);
+    });
+  }, [jobs]);
+
+  const activeJob = useMemo(() => sortedJobs.find((j) => ACTIVE_STATUSES.has(j.status)) ?? null, [sortedJobs]);
+  const queuedJobs = useMemo(() => sortedJobs.filter((j) => j.status === "queued"), [sortedJobs]);
+
+  const movePriority = async (job: BuildJob, delta: number) => {
+    try {
+      const idx = queuedJobs.findIndex((q) => q.id === job.id);
+      const neighbor = queuedJobs[idx + delta];
+      const currentP = jobPriority(job);
+      const nextP = neighbor ? (delta < 0 ? Math.max(currentP + 1, jobPriority(neighbor) + 1) : Math.min(currentP - 1, jobPriority(neighbor) - 1)) : currentP + (delta < 0 ? 1 : -1);
+      await bridge().jobs.priority(job.id, nextP);
+      showToast(`Updated priority for ${job.project?.name ?? job.id.slice(0, 8)}`);
+      void refresh();
+    } catch (err) {
+      showToast(`Priority error: ${(err as Error).message}`);
+    }
+  };
+
   return (
     <>
+      <AnimatePresence>
+        {activeJob && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="active-banner"
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+              <div>
+                <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.14em", opacity: 0.75 }}>
+                  Active Build · {activeJob.status}
+                </div>
+                <div style={{ fontSize: 18, fontWeight: 600, marginTop: 3 }}>
+                  {activeJob.project?.name ?? activeJob.project_id.slice(0, 8)}
+                </div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 14, fontWeight: 600, marginRight: 6 }}>{activeJob.progress}%</span>
+                <button
+                  className="secondary"
+                  onClick={async () => {
+                    await bridge().jobs.pause(activeJob.id);
+                    showToast("Pausing active build…");
+                    void refresh();
+                  }}
+                >
+                  <Pause size={14} /> Pause
+                </button>
+                <button
+                  className="secondary"
+                  style={{ color: "#b3261e" }}
+                  onClick={async () => {
+                    await bridge().jobs.cancel(activeJob.id);
+                    showToast("Cancelled active build");
+                    void refresh();
+                  }}
+                >
+                  <X size={14} /> Cancel
+                </button>
+              </div>
+            </div>
+            <div className="progress-track dark" style={{ marginTop: 12 }}>
+              <div className="progress-fill light" style={{ width: `${activeJob.progress}%` }} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="panel">
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <h2 style={{ margin: 0, flex: 1 }}>Build queue</h2>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 14 }}>
+          <div style={{ flex: 1 }}>
+            <h2 style={{ margin: 0, fontSize: 20 }}>Build queue</h2>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "var(--muted)" }}>
+              Reorder by priority, pause/resume builds, or launch any queued job immediately.
+            </p>
+          </div>
           <button
             className="primary"
             disabled={building || blocked}
             onClick={() => void runNextBuild("threejs")}
           >
-            {building ? "Building…" : "Claim and build next"}
+            <Play size={14} /> {building ? "Building…" : "Build next"}
           </button>
-          <button
-            disabled={building || blocked}
-            title="Claims the next approved UE5 premium job. Needs the pinned Unreal Engine on this machine."
-            onClick={() => void runNextBuild("ue5")}
-          >
-            Build next premium (UE5)
-          </button>
-          {building && <button onClick={() => bridge().build.cancel()}>Cancel</button>}
+
         </div>
-        {message && <p>{message}</p>}
+
         {error && <p className="problems">{error}</p>}
+
         <table>
           <thead>
             <tr>
-              <th>Project</th><th>Status</th><th>Progress</th><th>Attempts</th><th>Drawing</th><th>Error</th><th>Updated</th>
+              <th>Priority</th><th>Project</th><th>Status</th><th>Progress</th><th>Drawing</th><th>Actions</th><th>Updated</th>
             </tr>
           </thead>
           <tbody>
-            {jobs.map((j) => (
-              <tr key={j.id} className={selected?.id === j.id ? "sel" : ""} onClick={() => setSelected(j)} style={{ cursor: "pointer" }}>
-                <td>{j.project?.name ?? j.project_id.slice(0, 8)}</td>
-                <td>{statusPill(j.status)}</td>
-                <td>{j.progress}%</td>
-                <td>{j.attempts}/{j.max_attempts}</td>
-                <td>v{j.drawing_version}</td>
-                <td>{j.error_code ?? ""}</td>
-                <td>{new Date(j.updated_at).toLocaleString()}</td>
+            {sortedJobs.map((j) => {
+              const paused = isJobPaused(j);
+              const isQueued = j.status === "queued";
+              const isActive = ACTIVE_STATUSES.has(j.status);
+              const canCancel = isQueued || isActive;
+              const prio = jobPriority(j);
+              const jobLogs = logs.filter((l) => l.jobId === j.id);
+              const isExpanded = selectedJobId !== undefined ? selectedJobId === j.id : selected?.id === j.id;
+              return (
+                <>
+                  <tr
+                    key={j.id}
+                    className={`${isExpanded ? "sel" : ""}${dragOverJobId === j.id ? " drag-over" : ""}`}
+                    draggable={isQueued}
+                    onDragStart={() => setDraggedJobId(j.id)}
+                    onDragEnd={() => {
+                      setDraggedJobId(null);
+                      setDragOverJobId(null);
+                    }}
+                    onDragOver={(e) => {
+                      if (isQueued && draggedJobId && draggedJobId !== j.id) {
+                        e.preventDefault();
+                        setDragOverJobId(j.id);
+                      }
+                    }}
+                    onDrop={async (e) => {
+                      e.preventDefault();
+                      if (!isQueued || !draggedJobId || draggedJobId === j.id) return;
+                      const draggedIdx = sortedJobs.findIndex((x) => x.id === draggedJobId);
+                      const targetIdx = sortedJobs.findIndex((x) => x.id === j.id);
+                      const targetPrio = jobPriority(j);
+                      const nextPrio = draggedIdx > targetIdx ? targetPrio + 1 : targetPrio - 1;
+                      setDraggedJobId(null);
+                      setDragOverJobId(null);
+                      try {
+                        await bridge().jobs.priority(draggedJobId, nextPrio);
+                        void refresh();
+                      } catch (err) {
+                        showToast(`Reorder error: ${(err as Error).message}`);
+                      }
+                    }}
+                    onClick={() => {
+                      const next = isExpanded ? null : j;
+                      setSelected(next);
+                      onSelectJob?.(next);
+                    }}
+                    style={{ cursor: isQueued ? "grab" : "pointer" }}
+                  >
+                    <td onClick={(e) => e.stopPropagation()} style={{ whiteSpace: "nowrap" }}>
+                      {isQueued ? (
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--muted)", cursor: "grab" }} title="Drag to reorder">
+                          <GripVertical size={14} />
+                          {prio !== 0 && <span style={{ fontSize: 11 }}>P{prio}</span>}
+                        </div>
+                      ) : (
+                        <span style={{ color: "var(--muted)", fontSize: 11 }}>—</span>
+                      )}
+                    </td>
+                    <td style={{ fontWeight: 500 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span>{j.project?.name ?? j.project_id.slice(0, 8)}</span>
+                      </div>
+                    </td>
+                    <td>{statusPill(j)}</td>
+                    <td style={{ minWidth: 110 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div className="progress-track" style={{ width: 64 }}>
+                          <div className="progress-fill" style={{ width: `${j.progress}%` }} />
+                        </div>
+                        <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums" }}>{j.progress}%</span>
+                      </div>
+                    </td>
+                    <td>v{j.drawing_version}</td>
+                    <td onClick={(e) => e.stopPropagation()} style={{ whiteSpace: "nowrap" }}>
+                      <div style={{ display: "inline-flex", gap: 6 }}>
+                        {isQueued && (
+                          <button
+                            className="icon-btn"
+                            disabled={building || blocked}
+                            title="Build this job now"
+                            onClick={() => void runNextBuild(j.renderer, j.id)}
+                          >
+                            <Play size={12} /> Build
+                          </button>
+                        )}
+                        {isQueued && !paused && (
+                          <button
+                            className="icon-btn"
+                            title="Pause job"
+                            onClick={async () => {
+                              try {
+                                await bridge().jobs.pause(j.id);
+                                showToast("Job paused");
+                                void refresh();
+                              } catch (err) {
+                                showToast(`Pause error: ${(err as Error).message}`);
+                              }
+                            }}
+                          >
+                            <Pause size={12} />
+                          </button>
+                        )}
+                        {paused && (
+                          <button
+                            className="icon-btn"
+                            title="Resume job"
+                            onClick={async () => {
+                              try {
+                                await bridge().jobs.resume(j.id);
+                                showToast("Job resumed");
+                                void refresh();
+                              } catch (err) {
+                                showToast(`Resume error: ${(err as Error).message}`);
+                              }
+                            }}
+                          >
+                            <RotateCcw size={12} /> Resume
+                          </button>
+                        )}
+                        {isActive && (
+                          <button
+                            className="icon-btn"
+                            title="Pause active build"
+                            onClick={async () => {
+                              try {
+                                await bridge().jobs.pause(j.id);
+                                showToast("Pausing build…");
+                                void refresh();
+                              } catch (err) {
+                                showToast(`Pause error: ${(err as Error).message}`);
+                              }
+                            }}
+                          >
+                            <Pause size={12} /> Pause
+                          </button>
+                        )}
+                        {canCancel && (
+                          <button
+                            className="icon-btn danger"
+                            title="Cancel build"
+                            onClick={async () => {
+                              try {
+                                await bridge().jobs.cancel(j.id);
+                                showToast("Job cancelled");
+                                void refresh();
+                              } catch (err) {
+                                showToast(`Cancel error: ${(err as Error).message}`);
+                              }
+                            }}
+                          >
+                            <X size={12} /> Cancel
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                    <td style={{ fontSize: 12, color: "var(--muted)" }}>{new Date(j.updated_at).toLocaleString()}</td>
+                  </tr>
+                </>
+              );
+            })}
+            {loading && !sortedJobs.length ? (
+              <tr>
+                <td colSpan={7}>
+                  <MorphingSquare message="Loading build queue…" />
+                </td>
               </tr>
-            ))}
-            {!jobs.length && (
+            ) : !sortedJobs.length ? (
               <tr><td colSpan={7}>No build jobs yet. Approving a project on the website enqueues one.</td></tr>
-            )}
+            ) : null}
           </tbody>
         </table>
       </div>
       {selected && <ProjectDetail job={selected} logs={logs.filter((l) => l.jobId === selected.id)} />}
+
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            className="toast"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
 function DecisionsView({ onApprovedAndBuild }: { onApprovedAndBuild: () => void }) {
   const [rows, setRows] = useState<OpsDecisionProject[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<OpsDecisionProject | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -273,6 +806,8 @@ function DecisionsView({ onApprovedAndBuild }: { onApprovedAndBuild: () => void 
       setError(null);
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setLoading(false);
     }
   }, []);
   useEffect(() => {
@@ -324,9 +859,15 @@ function DecisionsView({ onApprovedAndBuild }: { onApprovedAndBuild: () => void 
                 <td>{p.updatedAt ? new Date(p.updatedAt).toLocaleString() : ""}</td>
               </tr>
             ))}
-            {!rows.length && (
+            {loading && !rows.length ? (
+              <tr>
+                <td colSpan={6}>
+                  <MorphingSquare message="Loading decisions…" />
+                </td>
+              </tr>
+            ) : !rows.length ? (
               <tr><td colSpan={6}>Nothing is waiting for a decision.</td></tr>
-            )}
+            ) : null}
           </tbody>
         </table>
       </div>

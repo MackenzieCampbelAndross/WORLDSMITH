@@ -166,7 +166,7 @@ export default function NewProjectPage() {
     if (projectId && project) {
       await updateDraftProject(projectId, payload);
     } else {
-      projectId = await createDraftProject(user.id, user.email ?? "", payload);
+      projectId = await createDraftProject(user.id, profile?.companyId ?? null, payload);
       setDraftId(projectId);
       project = await fetchProject(projectId);
       if (project) setDraftProject(project);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Landing } from "@/components/site/landing";
 
 const site = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
-const title = "Crestion Labs — A world before it's built.";
+const title = "CrestionLabs";
 const description =
   "We turn architectural plans and renderings into 3D worlds your buyers can walk through before you break ground.";
 const og = { url: "/stills/og.jpg", width: 1200, height: 630, alt: "A finished villa with travertine walls and an infinity pool at golden hour" };

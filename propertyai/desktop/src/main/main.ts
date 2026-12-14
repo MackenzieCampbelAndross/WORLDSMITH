@@ -189,7 +189,9 @@ async function bootstrap() {
   ipcMain.handle("uploads:drain", () => uploads.drain());
   ipcMain.handle("update:status", () => updateStatus ?? checkUpdate());
 
-  ipcMain.handle("build:next", async (_e, renderer: "threejs" | "ue5" = "threejs") => {
+  ipcMain.handle("build:next", async (_e, arg: "threejs" | "ue5" | { renderer?: "threejs" | "ue5"; jobId?: string } = "threejs") => {
+    const renderer = typeof arg === "string" ? arg : (arg?.renderer ?? "threejs");
+    const jobId = typeof arg === "object" && arg ? arg.jobId : undefined;
     const status = updateStatus ?? (await checkUpdate());
     if (status.blocked) return { ok: false, code: "INTERNAL", message: status.message };
     const pin = await checkPin("Blender", settings.blender, detectBlenderVersion);
@@ -200,7 +202,7 @@ async function bootstrap() {
       if (!uePin.ok) return { ok: false, code: "RENDERER_VERSION_MISMATCH", message: uePin.message };
     }
     try {
-      const outcome = await runner.buildNext(renderer === "ue5" ? "ue5" : "threejs");
+      const outcome = await runner.buildNext(renderer === "ue5" ? "ue5" : "threejs", jobId);
       return outcome ? { ok: true, outcome } : { ok: true, outcome: null, message: "No approved jobs are waiting." };
     } catch (err) {
       const e = asJobError(err);
@@ -208,6 +210,23 @@ async function bootstrap() {
     }
   });
   ipcMain.handle("build:cancel", () => runner.cancel());
+  ipcMain.handle("build:pause", () => runner.pause());
+  ipcMain.handle("jobs:cancel", async (_e, jobId: string) => {
+    if (runner.activeJobId === jobId) runner.cancel();
+    return { ok: true, job: await api.cancelJob(jobId) };
+  });
+  ipcMain.handle("jobs:pause", async (_e, jobId: string) => {
+    if (runner.activeJobId === jobId) {
+      runner.pause();
+      return { ok: true, pausing: true };
+    }
+    return { ok: true, job: await api.pauseJob(jobId) };
+  });
+  ipcMain.handle("jobs:resume", async (_e, jobId: string) => ({ ok: true, job: await api.resumeJob(jobId) }));
+  ipcMain.handle("jobs:priority", async (_e, args: { jobId: string; priority: number }) => ({
+    ok: true,
+    job: await api.setJobPriority(args.jobId, args.priority),
+  }));
   ipcMain.handle("publish", async (_e, args: { projectId: string; sceneVersionId: string; overrideReason: string | null }) => {
     try {
       return { ok: true, result: await api.publish(args.projectId, args.sceneVersionId, args.overrideReason) };
@@ -228,6 +247,15 @@ function createWindow() {
     width: 1360,
     height: 880,
     title: "Creston Admin",
+    icon: path.join(app.getAppPath(), "resources", "icon.png"),
+    backgroundColor: "#000000",
+    titleBarStyle: "hidden",
+    titleBarOverlay: {
+      color: "#000000",
+      symbolColor: "#f4f4f5",
+      height: 32,
+    },
+    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "..", "preload", "preload.js"),
       contextIsolation: true,
@@ -235,6 +263,7 @@ function createWindow() {
       sandbox: true,
     },
   });
+  win.setMenuBarVisibility(false);
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) void win.loadURL(devUrl);
   else void win.loadFile(path.join(__dirname, "..", "..", "renderer", "index.html"));

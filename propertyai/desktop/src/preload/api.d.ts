@@ -35,7 +35,13 @@ export interface CrestonBridge {
   auth: {
     session(s: { accessToken: string; userId: string } | null): Promise<{ ok: boolean; role: string | null; message?: string }>;
   };
-  jobs: { list(): Promise<BuildJob[]> };
+  jobs: {
+    list(): Promise<BuildJob[]>;
+    cancel(jobId: string): Promise<{ ok: boolean; job?: BuildJob }>;
+    pause(jobId: string): Promise<{ ok: boolean; job?: BuildJob; pausing?: boolean }>;
+    resume(jobId: string): Promise<{ ok: boolean; job?: BuildJob }>;
+    priority(jobId: string, priority: number): Promise<{ ok: boolean; job?: BuildJob }>;
+  };
   decisions: {
     queue(): Promise<OpsDecisionProject[]>;
     approve(args: { projectId: string; decision: OpsDecision }): Promise<{
@@ -52,13 +58,14 @@ export interface CrestonBridge {
   };
   update: { status(): Promise<UpdateStatus> };
   build: {
-    next(renderer?: "threejs" | "ue5"): Promise<{
+    next(arg?: "threejs" | "ue5" | { renderer?: "threejs" | "ue5"; jobId?: string }): Promise<{
       ok: boolean;
       code?: string;
       message?: string;
       outcome?: { jobId: string; projectId: string; sceneVersionId: string; quality: QualityResult } | null;
     }>;
     cancel(): Promise<void>;
+    pause(): Promise<void>;
   };
   publish(args: { projectId: string; sceneVersionId: string; overrideReason: string | null }): Promise<{ ok: boolean; message?: string }>;
   openPath(p: string): Promise<string>;

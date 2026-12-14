@@ -23,7 +23,9 @@
     "@supabase/supabase-js": "2.118.0",
     "ajv": "8.17.1",
     "ajv-formats": "3.0.1",
+    "lucide-react": "^1.91.0",
     "meshoptimizer": "1.3.0",
+    "motion": "^15.0.2",
     "three": "0.186.1"
   },
   "devDependencies": {

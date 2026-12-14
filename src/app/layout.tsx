@@ -48,7 +48,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Crestion Labs",
+  title: "CrestionLabs",
   description:
     "We transform architectural plans, renders and project assets into interactive places buyers can explore before they visit.",
   keywords: [
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     "Interactive Property Experiences",
   ],
   openGraph: {
-    title: "Crestion Labs — A world before it's built.",
+    title: "CrestionLabs",
     description:
       "We transform architectural plans, renders and project assets into interactive places buyers can explore before they visit.",
     type: "website",

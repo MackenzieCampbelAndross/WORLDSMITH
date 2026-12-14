@@ -110,15 +110,21 @@ async def parse_plan(request: PlanParseInput, report: Optional[ProgressCallback]
     ]
     room_metadata = normalize_confirmed_types({"rooms": raw}, rooms, fallback=inferred.get("rooms"))
     emit("INFERRING_ROOM_TYPES", "Reading room labels", 58.0, "Running OCR on floor plan")
-    await asyncio.to_thread(
-        _apply_text_room_hints,
-        room_metadata,
-        rooms,
-        selected_plan_path,
-        selected_hint,
-        logs,
-        scale_pixels_per_meter=floor_plan.get("scale_pixels_per_meter"),
-    )
+    try:
+        await asyncio.wait_for(
+            asyncio.to_thread(
+                _apply_text_room_hints,
+                room_metadata,
+                rooms,
+                selected_plan_path,
+                selected_hint,
+                logs,
+                scale_pixels_per_meter=floor_plan.get("scale_pixels_per_meter"),
+            ),
+            timeout=25.0,
+        )
+    except asyncio.TimeoutError:
+        logs.append("OCR timed out after 25s; continuing with geometric room inference.")
     apply_names(room_metadata, rooms)
     for md in room_metadata.values():
         md.setdefault("source", "reconciled_auto")
