@@ -1256,7 +1256,11 @@ export function DeliveredWorld({
                 moved: false,
               };
               canvas.style.cursor = "ew-resize";
-              canvas.setPointerCapture?.(event.pointerId);
+              try {
+                canvas.setPointerCapture?.(event.pointerId);
+              } catch {
+                // Pointer may no longer be active (rapid tap, synthetic click, or focus transition).
+              }
               return;
             }
           }
@@ -1292,7 +1296,11 @@ export function DeliveredWorld({
               };
               canvas.style.cursor = "grabbing";
             }
-            canvas.setPointerCapture?.(event.pointerId);
+            try {
+              canvas.setPointerCapture?.(event.pointerId);
+            } catch {
+              // Pointer may no longer be active (rapid tap, synthetic click, or focus transition).
+            }
             return;
           }
         }
@@ -1300,7 +1308,11 @@ export function DeliveredWorld({
       dragging = true;
       dragDistance = 0;
       lastPointer = { x: event.clientX, y: event.clientY };
-      canvas.setPointerCapture?.(event.pointerId);
+      try {
+        canvas.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Pointer may no longer be active (rapid tap, synthetic click, or focus transition).
+      }
     };
     const onPointerUp = () => {
       if (dragPlacement) {
