@@ -12,25 +12,17 @@ import {
   deleteProjectFile,
   fetchProject,
   fetchProjectFiles,
-  FILE_CATEGORY_LABELS,
   FURNISHING_STYLES,
   FURNISHING_STYLE_LABELS,
   PROJECT_TYPES,
   updateDraftProject,
   uploadProjectFile,
-  type FileCategory,
   type FurnishingStyle,
   type Project,
   type ProjectFile,
 } from "@/lib/portal";
 
 const ACCEPTED = PLAN_EXTENSIONS.join(",");
-const UPLOAD_DOC_CATEGORIES: FileCategory[] = [
-  "floor_plans",
-  "elevations",
-  "site_plans",
-  "documents",
-];
 
 const isOptionalSpan = (raw: string): boolean => {
   if (!raw.trim()) return true;
@@ -41,30 +33,23 @@ const isOptionalSpan = (raw: string): boolean => {
 interface QueuedDoc {
   localId: string;
   file: File;
-  category: FileCategory;
   errors: string[];
   checking: boolean;
-}
-
-interface Requirement {
-  label: string;
-  hint: string;
-  passed: boolean;
 }
 
 export default function NewProjectPage() {
   const router = useRouter();
   const { user, profile } = useAuth();
   const [name, setName] = useState("");
-  const [type, setType] = useState<(typeof PROJECT_TYPES)[number]>(PROJECT_TYPES[0]);
   const [width, setWidth] = useState("");
   const [length, setLength] = useState("");
-  const [style, setStyle] = useState<FurnishingStyle>("modern");
+  const [remarks, setRemarks] = useState("");
   const [queuedDocs, setQueuedDocs] = useState<QueuedDoc[]>([]);
   const [existingFiles, setExistingFiles] = useState<ProjectFile[]>([]);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [draftProject, setDraftProject] = useState<Project | null>(null);
-  const [busy, setBusy] = useState<"saving" | "uploading" | "submitting" | null>(null);
+  const [busy, setBusy] = useState<"saving" | "submitting" | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -90,14 +75,7 @@ export default function NewProjectPage() {
         setDraftId(existing.id);
         setDraftProject(existing);
         setName(existing.name);
-        setType(
-          PROJECT_TYPES.includes(existing.type as (typeof PROJECT_TYPES)[number])
-            ? (existing.type as (typeof PROJECT_TYPES)[number])
-            : PROJECT_TYPES[0],
-        );
-        if (FURNISHING_STYLES.includes(existing.furnishingStyle as FurnishingStyle)) {
-          setStyle(existing.furnishingStyle as FurnishingStyle);
-        }
+        if (existing.location) setRemarks(existing.location);
         if (existing.planWidthMeters) setWidth(String(existing.planWidthMeters));
         if (existing.planLengthMeters) setLength(String(existing.planLengthMeters));
         setExistingFiles(files);
@@ -111,431 +89,365 @@ export default function NewProjectPage() {
     };
   }, [user, router]);
 
-  const addFiles = (files: FileList | null, defaultCategory: FileCategory = "floor_plans") => {
+  const addFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setError(null);
     const additions: QueuedDoc[] = [];
     for (const next of Array.from(files)) {
       const localId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const lower = next.name.toLowerCase();
-      const guessedCategory: FileCategory = lower.includes("elev")
-        ? "elevations"
-        : lower.includes("site")
-          ? "site_plans"
-          : lower.includes("section") || lower.includes("schedule")
-            ? "documents"
-            : defaultCategory;
-      const format = planFormatError(next);
+      const formatErr = planFormatError(next);
       additions.push({
         localId,
         file: next,
-        category: guessedCategory,
-        errors: format ? [format] : [],
-        checking: !format,
+        errors: formatErr ? [formatErr] : [],
+        checking: !formatErr,
       });
     }
     setQueuedDocs((prev) => [...prev, ...additions]);
 
     for (const item of additions) {
       if (item.errors.length > 0) continue;
-      void inspectPlanFile(item.file).then((result) => {
-        setQueuedDocs((prev) =>
-          prev.map((doc) =>
-            doc.localId === item.localId
-              ? { ...doc, errors: result.errors, checking: false }
-              : doc,
-          ),
-        );
-      });
+      void inspectPlanFile(item.file)
+        .then((result) => {
+          setQueuedDocs((prev) =>
+            prev.map((doc) =>
+              doc.localId === item.localId
+                ? { ...doc, errors: result.errors ?? [], checking: false }
+                : doc,
+            ),
+          );
+        })
+        .catch(() => {
+          setQueuedDocs((prev) =>
+            prev.map((doc) =>
+              doc.localId === item.localId ? { ...doc, checking: false } : doc,
+            ),
+          );
+        });
     }
   };
 
-  const requirements: Requirement[] = useMemo(() => {
-    const totalDocs = existingFiles.length + queuedDocs.length;
-    const anyChecking = queuedDocs.some((doc) => doc.checking);
-    const firstDocError = queuedDocs.find((doc) => doc.errors.length > 0)?.errors[0] ?? null;
-    const spansMatched = Boolean(width.trim()) === Boolean(length.trim());
-    const validSpans = isOptionalSpan(width) && isOptionalSpan(length) && spansMatched;
+  const hasPlan = useMemo(
+    () =>
+      existingFiles.some((f) => f.category === "floor_plans") ||
+      queuedDocs.some((d) => d.errors.length === 0 && !d.checking),
+    [existingFiles, queuedDocs],
+  );
 
-    return [
-      {
-        label: "Project name",
-        hint: "Name the project.",
-        passed: name.trim().length > 0,
-      },
-      {
-        label: "Architectural files",
-        hint:
-          firstDocError ??
-          "Upload at least one PDF, PNG or JPG (floor plans, elevations or sections up to 25 MB each).",
-        passed: totalDocs > 0 && !firstDocError && !anyChecking,
-      },
-      {
-        label: "Dimensions (optional)",
-        hint: "Provide both outer width and length (2–100 m), or leave both blank for PDF/Ops calibration.",
-        passed: validSpans,
-      },
-      {
-        label: "Furnishing style",
-        hint: "Pick one of the four styles Creston can build.",
-        passed: (FURNISHING_STYLES as readonly string[]).includes(style),
-      },
-    ];
-  }, [name, width, length, style, queuedDocs, existingFiles]);
+  const hasInvalidQueued = queuedDocs.some((d) => d.errors.length > 0 || d.checking);
+  const spansValid = isOptionalSpan(width) && isOptionalSpan(length);
+  const canSubmit = Boolean(name.trim() && hasPlan && !hasInvalidQueued && spansValid && !busy);
 
-  const onSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (busy || !user) return;
-    setError(null);
-
-    const unmet = requirements.filter((item) => !item.passed);
-    if (unmet.length > 0) {
-      setError(`${unmet[0].label}: ${unmet[0].hint}`);
-      return;
+  const persistDraft = async (): Promise<string | null> => {
+    if (!user) return null;
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setError("Enter a project name.");
+      return null;
+    }
+    if (!spansValid) {
+      setError("Plan width and length must be between 2 and 100 meters.");
+      return null;
     }
 
-    const widthMeters = width.trim() ? Number(width) : 0;
-    const lengthMeters = length.trim() ? Number(length) : 0;
+    const payload = {
+      name: trimmedName,
+      type: PROJECT_TYPES[0],
+      location: remarks.trim(),
+      developer: profile?.companyName?.trim() || "",
+      developmentStage: "Pre-launch",
+      furnishingStyle: "modern" as FurnishingStyle,
+      planWidthMeters: width.trim() ? Number(width) : 10,
+      planLengthMeters: length.trim() ? Number(length) : 10,
+    };
 
-    let id = draftId;
+    let projectId = draftId;
     let project = draftProject;
+    if (projectId && project) {
+      await updateDraftProject(projectId, payload);
+    } else {
+      projectId = await createDraftProject(user.id, user.email ?? "", payload);
+      setDraftId(projectId);
+      project = await fetchProject(projectId);
+      if (project) setDraftProject(project);
+    }
 
+    if (project) {
+      for (const doc of queuedDocs) {
+        if (doc.errors.length > 0) continue;
+        const uploaded = await uploadProjectFile(user.id, project, doc.file, "floor_plans");
+        setExistingFiles((prev) => [...prev, uploaded]);
+      }
+    }
+    setQueuedDocs([]);
+    return projectId;
+  };
+
+  const handleSaveDraft = async () => {
+    if (busy) return;
+    setError(null);
+    setBusy("saving");
     try {
-      if (!id) {
-        setBusy("saving");
-        id = await createDraftProject(user.id, profile?.companyId ?? null, {
-          name: name.trim(),
-          developer: profile?.companyName ?? "",
-          location: "",
-          type,
-          developmentStage: "",
-          planWidthMeters: widthMeters,
-          planLengthMeters: lengthMeters,
-          furnishingStyle: style,
-        });
-        project = await fetchProject(id);
-        if (!project) throw new Error("The project could not be created.");
-        setDraftId(id);
-        setDraftProject(project);
-        window.history.replaceState({}, "", `/projects/new?draft=${id}`);
-      } else {
-        setBusy("saving");
-        await updateDraftProject(id, {
-          name: name.trim(),
-          type,
-          planWidthMeters: widthMeters,
-          planLengthMeters: lengthMeters,
-          furnishingStyle: style,
-        });
-      }
-
-      if (queuedDocs.length > 0) {
-        setBusy("uploading");
-        const uploadedRecords: ProjectFile[] = [];
-        for (const doc of queuedDocs) {
-          const saved = await uploadProjectFile(user.id, project!, doc.file, doc.category);
-          uploadedRecords.push(saved);
-        }
-        setExistingFiles((prev) => [...prev, ...uploadedRecords]);
-        setQueuedDocs([]);
-      }
-
-      setBusy("submitting");
-      await submitProductionRequest(id);
-      router.push(`/projects/${id}?submitted=1`);
+      const savedId = await persistDraft();
+      if (savedId) router.push(`/projects/${savedId}`);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The submission could not be completed.");
+      setError(caught instanceof Error ? caught.message : "Could not save draft.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!canSubmit) return;
+    setError(null);
+    setBusy("submitting");
+    try {
+      const savedId = await persistDraft();
+      if (!savedId) return;
+      await submitProductionRequest(savedId);
+      router.push(`/projects/${savedId}`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not submit project.");
+    } finally {
       setBusy(null);
     }
   };
 
   const removeExisting = async (file: ProjectFile) => {
-    if (!user || !draftProject || busy) return;
+    if (busy || !user || !draftProject) return;
     try {
       await deleteProjectFile(user.id, draftProject, file);
-      setExistingFiles((prev) => prev.filter((item) => item.id !== file.id));
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not remove file.");
+      setExistingFiles((prev) => prev.filter((f) => f.id !== file.id));
+    } catch {
+      setError("Could not remove file.");
     }
   };
 
-  const busyLabel =
-    busy === "saving"
-      ? "Saving project…"
-      : busy === "uploading"
-        ? "Uploading architectural PDFs…"
-        : busy === "submitting"
-          ? "Submitting for review…"
-          : "Submit for Review";
-
   return (
-    <div className="mx-auto max-w-[780px]">
-      <Link href="/projects" className="font-body text-[10px] uppercase tracking-[0.16em] text-[#8a8374] transition-colors hover:text-[#1f5e44]">
-        ← Projects
-      </Link>
-
-      <h1 className="mt-5 font-accent text-[42px] leading-none tracking-[-0.02em] text-[#171713] sm:text-[50px]">
-        Submit architectural package.
-      </h1>
-      <p className="mt-3 max-w-[580px] font-body text-[12.5px] leading-6 text-[#716b5d]">
-        Upload your floor plans, elevations, sections or CAD-exported PDFs. Our operations team
-        reviews every package manually before reconstruction begins.
-      </p>
-
-      {draftProject?.ops?.workflowState &&
-        ["CHANGES_REQUESTED", "REJECTED", "QA_FAILED"].includes(draftProject.ops.workflowState) && (
-          <div className="mt-5 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3.5">
-            <p className="font-body text-[11.5px] font-semibold text-red-900">
-              Operations feedback
-            </p>
-            <p className="mt-1 font-body text-[12px] text-red-800">
-              {draftProject.ops.rejectionReason || "Please update your architectural package and re-submit."}
-            </p>
-          </div>
-        )}
-
-      <form onSubmit={onSubmit} className="mt-8 rounded-[16px] border border-black/[0.08] bg-white px-6 py-7 shadow-sm sm:px-8">
+    <form
+      onSubmit={handleSubmit}
+      className="flex min-h-[calc(100svh-8rem)] w-full flex-1 flex-col justify-between gap-6"
+    >
+      {/* Top Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <label htmlFor="submission-name" className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-            Project name
-          </label>
-          <input
-            id="submission-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="The Grove"
-            className="mt-2 h-11 w-full rounded-[8px] border border-black/[0.1] bg-white px-3 font-body text-[13px] text-[#171713] outline-none transition-colors placeholder:text-neutral-400 focus:border-[#1f5e44]"
-          />
-        </div>
-
-        <div className="mt-5">
-          <label htmlFor="submission-type" className="font-body text-[9px] uppercase tracking-[0.16em] text-[#8a8374]">
-            Property type
-          </label>
-          <select
-            id="submission-type"
-            value={type}
-            onChange={(event) => setType(event.target.value as (typeof PROJECT_TYPES)[number])}
-            className="mt-2 h-11 w-full rounded-[7px] border border-black/[0.08] bg-white px-3 font-body text-[13px] text-[#171713] outline-none transition-colors focus:border-[#1f5e44]"
-          >
-            {PROJECT_TYPES.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="submission-width" className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-              Plan width (m, optional)
-            </label>
-            <input
-              id="submission-width"
-              type="number"
-              inputMode="decimal"
-              min={2}
-              max={100}
-              step="0.01"
-              value={width}
-              onChange={(event) => setWidth(event.target.value)}
-              placeholder="12.0"
-              className="mt-2 h-11 w-full rounded-[7px] border border-black/[0.08] bg-white px-3 font-body text-[13px] text-[#171713] outline-none transition-colors placeholder:text-neutral-400 focus:border-[#1f5e44]"
-            />
-          </div>
-          <div>
-            <label htmlFor="submission-length" className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-              Plan length (m, optional)
-            </label>
-            <input
-              id="submission-length"
-              type="number"
-              inputMode="decimal"
-              min={2}
-              max={100}
-              step="0.01"
-              value={length}
-              onChange={(event) => setLength(event.target.value)}
-              placeholder="9.0"
-              className="mt-2 h-11 w-full rounded-[7px] border border-black/[0.08] bg-white px-3 font-body text-[13px] text-[#171713] outline-none transition-colors placeholder:text-neutral-400 focus:border-[#1f5e44]"
-            />
-          </div>
-        </div>
-        <p className="mt-2 font-body text-[10.5px] leading-5 text-neutral-500">
-          Optional if dimensions are printed inside your PDFs. Our team verifies scale prior to reconstruction.
-        </p>
-
-        <div className="mt-5">
-          <label htmlFor="submission-style" className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-            Furnishing style
-          </label>
-          <select
-            id="submission-style"
-            value={style}
-            onChange={(event) => setStyle(event.target.value as FurnishingStyle)}
-            className="mt-2 h-11 w-full rounded-[7px] border border-black/[0.08] bg-white px-3 font-body text-[13px] text-[#171713] outline-none transition-colors focus:border-[#1f5e44]"
-          >
-            {FURNISHING_STYLES.map((option) => (
-              <option key={option} value={option}>
-                {FURNISHING_STYLE_LABELS[option]}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mt-5">
-          <p className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-            Architectural PDFs &amp; Drawings (multi-file supported)
+          <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#5e6b62]">
+            New Project
           </p>
-
-          <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-[10px] border border-dashed border-neutral-300 bg-neutral-50 px-5 py-7 text-center transition-colors hover:border-[#1f5e44]">
-            <span className="font-body text-[12px] font-medium text-neutral-800">
-              Add architectural PDFs, floor plans, elevations or sections
-            </span>
-            <span className="mt-1 font-body text-[10px] text-neutral-500">
-              PDF, PNG or JPG · up to 25 MB per file · select one or multiple files
-            </span>
-            <span className="mt-3 rounded-[6px] border border-black/[0.1] bg-white px-3 py-1.5 font-body text-[9px] uppercase tracking-[0.12em] text-neutral-800">
-              Browse files
-            </span>
-            <input
-              type="file"
-              multiple
-              accept={ACCEPTED}
-              className="sr-only"
-              onChange={(event) => {
-                addFiles(event.target.files);
-                event.target.value = "";
-              }}
-            />
-          </label>
-
-          {existingFiles.length > 0 && (
-            <div className="mt-3 space-y-2">
-              {existingFiles.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-[8px] border border-black/[0.08] bg-[#f7f7f7] px-3 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-body text-[12px] text-[#171713]">{item.name}</p>
-                    <p className="font-body text-[10px] text-neutral-500">
-                      {FILE_CATEGORY_LABELS[item.category]} · {formatBytes(item.size)} · Uploaded
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void removeExisting(item)}
-                    className="font-body text-[10px] text-red-700 hover:underline"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {queuedDocs.length > 0 && (
-            <div className="mt-3 space-y-2">
-              {queuedDocs.map((doc) => (
-                <div
-                  key={doc.localId}
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-[8px] border px-3 py-2.5 ${
-                    doc.errors.length > 0
-                      ? "border-red-200 bg-red-50/70"
-                      : "border-black/[0.08] bg-white"
-                  }`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-body text-[12px] font-medium text-[#171713]">
-                      {doc.file.name}
-                    </p>
-                    <p className="font-body text-[10px] text-neutral-500">
-                      {formatBytes(doc.file.size)} · {doc.checking ? "Checking…" : "Ready to upload"}
-                    </p>
-                    {doc.errors[0] && (
-                      <p className="mt-1 font-body text-[10.5px] text-red-700">{doc.errors[0]}</p>
-                    )}
-                  </div>
-                  <select
-                    value={doc.category}
-                    aria-label={`Category for ${doc.file.name}`}
-                    onChange={(event) => {
-                      const nextCat = event.target.value as FileCategory;
-                      setQueuedDocs((prev) =>
-                        prev.map((item) =>
-                          item.localId === doc.localId ? { ...item, category: nextCat } : item,
-                        ),
-                      );
-                    }}
-                    className="h-8 rounded-[6px] border border-black/[0.1] bg-white px-2 font-body text-[11px] text-[#171713]"
-                  >
-                    {UPLOAD_DOC_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {FILE_CATEGORY_LABELS[cat]}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setQueuedDocs((prev) => prev.filter((item) => item.localId !== doc.localId))
-                    }
-                    className="font-body text-[10px] text-neutral-600 hover:text-red-700"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          <h1 className="mt-1 font-cormorant text-[34px] font-semibold leading-[1.06] tracking-[-0.02em] text-[#142019] sm:text-[42px]">
+            Submit a floor plan.
+          </h1>
+          <p className="mt-1.5 font-body text-[13px] text-[#5c665f]">
+            Provide your project name, dimensions, and floor plan to start 3D reconstruction.
+          </p>
         </div>
 
-        <div className="mt-6 rounded-[12px] border border-black/[0.06] bg-neutral-50 px-4 py-3.5">
-          <p className="font-body text-[9px] uppercase tracking-[0.16em] text-neutral-500">
-            Submission Checklist
-          </p>
-          <ul className="mt-2.5 space-y-1.5">
-            {requirements.map((item) => (
-              <li key={item.label} className="flex items-start gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className={`mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full ${
-                    item.passed ? "bg-[#1f5e44]" : "bg-[#a13328]"
-                  }`}
-                />
-                <span
-                  className={`font-body text-[11px] leading-5 ${
-                    item.passed ? "text-neutral-700" : "text-[#a13328]"
-                  }`}
-                >
-                  <span className="font-medium">{item.label}</span>
-                  {item.passed ? "" : ` — ${item.hint}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {error && (
-          <p role="alert" className="mt-5 rounded-[8px] border border-red-200 bg-red-50 px-3.5 py-2.5 font-body text-[11.5px] leading-5 text-red-800">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={busy !== null}
-          className="mt-6 inline-flex w-full items-center justify-center rounded-[10px] bg-[#1f5e44] px-5 py-3 font-body text-[12px] font-medium text-white transition-colors hover:bg-[#174d37] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        <Link
+          href="/projects"
+          className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 py-2 font-body text-[12px] font-medium text-[#142019] hover:bg-[#f4f2ea]"
         >
-          {busyLabel}
-        </button>
+          ← Back to projects
+        </Link>
+      </div>
 
-        <p className="mt-4 font-body text-[10.5px] leading-5 text-[#8a8374]">
-          Creston Operations inspects every package manually before reconstruction begins.
-        </p>
-      </form>
-    </div>
+      {error && (
+        <div
+          role="alert"
+          className="rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 font-body text-[12.5px] text-red-800"
+        >
+          {error}
+        </div>
+      )}
+
+      {/* Full-screen 2-Column Workspace */}
+      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Essential Details */}
+        <div className="flex flex-col justify-between rounded-[18px] border border-black/[0.06] bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] lg:col-span-5">
+          <div className="space-y-6">
+            <div>
+              <label htmlFor="project-name" className="block font-body text-[12px] font-semibold text-[#142019]">
+                Project name <span className="text-red-600">*</span>
+              </label>
+              <input
+                id="project-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Oakridge Villa — Ground Floor"
+                className="mt-2 h-11 w-full rounded-[10px] border border-black/15 bg-[#faf9f5] px-3.5 font-body text-[13.5px] text-[#142019] outline-none transition-colors focus:border-[#194732] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <p className="font-body text-[12px] font-semibold text-[#142019]">
+                Overall plan dimensions (meters)
+              </p>
+              <p className="mt-0.5 font-body text-[11.5px] text-[#7a847d]">
+                Used to calibrate real-world scale (2–100 m).
+              </p>
+              <div className="mt-2.5 grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="plan-width" className="block font-body text-[11px] text-[#5c665f]">
+                    Width (m)
+                  </label>
+                  <input
+                    id="plan-width"
+                    type="number"
+                    step="0.01"
+                    min="2"
+                    max="100"
+                    value={width}
+                    onChange={(e) => setWidth(e.target.value)}
+                    placeholder="12.50"
+                    className="mt-1 h-11 w-full rounded-[10px] border border-black/15 bg-[#faf9f5] px-3.5 font-body text-[13.5px] text-[#142019] outline-none transition-colors focus:border-[#194732] focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="plan-length" className="block font-body text-[11px] text-[#5c665f]">
+                    Length (m)
+                  </label>
+                  <input
+                    id="plan-length"
+                    type="number"
+                    step="0.01"
+                    min="2"
+                    max="100"
+                    value={length}
+                    onChange={(e) => setLength(e.target.value)}
+                    placeholder="18.00"
+                    className="mt-1 h-11 w-full rounded-[10px] border border-black/15 bg-[#faf9f5] px-3.5 font-body text-[13.5px] text-[#142019] outline-none transition-colors focus:border-[#194732] focus:bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="project-remarks" className="block font-body text-[12px] font-semibold text-[#142019]">
+                Remarks <span className="font-normal text-[#7a847d]">(optional)</span>
+              </label>
+              <textarea
+                id="project-remarks"
+                rows={4}
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
+                placeholder="Any notes, ceiling height details, or instructions for our team..."
+                className="mt-2 w-full resize-none rounded-[10px] border border-black/15 bg-[#faf9f5] p-3.5 font-body text-[13px] text-[#142019] outline-none transition-colors focus:border-[#194732] focus:bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="mt-8 border-t border-black/[0.06] pt-4 font-body text-[11.5px] text-[#7a847d]">
+            Accepted formats: PDF, PNG, JPG, WebP.
+          </div>
+        </div>
+
+        {/* Right: Floor Plan Dropzone */}
+        <div className="flex flex-col justify-between rounded-[18px] border border-black/[0.06] bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] lg:col-span-7">
+          <div className="flex flex-1 flex-col">
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                addFiles(e.dataTransfer.files);
+              }}
+              className={`flex flex-1 cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed p-8 text-center transition-colors ${
+                dragOver
+                  ? "border-[#194732] bg-[#eef5f1]"
+                  : "border-black/15 bg-[#faf9f5] hover:border-[#194732]/50"
+              }`}
+            >
+              <input
+                type="file"
+                accept={ACCEPTED}
+                multiple
+                className="sr-only"
+                onChange={(e) => addFiles(e.target.files)}
+              />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#e6efe9] text-[#194732]">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <p className="mt-4 font-body text-[15px] font-semibold text-[#142019]">
+                Drop your floor plan here, or click to browse
+              </p>
+              <p className="mt-1 font-body text-[12px] text-[#5c665f]">
+                PDF, PNG, JPG or WebP — one file per storey
+              </p>
+            </label>
+
+            {(existingFiles.length > 0 || queuedDocs.length > 0) && (
+              <ul className="mt-4 space-y-2">
+                {existingFiles.map((file) => (
+                  <li
+                    key={file.id}
+                    className="flex items-center justify-between rounded-[10px] border border-black/[0.06] bg-[#faf9f5] px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-body text-[12.5px] font-medium text-[#142019]">{file.name}</p>
+                      <p className="font-body text-[11px] text-[#5c665f]">{formatBytes(file.size)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void removeExisting(file)}
+                      className="font-body text-[11.5px] font-medium text-red-700 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+                {queuedDocs.map((doc) => (
+                  <li
+                    key={doc.localId}
+                    className="flex items-center justify-between rounded-[10px] border border-black/[0.06] bg-[#faf9f5] px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-body text-[12.5px] font-medium text-[#142019]">{doc.file.name}</p>
+                      <p className="font-body text-[11px] text-[#5c665f]">
+                        {doc.checking
+                          ? "Checking file…"
+                          : doc.errors.length > 0
+                            ? doc.errors[0]
+                            : `${formatBytes(doc.file.size)} · Ready`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setQueuedDocs((prev) => prev.filter((d) => d.localId !== doc.localId))}
+                      className="font-body text-[11.5px] font-medium text-red-700 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-black/[0.06] pt-5">
+            <button
+              type="button"
+              disabled={busy !== null || !name.trim()}
+              onClick={() => void handleSaveDraft()}
+              className="rounded-[10px] border border-black/15 bg-white px-4 py-2.5 font-body text-[12.5px] font-medium text-[#142019] transition-colors hover:bg-[#f4f2ea] disabled:opacity-50"
+            >
+              {busy === "saving" ? "Saving…" : "Save draft"}
+            </button>
+            <button
+              type="submit"
+              disabled={!canSubmit}
+              className="rounded-[10px] bg-[#194732] px-5 py-2.5 font-body text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#133827] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy === "submitting" ? "Submitting…" : "Submit for 3D build"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
   );
 }

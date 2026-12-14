@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: realestai-engine
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./floor_plan_reconstruction/Dockerfile
+    dockerContext: ./floor_plan_reconstruction
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Replace this with the exact Vercel production URL once it exists.
+      - key: FRONTEND_URLS
+        value: http://localhost:3000,http://127.0.0.1:3000
+      # Allows the Vercel production and preview origins during the first
+      # deployment. Tighten this once the project domain is known.
+      - key: FRONTEND_URL_REGEX
+        value: 'https://[a-z0-9-]+\.vercel\.app'
+      # Free instances have an ephemeral filesystem. Jobs and generated tours
+      # survive normal requests but are lost when the instance restarts or
+      # spins down. Attach a persistent disk and change this path on a paid
+      # plan if durable shared tours are required.
+      - key: REALESTAI_DATA_DIR
+        value: /tmp/realestai-data
+      - key: REPAIR_MAX_ATTEMPTS
+        value: "3"
+      - key: REPAIR_TIME_BUDGET_S
+        value: "120"

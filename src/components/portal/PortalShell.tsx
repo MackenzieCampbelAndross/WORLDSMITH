@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { useAuth } from "@/components/auth-provider";
 
 type NavIconName =
@@ -24,7 +25,6 @@ type NavItem = {
 const NAV_PRIMARY: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: "home", exact: true },
   { href: "/projects", label: "Projects", icon: "projects" },
-  { href: "/deliverables", label: "Deliverables", icon: "deliverables" },
 ];
 
 const NAV_BOTTOM: NavItem[] = [
@@ -439,7 +439,15 @@ export const PortalShell = ({ children }: { children: React.ReactNode }) => {
         </header>
 
         <main className="flex min-h-0 flex-1 flex-col px-4 pb-8 pt-1 sm:px-6 sm:pt-2 lg:px-8">
-          {children}
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="flex min-w-0 flex-1 flex-col"
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
 

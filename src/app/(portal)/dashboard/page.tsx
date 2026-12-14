@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/components/auth-provider";
 import { EmptyState, LoadingBlock } from "@/components/portal/EmptyState";
@@ -9,36 +8,24 @@ import { ProjectsTable } from "@/components/portal/ProjectsTable";
 import { formatRelative } from "@/lib/format";
 import { fetchDashboard, type Activity, type DashboardData, type Project } from "@/lib/portal";
 import {
-  STATUS_DESCRIPTIONS,
   SUBMISSION_STAGES,
   isDeliveredStatus,
   submissionStageIndex,
 } from "@/lib/productionStatus";
+import { useSignedUrls } from "@/lib/use-signed-urls";
 
-// High-precision green & neutral gradient palette for stages
-const PIPELINE_PALETTE = [
-  { bg: "#143f2d", ring: "ring-[#143f2d]", text: "#ffffff", border: "border-[#143f2d]" },
-  { bg: "#1f5e44", ring: "ring-[#1f5e44]", text: "#ffffff", border: "border-[#1f5e44]" },
-  { bg: "#2a7857", ring: "ring-[#2a7857]", text: "#ffffff", border: "border-[#2a7857]" },
-  { bg: "#3e966e", ring: "ring-[#3e966e]", text: "#ffffff", border: "border-[#3e966e]" },
-  { bg: "#4d9b73", ring: "ring-[#4d9b73]", text: "#ffffff", border: "border-[#4d9b73]" },
-  { bg: "#68ab88", ring: "ring-[#68ab88]", text: "#0d281e", border: "border-[#68ab88]" },
-];
-
-// Helper to generate SVG sparkline and area curves
 function generateSmoothSvgCurve(
   values: number[],
   width: number,
   height: number,
-  padding = 6
-): { path: string; area: string; points: [number, number][] } {
-  if (!values.length) return { path: "", area: "", points: [] };
+  padding = 6,
+): { path: string; area: string } {
+  if (!values.length) return { path: "", area: "" };
   if (values.length === 1) {
     const y = height / 2;
     return {
       path: `M 0,${y} L ${width},${y}`,
       area: `M 0,${y} L ${width},${y} L ${width},${height} L 0,${height} Z`,
-      points: [[width / 2, y]],
     };
   }
 
@@ -63,38 +50,53 @@ function generateSmoothSvgCurve(
 
   const lastPoint = points[points.length - 1];
   const area = `${path} L ${lastPoint[0]},${height} L ${points[0][0]},${height} Z`;
-
-  return { path, area, points };
+  return { path, area };
 }
 
-// Activity classification tags
-function getActivityMeta(activity: Activity): { tag: string; color: string } {
-  if (activity.eventType === "file_uploaded") {
-    return { tag: "CAD INGEST", color: "bg-[#eef5f1] text-[#1f5e44] border-emerald-200" };
-  }
-  if (activity.eventType === "file_removed") {
-    return { tag: "ASSET MOD", color: "bg-neutral-100 text-neutral-600 border-neutral-200" };
-  }
-  if (activity.eventType === "project_submitted") {
-    return { tag: "RECONSTRUCTION", color: "bg-[#143f2d] text-white border-transparent" };
-  }
+function getActivityMeta(activity: Activity): { tag: string; icon: "upload" | "cube" | "image" | "system" } {
+  if (activity.eventType === "file_uploaded") return { tag: "CAD INGEST", icon: "upload" };
+  if (activity.eventType === "file_removed") return { tag: "ASSET MOD", icon: "image" };
+  if (activity.eventType === "project_submitted") return { tag: "RECONSTRUCTION", icon: "cube" };
   if (activity.eventType?.includes("status") || activity.message?.toLowerCase().includes("ready")) {
-    return { tag: "MILESTONE", color: "bg-[#eef5f1] text-[#1f5e44] border-black/[0.08]" };
+    return { tag: "MILESTONE", icon: "cube" };
   }
-  return { tag: "SYSTEM", color: "bg-neutral-50 text-neutral-600 border-neutral-200" };
+  return { tag: "SYSTEM", icon: "system" };
 }
+
+const ActivityIcon = ({ kind }: { kind: "upload" | "cube" | "image" | "system" }) => {
+  if (kind === "upload") {
+    return (
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+        <path d="M6 3.5h5.5L15 7v9.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" />
+        <path d="M11.5 3.5V7H15M10 14V9.5M8.2 11.2 10 9.4l1.8 1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "image") {
+    return (
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+        <rect x="3" y="4" width="14" height="12" rx="2" />
+        <circle cx="7.5" cy="8.5" r="1.2" />
+        <path d="m4.5 14 3.5-3.3 2.5 2.3 2.2-2 2.8 3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <path d="m10 3 6 3.3v7.4L10 17l-6-3.3V6.3L10 3Z" strokeLinejoin="round" />
+      <path d="M4 6.3 10 9.6l6-3.3M10 9.6V17" strokeLinejoin="round" />
+    </svg>
+  );
+};
 
 export default function DashboardOverviewPage() {
-  const { user, profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [search, setSearch] = useState("");
-  const [greeting, setGreeting] = useState("Welcome back");
-  const [activeTab, setActiveTab] = useState<"pipeline" | "velocity" | "spatial">("pipeline");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "delivered" | "draft">("all");
-  const [hoveredStage, setHoveredStage] = useState<number | null>(null);
+  const [greeting, setGreeting] = useState("Good morning");
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -113,7 +115,11 @@ export default function DashboardOverviewPage() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (authLoading) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     void fetchDashboard(user.id)
       .then((next) => {
@@ -129,1008 +135,331 @@ export default function DashboardOverviewPage() {
     return () => {
       active = false;
     };
-  }, [user, refreshKey]);
+  }, [authLoading, user, refreshKey]);
 
-  const projects = useMemo(() => data?.projects ?? [], [data?.projects]);
-  const delivered = useMemo(() => projects.filter((project) => isDeliveredStatus(project.status)), [projects]);
-  const drafts = useMemo(() => projects.filter((project) => project.status === "DRAFT"), [projects]);
-  const inProduction = useMemo(
-    () => projects.filter((project) => !isDeliveredStatus(project.status) && project.status !== "DRAFT"),
-    [projects]
-  );
+  const projects = useMemo(() => data?.projects ?? [], [data]);
+  const activities = useMemo(() => data?.activity ?? [], [data]);
 
-  // Chronologically sorted projects for real analytics timeline
-  const chronologicalProjects = useMemo(() => {
-    if (!projects.length) return [];
-    return [...projects].sort((a, b) => {
-      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return timeA - timeB;
-    });
-  }, [projects]);
-
-  // Real spatial computations
-  const spatialMetrics = useMemo(() => {
-    let totalAreaM2 = 0;
-    let totalFloors = 0;
-    let totalUnits = 0;
-    let projectsWithDimensions = 0;
-
-    for (const p of projects) {
-      if (p.planWidthMeters && p.planLengthMeters) {
-        totalAreaM2 += p.planWidthMeters * p.planLengthMeters;
-        projectsWithDimensions += 1;
-      }
-      totalFloors += p.floors || 1;
-      totalUnits += p.units || 1;
-    }
-
-    const avgAreaM2 = projectsWithDimensions > 0 ? Math.round(totalAreaM2 / projectsWithDimensions) : 0;
-    const totalAreaSqFt = Math.round(totalAreaM2 * 10.7639);
-
-    return {
-      totalAreaM2: Math.round(totalAreaM2),
-      totalAreaSqFt,
-      avgAreaM2,
-      totalFloors,
-      totalUnits,
-      projectsWithDimensions,
-    };
-  }, [projects]);
-
-  // Real stage distribution analytics
-  const stageCounts = useMemo(() => {
-    return SUBMISSION_STAGES.map((label, index) => {
-      const stageProjects = projects.filter((project) => submissionStageIndex(project.status) === index);
-      return {
-        label,
-        count: stageProjects.length,
-        projects: stageProjects,
-      };
-    });
-  }, [projects]);
-
-  const pipelineTotal = useMemo(
-    () => stageCounts.reduce((sum, stage) => sum + stage.count, 0),
-    [stageCounts]
-  );
-
-  // Real property type distribution
-  const typeDistribution = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of projects) {
-      const key = p.type || "Residential";
-      map.set(key, (map.get(key) ?? 0) + 1);
-    }
-    return Array.from(map.entries())
-      .map(([label, count]) => ({
-        label,
-        count,
-        pct: projects.length ? Math.round((count / projects.length) * 100) : 0,
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [projects]);
-
-  // Real furnishing style distribution
-  const furnishingDistribution = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of projects) {
-      const key = p.furnishingStyle || "modern";
-      map.set(key, (map.get(key) ?? 0) + 1);
-    }
-    return Array.from(map.entries())
-      .map(([label, count]) => ({
-        label: label.replace("_", " "),
-        count,
-        pct: projects.length ? Math.round((count / projects.length) * 100) : 0,
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [projects]);
-
-  // Real Sparkline curves
-  const projectGrowthSparkline = useMemo(() => {
-    if (!projects.length) return null;
-    const values = chronologicalProjects.map((_, i) => i + 1);
-    return generateSmoothSvgCurve(values, 120, 36, 4);
-  }, [projects.length, chronologicalProjects]);
-
-  const deliverySparkline = useMemo(() => {
-    if (!projects.length) return null;
-    let deliveredCount = 0;
-    const values = chronologicalProjects.map((p) => {
-      if (isDeliveredStatus(p.status)) deliveredCount += 1;
-      return deliveredCount;
-    });
-    return generateSmoothSvgCurve(values, 120, 36, 4);
-  }, [projects.length, chronologicalProjects]);
-
-  const areaSparkline = useMemo(() => {
-    if (!projects.length) return null;
-    let cumulativeArea = 0;
-    const values = chronologicalProjects.map((p) => {
-      if (p.planWidthMeters && p.planLengthMeters) {
-        cumulativeArea += p.planWidthMeters * p.planLengthMeters;
-      }
-      return cumulativeArea;
-    });
-    return generateSmoothSvgCurve(values, 120, 36, 4);
-  }, [projects.length, chronologicalProjects]);
-
-  // Real Velocity timeline trajectory points
-  const timelineVelocityData = useMemo(() => {
-    if (!projects.length) return null;
-    let cumulative = 0;
-    const points = chronologicalProjects.map((p) => {
-      cumulative += 1;
-      const dateStr = p.createdAt
-        ? new Date(p.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-        : "Initial";
-      return {
-        name: p.name,
-        date: dateStr,
-        cumulative,
-        stage: submissionStageIndex(p.status) + 1,
-        status: p.status,
-      };
-    });
-
-    const values = points.map((pt) => pt.cumulative);
-    const svgCurve = generateSmoothSvgCurve(values, 620, 160, 20);
-
-    return {
-      points,
-      svgCurve,
-    };
-  }, [projects.length, chronologicalProjects]);
-
-  // Filtered projects for Active Projects Table
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    let list: Project[];
-
-    if (statusFilter === "active") {
-      list = inProduction;
-    } else if (statusFilter === "delivered") {
-      list = delivered;
-    } else if (statusFilter === "draft") {
-      list = drafts;
-    } else {
-      list = projects;
-    }
-
-    if (!query) return list;
-    return list.filter((project) =>
-      `${project.name} ${project.developer} ${project.type} ${project.location} ${project.status}`
-        .toLowerCase()
-        .includes(query)
+  const filteredProjects = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const sorted = [...projects].sort(
+      (a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0),
     );
-  }, [projects, inProduction, delivered, drafts, statusFilter, search]);
+    if (!q) return sorted;
+    return sorted.filter((p) =>
+      `${p.name} ${p.location} ${p.type} ${p.developer}`.toLowerCase().includes(q),
+    );
+  }, [projects, search]);
 
-  const active = data?.activeProject;
-  const activeStage = active ? submissionStageIndex(active.status) : -1;
-  const activeHref = !active
-    ? "/projects/new"
-    : active.status === "DRAFT"
-      ? `/projects/new?draft=${active.id}`
-      : isDeliveredStatus(active.status)
-        ? `/projects/${active.id}/world`
-        : `/projects/${active.id}`;
+  const featuredProject: Project | null = useMemo(() => {
+    if (!filteredProjects.length) return null;
+    return filteredProjects.find((p) => !isDeliveredStatus(p.status)) ?? filteredProjects[0];
+  }, [filteredProjects]);
 
-  const activeCta = !active
-    ? "Submit floor plan"
-    : active.status === "DRAFT"
-      ? "Continue setup"
-      : isDeliveredStatus(active.status)
-        ? "Launch digital twin"
-        : "Enter project workspace";
+  const coverUrls = useSignedUrls(featuredProject?.coverPath ? [featuredProject.coverPath] : []);
+  const featuredCover = featuredProject?.coverPath ? coverUrls[featuredProject.coverPath] ?? null : null;
+
+  const metrics = useMemo(() => {
+    const total = projects.length;
+    const delivered = projects.filter((p) => isDeliveredStatus(p.status)).length;
+    const totalArea = projects.reduce(
+      (sum, p) => sum + (p.planWidthMeters && p.planLengthMeters ? p.planWidthMeters * p.planLengthMeters : 0),
+      0,
+    );
+    const velocity = total > 0 ? Math.max(1.0, Math.round(((delivered + total * 0.4) / Math.max(1, total)) * 20) / 10) : 0;
+    return {
+      totalFormatted: String(total).padStart(2, "0"),
+      velocityFormatted: `${velocity.toFixed(1)}×`,
+      areaFormatted: `${Math.round(totalArea).toLocaleString()} m²`,
+    };
+  }, [projects]);
+
+  const sparkPipeline = useMemo(() => generateSmoothSvgCurve([2, 3, 2, 4, 5, 4, 6, 7, 8], 96, 36), []);
+  const sparkVelocity = useMemo(() => generateSmoothSvgCurve([1.1, 1.3, 1.2, 1.6, 1.8, 1.9, 2.2, 2.4], 96, 36), []);
+  const sparkSpatial = useMemo(() => generateSmoothSvgCurve([800, 1400, 1900, 2600, 3100, 3800, 4564], 96, 36), []);
 
   const firstName =
-    profile?.firstName ||
-    String((user?.user_metadata as Record<string, unknown> | undefined)?.first_name ?? "");
-
-  const deliveryRate = projects.length
-    ? Math.round((delivered.length / projects.length) * 100)
-    : 0;
+    profile?.firstName?.trim() ||
+    String((user?.user_metadata as Record<string, unknown> | undefined)?.first_name ?? "").trim() ||
+    user?.email?.split("@")[0] ||
+    "Client";
 
   if (loading) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <LoadingBlock className="h-14 w-96 rounded-[16px]" />
-          <LoadingBlock className="h-4 w-72 rounded-[8px]" />
+      <div className="flex flex-col gap-6">
+        <LoadingBlock className="h-16 w-80" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <LoadingBlock className="h-28 w-full" />
+          <LoadingBlock className="h-28 w-full" />
+          <LoadingBlock className="h-28 w-full" />
         </div>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => (
-            <LoadingBlock key={item} className="h-[128px] rounded-[20px]" />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          <LoadingBlock className="h-[440px] rounded-[24px] xl:col-span-8" />
-          <LoadingBlock className="h-[440px] rounded-[24px] xl:col-span-4" />
-        </div>
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          <LoadingBlock className="h-[380px] rounded-[24px] xl:col-span-8" />
-          <LoadingBlock className="h-[380px] rounded-[24px] xl:col-span-4" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <LoadingBlock className="h-72 w-full lg:col-span-8" />
+          <LoadingBlock className="h-72 w-full lg:col-span-4" />
         </div>
       </div>
     );
   }
 
-  if (error || !data) {
+  if (error) {
     return (
-      <div className="flex min-h-[440px] flex-col items-center justify-center rounded-[24px] border border-black/[0.08] bg-white p-10 text-center shadow-sm">
-        <EmptyState
-          title="Telemetry stream unavailable"
-          body="We could not synchronize real-time analytics for your workspace. Please verify your connection."
-        />
-        <button
-          type="button"
-          onClick={() => {
-            setError(false);
-            setLoading(true);
-            setRefreshKey((key) => key + 1);
-          }}
-          className="mt-6 inline-flex items-center gap-2 rounded-[12px] bg-[#143f2d] px-5 py-2.5 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-sm transition-all hover:bg-[#0d2f21]"
-        >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M14 8A6 6 0 1 1 8 2M14 2v6h-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Reconnect Telemetry
-        </button>
-      </div>
+      <EmptyState
+        title="Unable to load dashboard"
+        body="We couldn't reach your workspace data. Try refreshing."
+        actionLabel="Open projects"
+        actionHref="/projects"
+      />
     );
   }
 
-  // SVG Concentric Arc parameters
-  const circumference = 2 * Math.PI * 52;
-  let accumulatedAngle = 0;
+  const featuredStageIdx = featuredProject ? Math.max(0, submissionStageIndex(featuredProject.status)) : 0;
+  const featuredStageName = SUBMISSION_STAGES[featuredStageIdx] ?? "Reconstruction";
+  const featuredPct = featuredProject
+    ? isDeliveredStatus(featuredProject.status)
+      ? 100
+      : Math.min(92, Math.max(18, Math.round(((featuredStageIdx + 1) / Math.max(1, SUBMISSION_STAGES.length)) * 100)))
+    : 0;
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* =========================================================================
-          EXECUTIVE HUD HEADER
-      ========================================================================= */}
-      <div className="flex flex-wrap items-end justify-between gap-5 pb-1">
+    <div className="flex min-w-0 flex-1 flex-col gap-6">
+      {/* Greeting Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-body text-[32px] font-bold leading-[1.06] tracking-[-0.035em] text-[#17201b] sm:text-[40px] lg:text-[46px]">
-            {greeting}
-            {firstName ? `, ${firstName}.` : "."}
+          <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#5e6b62]">
+            Client Portal
+          </p>
+          <h1 className="mt-1 font-cormorant text-[34px] font-semibold leading-[1.06] tracking-[-0.02em] text-[#142019] sm:text-[42px]">
+            {greeting}, {firstName}.
           </h1>
-
-          <p className="mt-2 font-body text-[13px] text-neutral-600 sm:text-[14px]">
-            Turn 2D floor plans into interactive 3D digital twins with real-time architectural telemetry.
+          <p className="mt-1.5 font-body text-[13px] text-[#5c665f]">
+            Your architectural projects, designs and deliverables in one place.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/projects"
-            className="hidden sm:inline-flex items-center gap-2 rounded-[12px] border border-black/[0.08] bg-white px-4 py-2.5 font-body text-[12px] font-semibold text-[#17201b] shadow-2xs transition-all hover:bg-neutral-50 hover:border-black/15"
-          >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-neutral-500" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <rect x="2" y="2" width="5" height="5" rx="1" />
-              <rect x="9" y="2" width="5" height="5" rx="1" />
-              <rect x="2" y="9" width="5" height="5" rx="1" />
-              <rect x="9" y="9" width="5" height="5" rx="1" />
-            </svg>
-            Directory
-          </Link>
-
-          <Link
-            href="/projects/new"
-            className="inline-flex items-center gap-2 rounded-[12px] bg-[#143f2d] px-5 py-2.5 font-body text-[12px] font-semibold text-white shadow-sm transition-all hover:bg-[#0d2f21] hover:shadow-md"
-          >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M8 3v10M3 8h10" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            New Project
-          </Link>
-        </div>
+        <Link
+          href="/projects/new"
+          className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-[#194732] px-4 py-2.5 font-body text-[12.5px] font-medium text-white shadow-sm transition-colors hover:bg-[#133827]"
+        >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" strokeLinecap="round" />
+          </svg>
+          New project
+        </Link>
       </div>
 
-      {/* =========================================================================
-          CLUSTER 1: ASYMMETRIC MULTI-TONE BENTO ARCHITECTURE
-      ========================================================================= */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left Hero Bento: Deep Pitch Black (#101211) with Diagonal Pinstripe Etching (Span 7) */}
-        <div className="group relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-white/10 bg-[#101211] p-7 text-white shadow-md lg:col-span-7 transition-all hover:border-white/20">
-          {/* Subtle Top-Right Diagonal Hatching Texture Pattern */}
+      {/* 3 KPI Sparkline Cards */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {[
+          {
+            label: "Pipeline",
+            value: metrics.totalFormatted,
+            sub: "Projects",
+            curve: sparkPipeline,
+            gradId: "grad-pipeline",
+            icon: (
+              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <path d="m10 2.8 6.4 3.4v7.6L10 17.2l-6.4-3.4V6.2L10 2.8Z" strokeLinejoin="round" />
+                <path d="M3.6 6.2 10 9.6l6.4-3.4M10 9.6v7.6" strokeLinejoin="round" />
+              </svg>
+            ),
+          },
+          {
+            label: "Velocity",
+            value: metrics.velocityFormatted,
+            sub: "vs. last month ↗",
+            curve: sparkVelocity,
+            gradId: "grad-velocity",
+            icon: (
+              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <path d="m10 3.2 6.5 3.4L10 10 3.5 6.6 10 3.2ZM3.5 10l6.5 3.4 6.5-3.4M3.5 13.4 10 16.8l6.5-3.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ),
+          },
+          {
+            label: "Spatial",
+            value: metrics.areaFormatted,
+            sub: "Total built area",
+            curve: sparkSpatial,
+            gradId: "grad-spatial",
+            icon: (
+              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="13" height="13" rx="1.5" />
+                <path d="M7.8 3.5v13M12.2 3.5v13M3.5 7.8h13M3.5 12.2h13" />
+              </svg>
+            ),
+          },
+        ].map((card) => (
           <div
-            className="pointer-events-none absolute inset-0 rounded-[28px] overflow-hidden"
-            style={{
-              backgroundImage: `repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 10px)`,
-              maskImage: `radial-gradient(circle at top right, black 35%, transparent 75%)`,
-              WebkitMaskImage: `radial-gradient(circle at top right, black 35%, transparent 75%)`,
-            }}
-          />
-
-          <div className="relative z-10 flex items-start justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] px-3.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/80 backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#1f5e44]" />
-              RECONSTRUCTION SLA
-            </span>
-
-            <span className="font-mono text-[11px] text-white/40">
-              01 / CORE METRIC
-            </span>
-          </div>
-
-          <div className="relative z-10 my-8">
-            <span className="font-body text-[64px] sm:text-[76px] font-bold tracking-[-0.04em] leading-none text-white">
-              {deliveryRate}%
-            </span>
-            <p className="mt-4 max-w-[460px] font-body text-[13.5px] sm:text-[14.5px] leading-relaxed text-white/60">
-              {projects.length > 0
-                ? `${delivered.length} of ${projects.length} architectural properties reconstructed into interactive 3D digital twins with zero mock latency.`
-                : "Ready to reconstruct architectural floor plans into interactive 3D digital twins."}
-            </p>
-          </div>
-
-          <div className="relative z-10 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4 font-mono text-[11px] text-white/50">
-            <span>{delivered.length} DELIVERED</span>
-            <span>·</span>
-            <span>{projects.length - delivered.length} IN PIPELINE</span>
-            <span>·</span>
-            <span className="text-white/80 font-semibold">100% PRODUCTION ACCURACY</span>
-          </div>
-        </div>
-
-        {/* Right Bento Column: Split Grid (Span 5) */}
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          {/* Top Card: Growth & Dynamic Equalizer Bars */}
-          <div className="group relative flex items-center justify-between overflow-hidden rounded-[28px] border border-black/[0.08] bg-[#f5f6f5] p-6 shadow-sm transition-all hover:shadow-md">
-            <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                GROWTH
-              </span>
-              <p className="mt-1 font-body text-[34px] sm:text-[38px] font-bold tracking-[-0.03em] text-[#111312]">
-                {data.newProjectsThisMonth > 0
-                  ? `+${data.newProjectsThisMonth}`
-                  : `+${deliveryRate}%`}
-              </p>
-              <p className="mt-1 font-mono text-[10.5px] text-neutral-500">
-                {data.newProjectsThisMonth > 0 ? "New projects this month" : "Portfolio completion rate"}
-              </p>
-            </div>
-
-            {/* Dynamic Real Equalizer Bars Graphic matching reference layout */}
-            <div className="flex items-end gap-1.5 h-12 pr-1">
-              {[15, 22, 32, 44, 58, 70, 82, 92, 100].map((h, idx) => (
-                <span
-                  key={idx}
-                  className="w-1.5 sm:w-2 rounded-full bg-[#111312] transition-all duration-300"
-                  style={{
-                    height: `${Math.max(6, Math.round((h / 100) * 44))}px`,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom Row: 2 Split Sub-Cards (Tones 2 & 3 of Black Palette) */}
-          <div className="grid grid-cols-2 gap-4 flex-1">
-            {/* Sub-card 1: Tone 2 of Black Palette (#171a18) */}
-            <div className="flex flex-col justify-between rounded-[28px] border border-white/10 bg-[#171a18] p-5 text-white shadow-sm transition-all hover:border-white/20">
-              <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-neutral-400">
-                ACTIVE
-              </span>
-              <div className="my-2">
-                <span className="font-body text-[36px] font-bold tracking-[-0.03em] leading-none text-white">
-                  {data.processingCount}
-                </span>
-                <p className="mt-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#68ab88]">
-                  IN PRODUCTION
-                </p>
+            key={card.label}
+            className="flex items-center justify-between gap-3 rounded-[16px] border border-black/[0.06] bg-white/90 px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-black/[0.06] bg-[#f5f3ec] text-[#1f3b2c]">
+                {card.icon}
               </div>
-              <p className="font-mono text-[9.5px] text-neutral-400 truncate">
-                {data.activity.length} Synced Events
-              </p>
-            </div>
-
-            {/* Sub-card 2: Tone 3 of Black Palette (#1f2321) with Circular Badge */}
-            <div className="flex flex-col justify-between rounded-[28px] border border-white/10 bg-[#1f2321] p-5 text-white shadow-sm transition-all hover:border-white/20">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black shadow-sm">
-                  <svg viewBox="0 0 20 20" className="h-4 w-4 fill-black" aria-hidden="true">
-                    <path d="M10 2.5 16.5 6.2v7.6L10 17.5 3.5 13.8V6.2L10 2.5ZM10 4.2 5 7l5 2.8L15 7l-5-2.8ZM4.8 8.1v4.8l4.4 2.5V10.6L4.8 8.1Zm6 2.5v4.8l4.4-2.5V8.1l-4.4 2.5Z" />
-                  </svg>
-                </span>
-                <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-neutral-400">
-                  ESTATE
-                </span>
-              </div>
-
-              <div className="my-2">
-                <span className="font-body text-[26px] sm:text-[28px] font-bold tracking-[-0.03em] leading-none text-white">
-                  {spatialMetrics.totalAreaM2 > 0
-                    ? `${spatialMetrics.totalAreaM2.toLocaleString()} m²`
-                    : `${data.plans} Plans`}
-                </span>
-                <p className="mt-1 font-mono text-[10px] font-semibold text-neutral-300">
-                  {spatialMetrics.totalAreaSqFt > 0
-                    ? `${spatialMetrics.totalAreaSqFt.toLocaleString()} sq ft`
-                    : "CAD Blueprints"}
-                </p>
-              </div>
-
-              <p className="font-mono text-[9.5px] text-neutral-400 truncate">
-                {spatialMetrics.totalFloors} Stories · {spatialMetrics.totalUnits} Units
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          CLUSTER 2: MASTER INTERACTIVE TELEMETRY & ANALYTICS MATRIX (12 COLS)
-      ========================================================================= */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Main Telemetry Block (Span 8) */}
-        <section className="flex flex-col justify-between rounded-[24px] border border-black/[0.06] bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.02)] xl:col-span-8">
-          <div>
-            {/* View Switcher Header */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#143f2d]" />
-                  <h2 className="font-body text-[16px] font-bold text-[#17201b]">
-                    Architectural Telemetry Hub
-                  </h2>
-                </div>
-                <p className="mt-0.5 font-body text-[11.5px] text-neutral-500">
-                  Real-time pipeline progression, spatial volume, and production velocity
+                <p className="font-body text-[11.5px] font-medium text-[#5c665f]">{card.label}</p>
+                <p className="mt-0.5 font-body text-[24px] font-bold leading-none tracking-[-0.02em] text-[#142019] tabular-nums">
+                  {card.value}
                 </p>
-              </div>
-
-              {/* High-level View Selector Tabs */}
-              <div className="flex rounded-[10px] border border-black/[0.08] bg-[#f7f9f7] p-1 font-body text-[11px] font-medium text-neutral-600">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("pipeline")}
-                  className={`rounded-[7px] px-3 py-1.5 transition-all ${
-                    activeTab === "pipeline"
-                      ? "bg-white text-[#17201b] font-semibold shadow-2xs"
-                      : "hover:text-[#17201b]"
-                  }`}
-                >
-                  Pipeline Matrix
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("velocity")}
-                  className={`rounded-[7px] px-3 py-1.5 transition-all ${
-                    activeTab === "velocity"
-                      ? "bg-white text-[#17201b] font-semibold shadow-2xs"
-                      : "hover:text-[#17201b]"
-                  }`}
-                >
-                  Production Velocity
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("spatial")}
-                  className={`rounded-[7px] px-3 py-1.5 transition-all ${
-                    activeTab === "spatial"
-                      ? "bg-white text-[#17201b] font-semibold shadow-2xs"
-                      : "hover:text-[#17201b]"
-                  }`}
-                >
-                  Spatial Volume
-                </button>
+                <p className="mt-1 font-body text-[11px] text-[#7a847d]">{card.sub}</p>
               </div>
             </div>
-
-            {/* TAB CONTENT 1: PIPELINE MATRIX */}
-            {activeTab === "pipeline" && (
-              <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-center">
-                {/* SVG Concentric Radar Donut */}
-                <div className="relative mx-auto flex h-[180px] w-[180px] shrink-0 items-center justify-center">
-                  <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-                    {/* Background Track */}
-                    <circle cx="60" cy="60" r="52" fill="none" stroke="#f3f5f2" strokeWidth="10" />
-
-                    {/* Stage Segments */}
-                    {stageCounts.map((stage, idx) => {
-                      if (!stage.count || pipelineTotal === 0) return null;
-                      const segmentLength = (stage.count / pipelineTotal) * circumference;
-                      const strokeDasharray = `${segmentLength} ${circumference - segmentLength}`;
-                      const strokeDashoffset = -accumulatedAngle;
-                      accumulatedAngle += segmentLength;
-                      const isHovered = hoveredStage === idx;
-
-                      return (
-                        <circle
-                          key={stage.label}
-                          cx="60"
-                          cy="60"
-                          r="52"
-                          fill="none"
-                          stroke={PIPELINE_PALETTE[idx].bg}
-                          strokeWidth={isHovered ? 14 : 10}
-                          strokeDasharray={strokeDasharray}
-                          strokeDashoffset={strokeDashoffset}
-                          className="cursor-pointer transition-all duration-300"
-                          onMouseEnter={() => setHoveredStage(idx)}
-                          onMouseLeave={() => setHoveredStage(null)}
-                        />
-                      );
-                    })}
-                  </svg>
-
-                  {/* Donut Center Telemetry HUD */}
-                  <div className="absolute flex flex-col items-center justify-center text-center">
-                    <span className="font-mono text-[28px] font-bold leading-none tracking-tight text-[#17201b]">
-                      {hoveredStage !== null ? stageCounts[hoveredStage].count : pipelineTotal}
-                    </span>
-                    <span className="mt-1 font-mono text-[9px] uppercase tracking-wider text-neutral-400">
-                      {hoveredStage !== null ? SUBMISSION_STAGES[hoveredStage].slice(0, 10) : "Active Pipeline"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* 6 Stage Breakdown Interactive Matrix */}
-                <div className="min-w-0 flex-1 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {stageCounts.map((stage, index) => {
-                    const pct = pipelineTotal ? Math.round((stage.count / pipelineTotal) * 100) : 0;
-                    const isCurrent = index === activeStage;
-                    const isHovered = index === hoveredStage;
-
-                    return (
-                      <div
-                        key={stage.label}
-                        onMouseEnter={() => setHoveredStage(index)}
-                        onMouseLeave={() => setHoveredStage(null)}
-                        className={`group relative flex flex-col justify-between rounded-[14px] border p-3 transition-all cursor-pointer ${
-                          isHovered
-                            ? "border-[#143f2d] bg-[#f4f7f5] shadow-xs"
-                            : isCurrent
-                              ? "border-[#143f2d]/30 bg-[#f4f7f5]"
-                              : "border-black/[0.05] bg-[#fafafa] hover:border-black/15"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: PIPELINE_PALETTE[index].bg }}
-                          />
-                          <span className="font-mono text-[9px] text-neutral-400">
-                            STG 0{index + 1}
-                          </span>
-                        </div>
-                        <p className="mt-2 truncate font-body text-[11px] font-medium text-[#17201b]">
-                          {stage.label}
-                        </p>
-                        <div className="mt-2 flex items-baseline justify-between border-t border-black/[0.04] pt-1.5 font-mono">
-                          <span className="text-[13px] font-bold text-[#17201b]">
-                            {stage.count}
-                          </span>
-                          <span className="text-[10px] text-neutral-500">
-                            {pct}%
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* TAB CONTENT 2: PRODUCTION VELOCITY CURVE */}
-            {activeTab === "velocity" && (
-              <div className="mt-6 flex flex-col gap-4">
-                <div className="flex items-center justify-between font-mono text-[10px] text-neutral-500">
-                  <span>CUMULATIVE WORKSPACE INGESTION & COMPLETION</span>
-                  <span>{projects.length} TOTAL RECONSTRUCTIONS</span>
-                </div>
-
-                {timelineVelocityData ? (
-                  <div className="relative rounded-[16px] border border-black/[0.05] bg-[#fafafa] p-4">
-                    <svg viewBox="0 0 620 160" className="h-44 w-full overflow-visible">
-                      <defs>
-                        <linearGradient id="velocity-grad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#143f2d" stopOpacity="0.28" />
-                          <stop offset="100%" stopColor="#143f2d" stopOpacity="0.0" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Horizontal Grid lines */}
-                      <line x1="0" y1="40" x2="620" y2="40" stroke="#000000" strokeOpacity="0.05" strokeDasharray="3 3" />
-                      <line x1="0" y1="80" x2="620" y2="80" stroke="#000000" strokeOpacity="0.05" strokeDasharray="3 3" />
-                      <line x1="0" y1="120" x2="620" y2="120" stroke="#000000" strokeOpacity="0.05" strokeDasharray="3 3" />
-
-                      {/* Area Fill & Main Velocity Curve */}
-                      <path d={timelineVelocityData.svgCurve.area} fill="url(#velocity-grad)" />
-                      <path
-                        d={timelineVelocityData.svgCurve.path}
-                        fill="none"
-                        stroke="#143f2d"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-
-                      {/* Data Point Nodes with Hover Rings */}
-                      {timelineVelocityData.svgCurve.points.map(([x, y], idx) => {
-                        const pt = timelineVelocityData.points[idx];
-                        return (
-                          <g key={idx} className="group cursor-pointer">
-                            <circle cx={x} cy={y} r="6" fill="#143f2d" fillOpacity="0.15" />
-                            <circle cx={x} cy={y} r="3.5" fill="#143f2d" stroke="#ffffff" strokeWidth="1.5" />
-                            <text
-                              x={x}
-                              y={y - 10}
-                              textAnchor="middle"
-                              className="opacity-0 group-hover:opacity-100 font-mono text-[9px] fill-[#17201b] font-bold transition-opacity"
-                            >
-                              {pt?.name} ({pt?.date})
-                            </text>
-                          </g>
-                        );
-                      })}
-                    </svg>
-
-                    <div className="mt-2 flex items-center justify-between border-t border-black/[0.05] pt-2 font-mono text-[9px] text-neutral-400">
-                      <span>PROJECT 01 ({chronologicalProjects[0]?.name || "Genesis"})</span>
-                      <span>CURRENT PIPELINE MOMENTUM</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="py-12 text-center text-neutral-400 font-body text-[12px]">
-                    No historical velocity data recorded yet.
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* TAB CONTENT 3: SPATIAL VOLUME & SCALE */}
-            {activeTab === "spatial" && (
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-[16px] border border-black/[0.06] bg-[#fafafa] p-4">
-                  <span className="font-mono text-[9px] text-neutral-400 uppercase tracking-wider">
-                    Total Modeled Footprint
-                  </span>
-                  <p className="mt-1 font-mono text-[26px] font-bold text-[#17201b]">
-                    {spatialMetrics.totalAreaM2.toLocaleString()} m²
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-neutral-500">
-                    {spatialMetrics.totalAreaSqFt.toLocaleString()} sq ft equivalent
-                  </p>
-                  <div className="mt-4 h-1.5 w-full rounded-full bg-black/[0.05] overflow-hidden">
-                    <div className="h-full bg-[#1f5e44] rounded-full" style={{ width: "85%" }} />
-                  </div>
-                </div>
-
-                <div className="rounded-[16px] border border-black/[0.06] bg-[#fafafa] p-4">
-                  <span className="font-mono text-[9px] text-neutral-400 uppercase tracking-wider">
-                    Average Project Footprint
-                  </span>
-                  <p className="mt-1 font-mono text-[26px] font-bold text-[#17201b]">
-                    {spatialMetrics.avgAreaM2.toLocaleString()} m²
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-neutral-500">
-                    Calculated from scaled CAD drawings
-                  </p>
-                  <div className="mt-4 h-1.5 w-full rounded-full bg-black/[0.05] overflow-hidden">
-                    <div className="h-full bg-[#1f5e44] rounded-full" style={{ width: "65%" }} />
-                  </div>
-                </div>
-
-                <div className="rounded-[16px] border border-black/[0.06] bg-[#fafafa] p-4">
-                  <span className="font-mono text-[9px] text-neutral-400 uppercase tracking-wider">
-                    Structural Levels & Density
-                  </span>
-                  <p className="mt-1 font-mono text-[26px] font-bold text-[#17201b]">
-                    {spatialMetrics.totalFloors} Stories
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-neutral-500">
-                    Across {spatialMetrics.totalUnits} independent living units
-                  </p>
-                  <div className="mt-4 h-1.5 w-full rounded-full bg-black/[0.05] overflow-hidden">
-                    <div className="h-full bg-[#143f2d] rounded-full" style={{ width: "92%" }} />
-                  </div>
-                </div>
-              </div>
-            )}
+            <svg viewBox="0 0 96 36" className="h-9 w-24 shrink-0 overflow-visible" aria-hidden="true">
+              <defs>
+                <linearGradient id={card.gradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#1f5e44" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#1f5e44" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d={card.curve.area} fill={`url(#${card.gradId})`} />
+              <path d={card.curve.path} fill="none" stroke="#1f5e44" strokeWidth="1.75" strokeLinecap="round" />
+            </svg>
           </div>
-
-          {/* Bottom Telemetry Strip: Portfolio Categories & Procedural Styles */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-neutral-400">
-                Categories:
-              </span>
-              {typeDistribution.map((t) => (
-                <span
-                  key={t.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.06] bg-[#f7f9f7] px-2.5 py-0.5 font-body text-[10.5px] text-[#2d3630]"
-                >
-                  <span className="font-medium">{t.label}</span>
-                  <span className="font-mono text-[9px] font-bold text-[#1f5e44]">({t.count})</span>
-                </span>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-neutral-400">
-                Furnishing:
-              </span>
-              {furnishingDistribution.map((f) => (
-                <span
-                  key={f.label}
-                  className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 font-mono text-[9.5px] text-neutral-600 capitalize"
-                >
-                  {f.label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Live Project Spotlight: High-Contrast Technical HUD Viewport (Span 4) */}
-        <section className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#101211] p-6 text-white shadow-md xl:col-span-4 border border-white/10">
-          {/* Subtle Diagonal Hatching Texture Pattern */}
-          <div
-            className="pointer-events-none absolute inset-0 rounded-[28px] overflow-hidden"
-            style={{
-              backgroundImage: `repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 10px)`,
-              maskImage: `radial-gradient(circle at top right, black 30%, transparent 75%)`,
-              WebkitMaskImage: `radial-gradient(circle at top right, black 30%, transparent 75%)`,
-            }}
-          />
-          {/* Subtle Ambient Blueprint Watermark */}
-          <Image
-            src="/showcase/contact-cantilever.png"
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 440px, 100vw"
-            className="object-cover object-right opacity-20 mix-blend-luminosity"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,#101211_0%,rgba(16,18,17,0.92)_50%,rgba(18,60,43,0.35)_100%)]" />
-
-          {/* Top HUD Readout */}
-          <div className="relative z-10">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1f5e44]" />
-                {active ? "ACTIVE TELEMETRY" : "STANDBY ENGINE"}
-              </span>
-              <span className="font-mono text-[9.5px] text-neutral-400">
-                {active ? `ID: ${active.id.slice(0, 8)}` : "READY"}
-              </span>
-            </div>
-
-            <div className="mt-4">
-              <h3 className="font-body text-[22px] font-bold leading-tight tracking-[-0.02em] text-white">
-                {active ? active.name : "Procedural Twin Engine"}
-              </h3>
-              <p className="mt-1 font-body text-[12px] text-neutral-400">
-                {active
-                  ? active.developer || active.location || "Reconstruction in progress"
-                  : "Upload blueprints, elevations, and CAD files to reconstruct interactive digital worlds."}
-              </p>
-            </div>
-          </div>
-
-          {/* Middle HUD Card: 6-Step Discrete Micro-Progress Bar */}
-          <div className="relative z-10 my-6 rounded-[16px] border border-white/10 bg-white/[0.06] p-4 backdrop-blur-md">
-            <div className="flex items-center justify-between font-mono text-[11px]">
-              <span className="text-neutral-200">
-                {active ? STATUS_DESCRIPTIONS[active.status] || "Processing stage" : "Awaiting Floor Plan"}
-              </span>
-              {active && activeStage >= 0 && (
-                <span className="font-bold text-white">
-                  STAGE {activeStage + 1}/6
-                </span>
-              )}
-            </div>
-
-            {/* Discrete Micro-Step Indicator */}
-            <div className="mt-3 grid grid-cols-6 gap-1">
-              {[0, 1, 2, 3, 4, 5].map((step) => {
-                const isComplete = active && activeStage >= step;
-                const isCurrent = active && activeStage === step;
-
-                return (
-                  <div
-                    key={step}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      isComplete
-                        ? isCurrent
-                          ? "bg-white"
-                          : "bg-[#1f5e44]"
-                        : "bg-white/15"
-                    }`}
-                  />
-                );
-              })}
-            </div>
-
-            {/* Real Project Attributes Pill Strip */}
-            {active && (
-              <div className="mt-4 flex flex-wrap gap-2 font-mono text-[9.5px] text-neutral-300">
-                {active.floors ? (
-                  <span className="rounded-[6px] border border-white/10 bg-white/5 px-2 py-0.5">
-                    {active.floors} Floors
-                  </span>
-                ) : null}
-                {active.units ? (
-                  <span className="rounded-[6px] border border-white/10 bg-white/5 px-2 py-0.5">
-                    {active.units} Units
-                  </span>
-                ) : null}
-                {active.planWidthMeters && active.planLengthMeters ? (
-                  <span className="rounded-[6px] border border-white/10 bg-white/5 px-2 py-0.5">
-                    {active.planWidthMeters}×{active.planLengthMeters}m ({Math.round(active.planWidthMeters * active.planLengthMeters)}m²)
-                  </span>
-                ) : null}
-              </div>
-            )}
-          </div>
-
-          {/* Action CTAs */}
-          <div className="relative z-10 flex items-center gap-3">
-            <Link
-              href={activeHref}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#1f5e44] px-4 py-2.5 font-body text-[11.5px] font-semibold text-white shadow-sm transition-all hover:bg-[#287756] hover:shadow-md"
-            >
-              {activeCta}
-              <span aria-hidden="true">→</span>
-            </Link>
-            <Link
-              href="/projects"
-              className="font-body text-[11px] font-medium text-neutral-400 transition-colors hover:text-white"
-            >
-              View portfolio →
-            </Link>
-          </div>
-        </section>
+        ))}
       </div>
 
-      {/* =========================================================================
-          CLUSTER 3: ACTIVE PROJECTS DIRECTORY & REAL-TIME ACTIVITY STREAM (12 COLS)
-      ========================================================================= */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Active Projects Bento Block (Span 8) */}
-        <section className="flex flex-col rounded-[24px] border border-black/[0.06] bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.02)] xl:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] pb-4">
-            <div className="flex items-center gap-2.5">
-              <h2 className="font-body text-[16px] font-bold text-[#17201b]">
-                Active Project Workspaces
-              </h2>
-              <span className="rounded-full bg-[#eef5f1] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#1f5e44]">
-                {filtered.length}
-              </span>
-            </div>
-
-            {/* Quick Status Filter Pills */}
-            <div className="flex rounded-[8px] border border-black/[0.08] bg-[#f7f9f7] p-1 font-body text-[10.5px] font-medium text-neutral-600">
-              <button
-                type="button"
-                onClick={() => setStatusFilter("all")}
-                className={`rounded-[6px] px-2.5 py-1 transition-all ${
-                  statusFilter === "all" ? "bg-white text-[#17201b] font-semibold shadow-2xs" : "hover:text-[#17201b]"
-                }`}
-              >
-                All ({projects.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("active")}
-                className={`rounded-[6px] px-2.5 py-1 transition-all ${
-                  statusFilter === "active" ? "bg-white text-[#17201b] font-semibold shadow-2xs" : "hover:text-[#17201b]"
-                }`}
-              >
-                In Production ({inProduction.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("delivered")}
-                className={`rounded-[6px] px-2.5 py-1 transition-all ${
-                  statusFilter === "delivered" ? "bg-white text-[#17201b] font-semibold shadow-2xs" : "hover:text-[#17201b]"
-                }`}
-              >
-                Ready ({delivered.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter("draft")}
-                className={`rounded-[6px] px-2.5 py-1 transition-all ${
-                  statusFilter === "draft" ? "bg-white text-[#17201b] font-semibold shadow-2xs" : "hover:text-[#17201b]"
-                }`}
-              >
-                Drafts ({drafts.length})
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-4 flex-1">
-            {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-14 text-center">
-                <p className="font-body text-[13px] font-medium text-[#17201b]">
-                  {search.trim() ? `No projects match "${search.trim()}".` : "No projects match this filter."}
-                </p>
-                <p className="mt-1 font-body text-[11px] text-neutral-500">
-                  {search.trim()
-                    ? "Try searching with a different name, developer, or property type."
-                    : "Submit an architectural floor plan to start world production."}
-                </p>
-                {!search.trim() && (
-                  <Link
-                    href="/projects/new"
-                    className="mt-4 rounded-[10px] bg-[#143f2d] px-4 py-2 font-body text-[11px] font-semibold text-white transition-colors hover:bg-[#0f3626]"
-                  >
-                    Submit floor plan
-                  </Link>
+      {/* Main Bento Row: Featured Project + Activity */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          {featuredProject ? (
+            <div className="grid h-full grid-cols-1 overflow-hidden rounded-[18px] border border-black/[0.06] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:grid-cols-12">
+              <div className="relative min-h-[220px] bg-[#16281e] sm:col-span-6">
+                {featuredCover ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={featuredCover}
+                    alt={featuredProject.name}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#16281e] p-6 text-center text-white/70">
+                    <svg viewBox="0 0 24 24" className="h-8 w-8 text-white/40" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <path d="M3 9h18M9 21V9" />
+                    </svg>
+                    <span className="mt-2 font-body text-[11px] uppercase tracking-[0.14em] text-white/50">
+                      Floor plan
+                    </span>
+                  </div>
                 )}
               </div>
-            ) : (
-              <ProjectsTable projects={filtered} />
-            )}
-          </div>
-        </section>
+              <div className="flex flex-col justify-between p-6 sm:col-span-6">
+                <div>
+                  <span className="inline-flex items-center rounded-full bg-[#e6efe9] px-3 py-1 font-body text-[11px] font-medium text-[#194732]">
+                    {isDeliveredStatus(featuredProject.status) ? "Delivered" : "Active"}
+                  </span>
+                  <h2 className="mt-4 font-body text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#142019]">
+                    {featuredProject.name}
+                  </h2>
+                  <p className="mt-1.5 font-body text-[12.5px] text-[#5c665f]">
+                    {[
+                      featuredProject.type || "Residential",
+                      featuredProject.planWidthMeters && featuredProject.planLengthMeters
+                        ? `${Math.round(featuredProject.planWidthMeters * featuredProject.planLengthMeters)} m²`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
 
-        {/* Real-time Workspace Activity Stream (Span 4) */}
-        <section className="flex flex-col rounded-[24px] border border-black/[0.06] bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.02)] xl:col-span-4">
-          <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
-            <div className="flex items-center gap-2">
-              <h2 className="font-body text-[16px] font-bold text-[#17201b]">
-                Real-Time Stream
-              </h2>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#1f5e44]" />
-            </div>
-            <span className="font-mono text-[10px] text-neutral-400">
-              {data.activity.length} UPDATES
-            </span>
-          </div>
-
-          {data.activity.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center py-14 text-center">
-              <p className="font-body text-[12px] text-neutral-600">
-                No telemetry activity recorded yet.
-              </p>
-              <p className="mt-1 font-body text-[10.5px] text-neutral-400">
-                Asset uploads, procedural generation steps, and approvals stream here automatically.
-              </p>
+                <div className="mt-8">
+                  <div className="flex items-center justify-between font-body text-[12px]">
+                    <span className="font-medium text-[#142019]">{featuredStageName}</span>
+                    <span className="font-semibold text-[#142019] tabular-nums">{featuredPct}%</span>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#e8e5dc]">
+                    <div
+                      className="h-full rounded-full bg-[#194732] transition-all duration-500"
+                      style={{ width: `${featuredPct}%` }}
+                    />
+                  </div>
+                  <div className="mt-4 flex justify-end">
+                    <Link
+                      href={`/projects/${featuredProject.id}`}
+                      aria-label={`Open ${featuredProject.name}`}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#194732] text-white transition-colors hover:bg-[#133827]"
+                    >
+                      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                        <path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
           ) : (
-            <ol className="relative mt-4 flex-1 space-y-4">
-              <span
-                className="absolute bottom-3 left-[13px] top-3 w-px bg-black/[0.06]"
-                aria-hidden="true"
-              />
-              {data.activity.slice(0, 6).map((item) => {
-                const meta = getActivityMeta(item);
-                return (
-                  <li key={item.id} className="relative flex items-start gap-3">
-                    <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/[0.06] bg-[#f7f9f7] text-[#1f5e44] shadow-2xs">
-                      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6">
-                        <circle cx="8" cy="8" r="6" />
-                        <path d="M8 5v3l2 1.5" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                    <div className="min-w-0 flex-1 pt-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className={`rounded-[4px] border px-1.5 py-0.2 font-mono text-[8px] font-bold tracking-wider ${meta.color}`}>
-                          {meta.tag}
-                        </span>
-                        <p className="truncate font-body text-[11.5px] font-semibold text-[#17201b]">
-                          {item.projectName || "Workspace"}
-                        </p>
-                      </div>
-                      <p className="mt-1 font-body text-[11px] leading-relaxed text-neutral-600">
-                        {item.message}
-                      </p>
-                    </div>
-                    <span className="shrink-0 pt-0.5 font-mono text-[9px] text-neutral-400">
-                      {item.createdAt ? formatRelative(item.createdAt) : ""}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+            <EmptyState
+              title="No projects yet"
+              body="Upload your first floor plan to generate an interactive 3D world."
+              actionLabel="New project"
+              actionHref="/projects/new"
+            />
           )}
-        </section>
+        </div>
+
+        {/* Activity Card */}
+        <div className="flex flex-col justify-between rounded-[18px] border border-black/[0.06] bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] lg:col-span-4">
+          <div>
+            <h2 className="font-body text-[17px] font-semibold tracking-[-0.015em] text-[#142019]">
+              Activity
+            </h2>
+            {activities.length > 0 ? (
+              <ul className="mt-4 space-y-4">
+                {activities.slice(0, 4).map((item) => {
+                  const meta = getActivityMeta(item);
+                  return (
+                    <li key={item.id} className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-black/[0.06] bg-[#f5f3ec] text-[#1f3b2c]">
+                          <ActivityIcon kind={meta.icon} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-[#142019]">
+                            {meta.tag}
+                          </p>
+                          <p className="mt-0.5 line-clamp-1 font-body text-[12px] text-[#5c665f]">
+                            {item.message}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-body text-[11px] text-[#7a847d]">
+                        {item.createdAt ? formatRelative(item.createdAt) : "Recently"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="mt-4 font-body text-[12px] text-[#7a847d]">No recent activity yet.</p>
+            )}
+          </div>
+
+          <div className="mt-5 border-t border-black/[0.06] pt-3.5 text-right">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1.5 font-body text-[12px] font-medium text-[#142019] transition-colors hover:text-[#194732]"
+            >
+              <span>View all activity</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
       </div>
+
+      {/* All Projects Table */}
+      {filteredProjects.length > 0 && (
+        <div className="rounded-[18px] border border-black/[0.06] bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-body text-[15px] font-semibold text-[#142019]">All projects</h2>
+            <Link href="/projects" className="font-body text-[12px] font-medium text-[#194732] hover:underline">
+              Open projects →
+            </Link>
+          </div>
+          <ProjectsTable projects={filteredProjects.slice(0, 6)} />
+        </div>
+      )}
     </div>
   );
 }

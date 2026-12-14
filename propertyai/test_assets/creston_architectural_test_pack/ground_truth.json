@@ -1,0 +1,1393 @@
+{
+  "schema_version": "1.0",
+  "evaluation_only": true,
+  "building": {
+    "name": "Creston Test Villa",
+    "footprint_m": {
+      "width": 12.0,
+      "depth": 9.0
+    },
+    "storeys": 2,
+    "storey_height_m": 2.8,
+    "slab_thickness_m": 0.2,
+    "floor_to_floor_m": 3.0,
+    "total_height_to_ridge_m": 8.4,
+    "roof_rise_m": 2.4,
+    "roof_overhang_m": 0.6,
+    "exterior_wall_thickness_m": 0.2,
+    "partition_thickness_m": 0.1,
+    "units": "metric"
+  },
+  "storeys": [
+    {
+      "index": 0,
+      "name": "Ground Floor",
+      "elevation_m": 0.0,
+      "area_m2": 108.0,
+      "rooms": [
+        {
+          "id": "living",
+          "label": "LIVING ROOM",
+          "room_type": "living_room",
+          "x0_m": 0.0,
+          "y0_m": 0.0,
+          "width_m": 6.0,
+          "depth_m": 4.5,
+          "area_m2": 27.0,
+          "polygon_m": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              6.0,
+              0.0
+            ],
+            [
+              6.0,
+              4.5
+            ],
+            [
+              0.0,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "kitchen",
+          "label": "KITCHEN",
+          "room_type": "kitchen",
+          "x0_m": 6.0,
+          "y0_m": 0.0,
+          "width_m": 3.5,
+          "depth_m": 4.5,
+          "area_m2": 15.75,
+          "polygon_m": [
+            [
+              6.0,
+              0.0
+            ],
+            [
+              9.5,
+              0.0
+            ],
+            [
+              9.5,
+              4.5
+            ],
+            [
+              6.0,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "dining",
+          "label": "DINING",
+          "room_type": "dining",
+          "x0_m": 9.5,
+          "y0_m": 0.0,
+          "width_m": 2.5,
+          "depth_m": 4.5,
+          "area_m2": 11.25,
+          "polygon_m": [
+            [
+              9.5,
+              0.0
+            ],
+            [
+              12.0,
+              0.0
+            ],
+            [
+              12.0,
+              4.5
+            ],
+            [
+              9.5,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "bed1",
+          "label": "BEDROOM 1",
+          "room_type": "bedroom",
+          "x0_m": 0.0,
+          "y0_m": 4.5,
+          "width_m": 4.0,
+          "depth_m": 4.5,
+          "area_m2": 18.0,
+          "polygon_m": [
+            [
+              0.0,
+              4.5
+            ],
+            [
+              4.0,
+              4.5
+            ],
+            [
+              4.0,
+              9.0
+            ],
+            [
+              0.0,
+              9.0
+            ]
+          ]
+        },
+        {
+          "id": "hall",
+          "label": "HALL",
+          "room_type": "hallway",
+          "x0_m": 4.0,
+          "y0_m": 4.5,
+          "width_m": 3.5,
+          "depth_m": 4.5,
+          "area_m2": 15.75,
+          "polygon_m": [
+            [
+              4.0,
+              4.5
+            ],
+            [
+              7.5,
+              4.5
+            ],
+            [
+              7.5,
+              9.0
+            ],
+            [
+              4.0,
+              9.0
+            ]
+          ]
+        },
+        {
+          "id": "bed2",
+          "label": "BEDROOM 2",
+          "room_type": "bedroom",
+          "x0_m": 7.5,
+          "y0_m": 4.5,
+          "width_m": 2.5,
+          "depth_m": 4.5,
+          "area_m2": 11.25,
+          "polygon_m": [
+            [
+              7.5,
+              4.5
+            ],
+            [
+              10.0,
+              4.5
+            ],
+            [
+              10.0,
+              9.0
+            ],
+            [
+              7.5,
+              9.0
+            ]
+          ]
+        },
+        {
+          "id": "bath1",
+          "label": "BATHROOM",
+          "room_type": "bathroom",
+          "x0_m": 10.0,
+          "y0_m": 4.5,
+          "width_m": 2.0,
+          "depth_m": 4.5,
+          "area_m2": 9.0,
+          "polygon_m": [
+            [
+              10.0,
+              4.5
+            ],
+            [
+              12.0,
+              4.5
+            ],
+            [
+              12.0,
+              9.0
+            ],
+            [
+              10.0,
+              9.0
+            ]
+          ]
+        }
+      ],
+      "room_count": 7,
+      "stair_envelope_m": {
+        "x0": 4.6,
+        "y0": 5.0,
+        "x1": 6.9,
+        "y1": 8.6,
+        "risers": 14
+      }
+    },
+    {
+      "index": 1,
+      "name": "First Floor",
+      "elevation_m": 3.0,
+      "area_m2": 108.0,
+      "rooms": [
+        {
+          "id": "lounge",
+          "label": "FAMILY LOUNGE",
+          "room_type": "living_room",
+          "x0_m": 0.0,
+          "y0_m": 0.0,
+          "width_m": 6.0,
+          "depth_m": 4.5,
+          "area_m2": 27.0,
+          "polygon_m": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              6.0,
+              0.0
+            ],
+            [
+              6.0,
+              4.5
+            ],
+            [
+              0.0,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "bed3",
+          "label": "BEDROOM 3",
+          "room_type": "bedroom",
+          "x0_m": 6.0,
+          "y0_m": 0.0,
+          "width_m": 3.5,
+          "depth_m": 4.5,
+          "area_m2": 15.75,
+          "polygon_m": [
+            [
+              6.0,
+              0.0
+            ],
+            [
+              9.5,
+              0.0
+            ],
+            [
+              9.5,
+              4.5
+            ],
+            [
+              6.0,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "balcony",
+          "label": "BALCONY",
+          "room_type": "outdoor",
+          "x0_m": 9.5,
+          "y0_m": 0.0,
+          "width_m": 2.5,
+          "depth_m": 4.5,
+          "area_m2": 11.25,
+          "polygon_m": [
+            [
+              9.5,
+              0.0
+            ],
+            [
+              12.0,
+              0.0
+            ],
+            [
+              12.0,
+              4.5
+            ],
+            [
+              9.5,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "bed4",
+          "label": "BEDROOM 4",
+          "room_type": "bedroom",
+          "x0_m": 0.0,
+          "y0_m": 4.5,
+          "width_m": 4.0,
+          "depth_m": 4.5,
+          "area_m2": 18.0,
+          "polygon_m": [
+            [
+              0.0,
+              4.5
+            ],
+            [
+              4.0,
+              4.5
+            ],
+            [
+              4.0,
+              9.0
+            ],
+            [
+              0.0,
+              9.0
+            ]
+          ]
+        },
+        {
+          "id": "landing",
+          "label": "LANDING",
+          "room_type": "hallway",
+          "x0_m": 4.0,
+          "y0_m": 4.5,
+          "width_m": 3.5,
+          "depth_m": 4.5,
+          "area_m2": 15.75,
+          "polygon_m": [
+            [
+              4.0,
+              4.5
+            ],
+            [
+              7.5,
+              4.5
+            ],
+            [
+              7.5,
+              9.0
+            ],
+            [
+              4.0,
+              9.0
+            ]
+          ]
+        },
+        {
+          "id": "ensuite",
+          "label": "ENSUITE",
+          "room_type": "bathroom",
+          "x0_m": 7.5,
+          "y0_m": 4.5,
+          "width_m": 2.5,
+          "depth_m": 4.5,
+          "area_m2": 11.25,
+          "polygon_m": [
+            [
+              7.5,
+              4.5
+            ],
+            [
+              10.0,
+              4.5
+            ],
+            [
+              10.0,
+              9.0
+            ],
+            [
+              7.5,
+              9.0
+            ]
+          ]
+        },
+        {
+          "id": "bath2",
+          "label": "BATHROOM",
+          "room_type": "bathroom",
+          "x0_m": 10.0,
+          "y0_m": 4.5,
+          "width_m": 2.0,
+          "depth_m": 4.5,
+          "area_m2": 9.0,
+          "polygon_m": [
+            [
+              10.0,
+              4.5
+            ],
+            [
+              12.0,
+              4.5
+            ],
+            [
+              12.0,
+              9.0
+            ],
+            [
+              10.0,
+              9.0
+            ]
+          ]
+        }
+      ],
+      "room_count": 7,
+      "stair_envelope_m": {
+        "x0": 4.6,
+        "y0": 5.0,
+        "x1": 6.9,
+        "y1": 8.6,
+        "risers": 14
+      }
+    }
+  ],
+  "alignment": {
+    "ground_and_first_share_exterior_walls": true,
+    "stair_same_plan_position": true,
+    "expected_vertical_offset_m": 3.0
+  },
+  "uncalibrated_building": {
+    "footprint_m": {
+      "width": 10.0,
+      "depth": 8.0
+    },
+    "room_count": 5,
+    "rooms": [
+      {
+        "id": "s_living",
+        "label": "LIVING",
+        "room_type": "living_room",
+        "x0_m": 0.0,
+        "y0_m": 0.0,
+        "width_m": 5.5,
+        "depth_m": 4.5,
+        "area_m2": 24.75,
+        "polygon_m": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            5.5,
+            0.0
+          ],
+          [
+            5.5,
+            4.5
+          ],
+          [
+            0.0,
+            4.5
+          ]
+        ]
+      },
+      {
+        "id": "s_kitchen",
+        "label": "KITCHEN",
+        "room_type": "kitchen",
+        "x0_m": 5.5,
+        "y0_m": 0.0,
+        "width_m": 4.5,
+        "depth_m": 4.5,
+        "area_m2": 20.25,
+        "polygon_m": [
+          [
+            5.5,
+            0.0
+          ],
+          [
+            10.0,
+            0.0
+          ],
+          [
+            10.0,
+            4.5
+          ],
+          [
+            5.5,
+            4.5
+          ]
+        ]
+      },
+      {
+        "id": "s_bed",
+        "label": "BEDROOM",
+        "room_type": "bedroom",
+        "x0_m": 0.0,
+        "y0_m": 4.5,
+        "width_m": 5.5,
+        "depth_m": 3.5,
+        "area_m2": 19.25,
+        "polygon_m": [
+          [
+            0.0,
+            4.5
+          ],
+          [
+            5.5,
+            4.5
+          ],
+          [
+            5.5,
+            8.0
+          ],
+          [
+            0.0,
+            8.0
+          ]
+        ]
+      },
+      {
+        "id": "s_bath",
+        "label": "BATH",
+        "room_type": "bathroom",
+        "x0_m": 5.5,
+        "y0_m": 4.5,
+        "width_m": 2.5,
+        "depth_m": 3.5,
+        "area_m2": 8.75,
+        "polygon_m": [
+          [
+            5.5,
+            4.5
+          ],
+          [
+            8.0,
+            4.5
+          ],
+          [
+            8.0,
+            8.0
+          ],
+          [
+            5.5,
+            8.0
+          ]
+        ]
+      },
+      {
+        "id": "s_util",
+        "label": "UTILITY",
+        "room_type": "utility",
+        "x0_m": 8.0,
+        "y0_m": 4.5,
+        "width_m": 2.0,
+        "depth_m": 3.5,
+        "area_m2": 7.0,
+        "polygon_m": [
+          [
+            8.0,
+            4.5
+          ],
+          [
+            10.0,
+            4.5
+          ],
+          [
+            10.0,
+            8.0
+          ],
+          [
+            8.0,
+            8.0
+          ]
+        ]
+      }
+    ],
+    "has_dimension_annotation": false,
+    "expected_engine_behaviour": "needs_scale_confirmation"
+  },
+  "irregular_buildings": {
+    "06_l_shaped_residence": {
+      "title": "L-SHAPED RESIDENCE - GROUND FLOOR",
+      "footprint_m": {
+        "width": 12,
+        "depth": 10
+      },
+      "outline_polygon_m": [
+        [
+          0,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "outline_area_m2": 90.0,
+      "room_count": 6,
+      "door_count": 7,
+      "window_count": 6,
+      "rooms": [
+        {
+          "id": "living",
+          "label": "LIVING",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              3.5
+            ],
+            [
+              0,
+              3.5
+            ]
+          ],
+          "area_m2": 24.5
+        },
+        {
+          "id": "dining",
+          "label": "DINING",
+          "room_type": "dining",
+          "polygon_m": [
+            [
+              0,
+              3.5
+            ],
+            [
+              3.5,
+              3.5
+            ],
+            [
+              3.5,
+              6
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "area_m2": 8.75
+        },
+        {
+          "id": "kitchen",
+          "label": "KITCHEN",
+          "room_type": "kitchen",
+          "polygon_m": [
+            [
+              3.5,
+              3.5
+            ],
+            [
+              7,
+              3.5
+            ],
+            [
+              7,
+              6
+            ],
+            [
+              3.5,
+              6
+            ]
+          ],
+          "area_m2": 8.75
+        },
+        {
+          "id": "hall",
+          "label": "HALL",
+          "room_type": "hallway",
+          "polygon_m": [
+            [
+              0,
+              6
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              0,
+              10
+            ]
+          ],
+          "area_m2": 20.0
+        },
+        {
+          "id": "bed1",
+          "label": "BEDROOM 1",
+          "room_type": "bedroom",
+          "polygon_m": [
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              5,
+              10
+            ]
+          ],
+          "area_m2": 16.0
+        },
+        {
+          "id": "bath1",
+          "label": "BATHROOM",
+          "room_type": "bathroom",
+          "polygon_m": [
+            [
+              9,
+              6
+            ],
+            [
+              12,
+              6
+            ],
+            [
+              12,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "area_m2": 12.0
+        }
+      ]
+    },
+    "07_u_courtyard_residence": {
+      "title": "U-SHAPED RESIDENCE - COURTYARD PLAN",
+      "footprint_m": {
+        "width": 14,
+        "depth": 11
+      },
+      "outline_polygon_m": [
+        [
+          0,
+          0
+        ],
+        [
+          14,
+          0
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          0,
+          11
+        ]
+      ],
+      "outline_area_m2": 126.0,
+      "room_count": 7,
+      "door_count": 8,
+      "window_count": 6,
+      "rooms": [
+        {
+          "id": "living",
+          "label": "LIVING",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "area_m2": 24.0
+        },
+        {
+          "id": "hall",
+          "label": "HALL",
+          "room_type": "hallway",
+          "polygon_m": [
+            [
+              6,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          "area_m2": 12.0
+        },
+        {
+          "id": "kitchen",
+          "label": "KITCHEN",
+          "room_type": "kitchen",
+          "polygon_m": [
+            [
+              9,
+              0
+            ],
+            [
+              14,
+              0
+            ],
+            [
+              14,
+              4
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "area_m2": 20.0
+        },
+        {
+          "id": "bed1",
+          "label": "BEDROOM 1",
+          "room_type": "bedroom",
+          "polygon_m": [
+            [
+              0,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              5,
+              7.5
+            ],
+            [
+              0,
+              7.5
+            ]
+          ],
+          "area_m2": 17.5
+        },
+        {
+          "id": "bath1",
+          "label": "BATHROOM",
+          "room_type": "bathroom",
+          "polygon_m": [
+            [
+              0,
+              7.5
+            ],
+            [
+              5,
+              7.5
+            ],
+            [
+              5,
+              11
+            ],
+            [
+              0,
+              11
+            ]
+          ],
+          "area_m2": 17.5
+        },
+        {
+          "id": "bed2",
+          "label": "BEDROOM 2",
+          "room_type": "bedroom",
+          "polygon_m": [
+            [
+              9,
+              4
+            ],
+            [
+              14,
+              4
+            ],
+            [
+              14,
+              7.5
+            ],
+            [
+              9,
+              7.5
+            ]
+          ],
+          "area_m2": 17.5
+        },
+        {
+          "id": "study",
+          "label": "STUDY",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              9,
+              7.5
+            ],
+            [
+              14,
+              7.5
+            ],
+            [
+              14,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "area_m2": 17.5
+        }
+      ]
+    },
+    "08_irregular_residence": {
+      "title": "IRREGULAR RESIDENCE - CHAMFERED PLAN",
+      "footprint_m": {
+        "width": 12,
+        "depth": 10
+      },
+      "outline_polygon_m": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "outline_area_m2": 106.0,
+      "room_count": 5,
+      "door_count": 6,
+      "window_count": 6,
+      "rooms": [
+        {
+          "id": "living",
+          "label": "LIVING",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              0,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              6
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "area_m2": 42.0
+        },
+        {
+          "id": "kitchen",
+          "label": "KITCHEN",
+          "room_type": "kitchen",
+          "polygon_m": [
+            [
+              7,
+              0
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              12,
+              6
+            ],
+            [
+              7,
+              6
+            ]
+          ],
+          "area_m2": 30.0
+        },
+        {
+          "id": "study",
+          "label": "STUDY",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              0,
+              6
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              7,
+              6
+            ]
+          ],
+          "area_m2": 14.0
+        },
+        {
+          "id": "bed1",
+          "label": "BEDROOM 1",
+          "room_type": "bedroom",
+          "polygon_m": [
+            [
+              7,
+              6
+            ],
+            [
+              12,
+              6
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "area_m2": 10.0
+        },
+        {
+          "id": "bath1",
+          "label": "BATHROOM",
+          "room_type": "bathroom",
+          "polygon_m": [
+            [
+              7,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              12,
+              10
+            ],
+            [
+              7,
+              10
+            ]
+          ],
+          "area_m2": 10.0
+        }
+      ]
+    },
+    "09_irregular_commercial": {
+      "title": "COMMERCIAL UNIT - STEPPED PLAN",
+      "footprint_m": {
+        "width": 18,
+        "depth": 12
+      },
+      "outline_polygon_m": [
+        [
+          0,
+          0
+        ],
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          6
+        ],
+        [
+          13,
+          6
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "outline_area_m2": 150.0,
+      "room_count": 8,
+      "door_count": 9,
+      "window_count": 7,
+      "rooms": [
+        {
+          "id": "retail_a",
+          "label": "RETAIL A",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "area_m2": 36.0
+        },
+        {
+          "id": "retail_b",
+          "label": "RETAIL B",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              6,
+              0
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              12,
+              6
+            ],
+            [
+              6,
+              6
+            ]
+          ],
+          "area_m2": 36.0
+        },
+        {
+          "id": "retail_c",
+          "label": "RETAIL C",
+          "room_type": "living_room",
+          "polygon_m": [
+            [
+              12,
+              0
+            ],
+            [
+              18,
+              0
+            ],
+            [
+              18,
+              3
+            ],
+            [
+              12,
+              3
+            ]
+          ],
+          "area_m2": 18.0
+        },
+        {
+          "id": "stock",
+          "label": "STOCKROOM",
+          "room_type": "utility",
+          "polygon_m": [
+            [
+              12,
+              3
+            ],
+            [
+              18,
+              3
+            ],
+            [
+              18,
+              6
+            ],
+            [
+              12,
+              6
+            ]
+          ],
+          "area_m2": 18.0
+        },
+        {
+          "id": "lobby",
+          "label": "LOBBY",
+          "room_type": "hallway",
+          "polygon_m": [
+            [
+              6,
+              6
+            ],
+            [
+              10,
+              6
+            ],
+            [
+              10,
+              9
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          "area_m2": 12.0
+        },
+        {
+          "id": "office1",
+          "label": "OFFICE 1",
+          "room_type": "bedroom",
+          "polygon_m": [
+            [
+              10,
+              6
+            ],
+            [
+              13,
+              6
+            ],
+            [
+              13,
+              9
+            ],
+            [
+              10,
+              9
+            ]
+          ],
+          "area_m2": 9.0
+        },
+        {
+          "id": "office2",
+          "label": "OFFICE 2",
+          "room_type": "bedroom",
+          "polygon_m": [
+            [
+              6,
+              9
+            ],
+            [
+              10,
+              9
+            ],
+            [
+              10,
+              12
+            ],
+            [
+              6,
+              12
+            ]
+          ],
+          "area_m2": 12.0
+        },
+        {
+          "id": "store",
+          "label": "STORE",
+          "room_type": "utility",
+          "polygon_m": [
+            [
+              10,
+              9
+            ],
+            [
+              13,
+              9
+            ],
+            [
+              13,
+              12
+            ],
+            [
+              10,
+              12
+            ]
+          ],
+          "area_m2": 9.0
+        }
+      ]
+    }
+  }
+}

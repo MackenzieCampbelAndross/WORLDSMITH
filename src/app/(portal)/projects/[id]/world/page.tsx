@@ -179,6 +179,54 @@ export default function ProjectWorldPage() {
   }
 
   const readyWorld = world;
+  const toCurrentOrigin = (rawUrl: string | null | undefined) => {
+    if (!rawUrl) return null;
+    if (typeof window === "undefined") return rawUrl;
+    try {
+      const parsed = new URL(rawUrl, window.location.origin);
+      if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+        return `${window.location.origin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+      return parsed.toString();
+    } catch {
+      return rawUrl;
+    }
+  };
+  const shareUrl = toCurrentOrigin(readyWorld.worldUrl);
+  const embedUrl = toCurrentOrigin(readyWorld.embedUrl);
+
+  const downloadEmbedHtml = () => {
+    if (!embedUrl) return;
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${project.name} — 3D Walkthrough</title>
+</head>
+<body style="margin:0;padding:0;background:#000;">
+  <iframe
+    src="${embedUrl}"
+    width="100%"
+    height="640"
+    style="border:0;display:block;width:100%;height:100vh;"
+    allow="fullscreen; pointer-lock; keyboard-map"
+    allowfullscreen
+  ></iframe>
+</body>
+</html>
+`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const safeName = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "world";
+    a.href = url;
+    a.download = `${safeName}-embed.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -189,9 +237,9 @@ export default function ProjectWorldPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-        {readyWorld.worldUrl ? (
+        {shareUrl ? (
           <a
-            href={readyWorld.worldUrl}
+            href={shareUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-[8px] bg-[#1f5e44] px-5 py-2.5 font-body text-[10px] font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#174d37]"
@@ -238,38 +286,33 @@ export default function ProjectWorldPage() {
             <h3 className="font-accent text-[21px] leading-none text-[#171713]">Delivery</h3>
           </div>
           <div className="divide-y divide-black/[0.05]">
-            {readyWorld.worldUrl && (
+            {shareUrl && (
               <div className="flex items-center justify-between gap-4 px-5 py-3.5">
                 <div>
                   <p className="font-body text-[11.5px] text-[#171713]">Shareable link</p>
-                  <p className="mt-0.5 max-w-[360px] truncate font-body text-[10px] text-neutral-500">{readyWorld.worldUrl}</p>
+                  <p className="mt-0.5 max-w-[360px] truncate font-body text-[10px] text-neutral-500">{shareUrl}</p>
                 </div>
-                <button type="button" onClick={() => void copy(readyWorld.worldUrl ?? "", "share")} className="font-body text-[9.5px] uppercase tracking-[0.12em] text-[#1f5e44]">
+                <button type="button" onClick={() => void copy(shareUrl, "share")} className="font-body text-[9.5px] uppercase tracking-[0.12em] text-[#1f5e44]">
                   {copied === "share" ? "Copied" : "Copy"}
                 </button>
               </div>
             )}
-            {readyWorld.embedUrl && (
+            {embedUrl && (
               <div className="flex items-center justify-between gap-4 px-5 py-3.5">
                 <div>
                   <p className="font-body text-[11.5px] text-[#171713]">Website embed</p>
-                  <p className="mt-0.5 font-body text-[10px] text-neutral-500">Embed the world in your website.</p>
+                  <p className="mt-0.5 font-body text-[10px] text-neutral-500">Download an HTML snippet to embed in your site.</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    void copy(
-                      `<iframe src="${readyWorld.embedUrl}" width="100%" height="640" style="border:0" allow="fullscreen; pointer-lock; keyboard-map" allowfullscreen></iframe>`,
-                      "embed",
-                    )
-                  }
+                  onClick={downloadEmbedHtml}
                   className="font-body text-[9.5px] uppercase tracking-[0.12em] text-[#1f5e44]"
                 >
-                  {copied === "embed" ? "Copied" : "Copy embed"}
+                  Download HTML
                 </button>
               </div>
             )}
-            {!readyWorld.worldUrl && !readyWorld.embedUrl && (
+            {!shareUrl && !embedUrl && (
               <p className="px-5 py-5 font-body text-[11.5px] text-neutral-500">
                 Delivery options will appear here when your world is published.
               </p>

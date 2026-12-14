@@ -1,0 +1,47 @@
+# Local secrets: copy the matching .env.example instead
+floor_plan_reconstruction/.env
+backend/.env
+blender/materials/build/
+blender/materials/textures/
+__pycache__/
+
+# Python bytecode and caches
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtualenvs
+venv/
+.venv/
+env/
+ENV/
+gpu_venv/
+virtualenv/
+
+# Build and packaging output
+build/
+dist/
+*.egg-info/
+*.egg
+.blend1
+*.blend1
+
+# Run and job output
+frames/
+outputs/
+output/
+logs/
+*.log
+jobs.json
+floor_plan_reconstruction/data/
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+checkpoints/

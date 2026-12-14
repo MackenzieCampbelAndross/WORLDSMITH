@@ -1,0 +1,744 @@
+﻿DEVICES [('NVIDIA GeForce RTX 4050 Laptop GPU', 'CUDA', False), ('AMD Ryzen 7 7435HS', 'CPU', False), ('NVIDIA GeForce RTX 4050 Laptop GPU', 'OPTIX', True)]
+Read blend: "D:\Mac\project\WorldSmith\.video-render\scene.blend"
+Fra:1 Mem:412.35M (Peak 412.71M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Floors
+Fra:1 Mem:412.35M (Peak 412.71M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Walls
+Fra:1 Mem:412.38M (Peak 412.71M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Trim
+Fra:1 Mem:412.41M (Peak 412.71M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r0_toilet_01__pedestal
+Fra:1 Mem:412.44M (Peak 412.71M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r0_toilet_01__bowl
+Fra:1 Mem:412.77M (Peak 412.77M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r0_toilet_01__tank
+Fra:1 Mem:412.79M (Peak 412.79M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_table_6_01__leg_1
+Fra:1 Mem:413.01M (Peak 413.01M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_table_6_01__apron
+Fra:1 Mem:413.20M (Peak 413.20M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_pendant_02__shade
+Fra:1 Mem:413.21M (Peak 413.21M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_03__leg_0
+Fra:1 Mem:413.24M (Peak 413.24M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_03__leg_1
+Fra:1 Mem:413.32M (Peak 413.32M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_03__leg_3
+Fra:1 Mem:413.34M (Peak 413.34M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_03__seat
+Fra:1 Mem:413.40M (Peak 413.40M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_03__cushion
+Fra:1 Mem:413.44M (Peak 413.44M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_03__back
+Fra:1 Mem:413.56M (Peak 413.56M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_04__leg_1
+Fra:1 Mem:413.59M (Peak 413.59M) | Time:00:02.64 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_04__leg_2
+Fra:1 Mem:413.60M (Peak 413.60M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_04__seat
+Fra:1 Mem:413.61M (Peak 413.61M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_04__cushion
+Fra:1 Mem:413.69M (Peak 413.69M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_05__leg_1
+Fra:1 Mem:415.90M (Peak 415.90M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_05__leg_2
+Fra:1 Mem:416.20M (Peak 416.20M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_05__leg_3
+Fra:1 Mem:416.21M (Peak 416.21M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_05__seat
+Fra:1 Mem:416.22M (Peak 416.22M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_05__cushion
+Fra:1 Mem:418.43M (Peak 418.43M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_05__back
+Fra:1 Mem:418.44M (Peak 418.44M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_06__leg_0
+Fra:1 Mem:418.47M (Peak 418.47M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_06__leg_1
+Fra:1 Mem:418.48M (Peak 418.48M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_06__leg_3
+Fra:1 Mem:418.48M (Peak 418.48M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_06__cushion
+Fra:1 Mem:418.49M (Peak 418.49M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_06__back
+Fra:1 Mem:420.70M (Peak 420.70M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_07__leg_0
+Fra:1 Mem:420.71M (Peak 420.71M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_07__leg_2
+Fra:1 Mem:436.53M (Peak 436.53M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_07__leg_3
+Fra:1 Mem:436.72M (Peak 436.72M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_07__seat
+Fra:1 Mem:436.73M (Peak 436.73M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_dining_chair_07__cushion
+Fra:1 Mem:436.74M (Peak 436.74M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__leg_0
+Fra:1 Mem:438.21M (Peak 438.21M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__leg_1
+Fra:1 Mem:440.42M (Peak 440.42M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__body
+Fra:1 Mem:440.43M (Peak 440.43M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__top
+Fra:1 Mem:445.63M (Peak 445.63M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__door_0
+Fra:1 Mem:445.64M (Peak 445.64M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__handle_0
+Fra:1 Mem:446.74M (Peak 446.74M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__door_1
+Fra:1 Mem:451.14M (Peak 451.14M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__handle_1
+Fra:1 Mem:456.10M (Peak 456.10M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r1_sideboard_08__vase
+Fra:1 Mem:456.65M (Peak 456.65M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_king_01__leg_0
+Fra:1 Mem:456.67M (Peak 456.67M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_king_01__leg_1
+Fra:1 Mem:456.69M (Peak 456.69M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_king_01__leg_2
+Fra:1 Mem:458.17M (Peak 458.17M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_king_01__leg_3
+Fra:1 Mem:458.17M (Peak 458.17M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_king_01__pillow_1
+Fra:1 Mem:462.98M (Peak 462.98M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_king_01__headboard
+Fra:1 Mem:472.36M (Peak 472.36M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cushion_r6_1
+Fra:1 Mem:477.10M (Peak 477.10M) | Time:00:02.65 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_king_01__throw
+Fra:1 Mem:496.87M (Peak 496.87M) | Time:00:02.66 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_02__leg_0
+Fra:1 Mem:508.34M (Peak 508.34M) | Time:00:02.66 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cushion_r6_-1
+Fra:1 Mem:513.34M (Peak 513.34M) | Time:00:02.66 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | throw_r6
+Fra:1 Mem:519.55M (Peak 519.55M) | Time:00:02.67 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | cushion_r2_1
+Fra:1 Mem:522.57M (Peak 522.57M) | Time:00:02.67 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_02__leg_1
+Fra:1 Mem:524.05M (Peak 524.05M) | Time:00:02.67 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_02__leg_2
+Fra:1 Mem:524.55M (Peak 524.55M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_02__leg_3
+Fra:1 Mem:524.82M (Peak 524.82M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_02__body
+Fra:1 Mem:524.82M (Peak 524.82M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_02__drawer
+Fra:1 Mem:525.84M (Peak 525.84M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_02__handle
+Fra:1 Mem:525.84M (Peak 525.84M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_lamp_03__base
+Fra:1 Mem:525.85M (Peak 525.85M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_lamp_03__stem
+Fra:1 Mem:525.87M (Peak 525.87M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_04__leg_0
+Fra:1 Mem:525.88M (Peak 525.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_04__leg_3
+Fra:1 Mem:525.90M (Peak 525.90M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_04__top
+Fra:1 Mem:525.91M (Peak 525.91M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_04__drawer
+Fra:1 Mem:526.07M (Peak 526.07M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_nightstand_04__handle
+Fra:1 Mem:526.07M (Peak 526.07M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_lamp_05__stem
+Fra:1 Mem:529.04M (Peak 529.04M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_bed_lamp_05__shade
+Fra:1 Mem:529.06M (Peak 529.06M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_wardrobe_wide_06__body
+Fra:1 Mem:530.61M (Peak 530.61M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_wardrobe_wide_06__top
+Fra:1 Mem:530.63M (Peak 530.63M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_wardrobe_wide_06__door_0
+Fra:1 Mem:530.65M (Peak 530.65M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_wardrobe_wide_06__handle_0
+Fra:1 Mem:530.67M (Peak 530.67M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_wardrobe_wide_06__door_1
+Fra:1 Mem:530.67M (Peak 530.67M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_wardrobe_wide_06__handle_2
+Fra:1 Mem:530.69M (Peak 530.69M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__top
+Fra:1 Mem:530.73M (Peak 530.73M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__leg_0
+Fra:1 Mem:530.74M (Peak 530.74M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__leg_1
+Fra:1 Mem:530.75M (Peak 530.75M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__leg_2
+Fra:1 Mem:530.91M (Peak 530.91M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__leg_3
+Fra:1 Mem:530.92M (Peak 530.92M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__drawer_0
+Fra:1 Mem:532.39M (Peak 532.39M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__drawer_1
+Fra:1 Mem:532.41M (Peak 532.41M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__monitor
+Fra:1 Mem:532.44M (Peak 532.44M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__monitor_stand
+Fra:1 Mem:532.45M (Peak 532.45M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__monitor_base
+Fra:1 Mem:532.47M (Peak 532.47M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_desk_07__keyboard
+Fra:1 Mem:533.47M (Peak 533.47M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_rug_08__rug
+Fra:1 Mem:533.49M (Peak 533.49M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_rug_08__border_x_-1
+Fra:1 Mem:533.84M (Peak 533.84M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_rug_08__border_z_-1
+Fra:1 Mem:533.85M (Peak 533.85M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_art_frame_09__frame
+Fra:1 Mem:533.87M (Peak 533.87M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_art_frame_09__mat
+Fra:1 Mem:533.88M (Peak 533.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r2_art_frame_09__canvas
+Fra:1 Mem:533.18M (Peak 533.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__leg_0
+Fra:1 Mem:533.19M (Peak 533.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__leg_1
+Fra:1 Mem:533.19M (Peak 533.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__leg_2
+Fra:1 Mem:533.21M (Peak 533.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__leg_3
+Fra:1 Mem:533.22M (Peak 533.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__body
+Fra:1 Mem:533.24M (Peak 533.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__door_0
+Fra:1 Mem:534.71M (Peak 534.71M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__door_1
+Fra:1 Mem:534.72M (Peak 534.72M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_tv_stand_01__vent
+Fra:1 Mem:534.72M (Peak 534.72M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_television_02__base
+Fra:1 Mem:535.75M (Peak 535.75M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_television_02__panel
+Fra:1 Mem:535.75M (Peak 535.75M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_television_02__frame
+Fra:1 Mem:535.77M (Peak 535.77M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_television_02__screen_glow
+Fra:1 Mem:535.80M (Peak 535.80M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_coffee_table_04__shelf
+Fra:1 Mem:535.81M (Peak 535.81M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_coffee_table_04__leg_0
+Fra:1 Mem:535.84M (Peak 535.84M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_coffee_table_04__leg_1
+Fra:1 Mem:535.85M (Peak 535.85M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_coffee_table_04__leg_2
+Fra:1 Mem:535.87M (Peak 535.87M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_coffee_table_04__leg_3
+Fra:1 Mem:535.88M (Peak 535.88M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_rug_05__rug
+Fra:1 Mem:535.90M (Peak 535.90M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_rug_05__border_x_-1
+Fra:1 Mem:535.90M (Peak 535.90M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_rug_05__border_z_-1
+Fra:1 Mem:535.91M (Peak 535.91M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_rug_05__border_x_1
+Fra:1 Mem:535.92M (Peak 535.92M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_rug_05__border_z_1
+Fra:1 Mem:535.93M (Peak 535.93M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_floor_lamp_06__base
+Fra:1 Mem:535.95M (Peak 535.95M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_floor_lamp_06__shade
+Fra:1 Mem:535.96M (Peak 535.96M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_art_frame_08__frame
+Fra:1 Mem:535.97M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_art_frame_08__mat
+Fra:1 Mem:534.55M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r3_art_frame_08__canvas
+Fra:1 Mem:534.54M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r5_toilet_01__base
+Fra:1 Mem:534.55M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r5_toilet_01__bowl
+Fra:1 Mem:534.59M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r5_toilet_01__lid
+Fra:1 Mem:534.63M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r5_toilet_01__button
+Fra:1 Mem:534.66M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__leg_0
+Fra:1 Mem:533.70M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__leg_1
+Fra:1 Mem:533.72M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__leg_3
+Fra:1 Mem:534.21M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__mattress
+Fra:1 Mem:535.21M (Peak 535.97M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__pillow_0
+Fra:1 Mem:536.70M (Peak 536.70M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__pillow_1
+Fra:1 Mem:538.85M (Peak 538.85M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__headboard
+Fra:1 Mem:541.38M (Peak 541.38M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_king_01__throw
+Fra:1 Mem:551.21M (Peak 551.21M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__leg_0
+Fra:1 Mem:560.37M (Peak 560.37M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__leg_1
+Fra:1 Mem:565.08M (Peak 565.08M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__leg_2
+Fra:1 Mem:565.08M (Peak 565.08M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__leg_3
+Fra:1 Mem:564.11M (Peak 565.08M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__body
+Fra:1 Mem:565.19M (Peak 565.19M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__top
+Fra:1 Mem:566.74M (Peak 566.74M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | throw_r2
+Fra:1 Mem:566.98M (Peak 566.98M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__drawer
+Fra:1 Mem:565.52M (Peak 566.98M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_02__handle
+Fra:1 Mem:565.52M (Peak 566.98M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_lamp_03__stem
+Fra:1 Mem:565.99M (Peak 566.98M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_lamp_03__shade
+Fra:1 Mem:570.32M (Peak 570.32M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__leg_0
+Fra:1 Mem:572.05M (Peak 572.79M) | Time:00:02.68 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__leg_1
+Fra:1 Mem:571.76M (Peak 572.79M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__leg_2
+Fra:1 Mem:573.48M (Peak 573.48M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__leg_3
+Fra:1 Mem:573.49M (Peak 573.49M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__body
+Fra:1 Mem:574.48M (Peak 574.49M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__top
+Fra:1 Mem:573.45M (Peak 574.49M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__drawer
+Fra:1 Mem:573.53M (Peak 574.49M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GlassTransmission.001
+Fra:1 Mem:579.26M (Peak 579.60M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_nightstand_04__handle
+Fra:1 Mem:578.29M (Peak 579.60M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_lamp_05__base
+Fra:1 Mem:578.29M (Peak 579.60M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_bed_lamp_05__shade
+Fra:1 Mem:579.31M (Peak 579.60M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_wardrobe_wide_06__body
+Fra:1 Mem:579.84M (Peak 579.84M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_wardrobe_wide_06__plinth
+Fra:1 Mem:581.17M (Peak 581.17M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_wardrobe_wide_06__door_0
+Fra:1 Mem:581.28M (Peak 581.28M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_wardrobe_wide_06__handle_0
+Fra:1 Mem:581.31M (Peak 581.31M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_wardrobe_wide_06__door_1
+Fra:1 Mem:581.32M (Peak 581.32M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_wardrobe_wide_06__door_2
+Fra:1 Mem:581.32M (Peak 581.32M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_wardrobe_wide_06__handle_2
+Fra:1 Mem:581.33M (Peak 581.33M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_rug_07__border_x_-1
+Fra:1 Mem:581.34M (Peak 581.34M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r6_rug_07__border_z_1
+Fra:1 Mem:581.35M (Peak 581.35M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_toilet_01__pedestal
+Fra:1 Mem:581.36M (Peak 581.36M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_toilet_01__bowl
+Fra:1 Mem:581.38M (Peak 581.38M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_toilet_01__tank
+Fra:1 Mem:581.39M (Peak 581.39M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_toilet_01__lid
+Fra:1 Mem:581.40M (Peak 581.40M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_vanity_02__cabinet
+Fra:1 Mem:581.35M (Peak 581.40M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_vanity_02__counter
+Fra:1 Mem:581.41M (Peak 581.41M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_vanity_02__basin
+Fra:1 Mem:581.42M (Peak 581.42M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_vanity_02__spout
+Fra:1 Mem:581.50M (Peak 581.50M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_vanity_02__door_1
+Fra:1 Mem:582.52M (Peak 582.52M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_vanity_02__handle_1
+Fra:1 Mem:582.53M (Peak 582.53M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_towel_rail_04__rail
+Fra:1 Mem:582.56M (Peak 582.56M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GlassAlpha.001
+Fra:1 Mem:583.57M (Peak 583.57M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | L0_Furniture_r9_towel_rail_04__towel
+Fra:1 Mem:583.61M (Peak 583.61M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | ground
+Fra:1 Mem:583.64M (Peak 583.64M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GlamVelvetSofa_legs
+Fra:1 Mem:583.67M (Peak 583.67M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | leaves
+Fra:1 Mem:584.22M (Peak 584.22M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | dirt
+Fra:1 Mem:584.27M (Peak 584.27M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | firefly1_wing_right
+Fra:1 Mem:584.95M (Peak 584.95M) | Time:00:02.69 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | firefly1_wing_left
+Fra:1 Mem:585.02M (Peak 585.02M) | Time:00:02.70 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | firefly2
+Fra:1 Mem:585.21M (Peak 585.21M) | Time:00:02.70 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GlassAlpha
+Fra:1 Mem:586.24M (Peak 586.24M) | Time:00:02.70 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | GlassTransmission
+Fra:1 Mem:586.72M (Peak 586.72M) | Time:00:02.70 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flowers1.001
+Fra:1 Mem:601.20M (Peak 607.46M) | Time:00:02.74 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:601.20M (Peak 607.46M) | Time:00:02.74 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Image_3.003
+Fra:1 Mem:601.20M (Peak 607.46M) | Time:00:02.74 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Image_0.001
+Fra:1 Mem:601.20M (Peak 607.46M) | Time:00:02.74 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Image_1.002
+Fra:1 Mem:602.21M (Peak 607.46M) | Time:00:02.78 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Images | Loading Image_1.003
+Fra:1 Mem:614.22M (Peak 622.22M) | Time:00:02.80 | Mem:5.00M, Peak:5.00M | Scene, ViewLayer | Updating Images | Loading Image_2.002
+Fra:1 Mem:618.21M (Peak 626.22M) | Time:00:02.81 | Mem:9.00M, Peak:9.00M | Scene, ViewLayer | Updating Images | Loading Image_0.003
+Fra:1 Mem:618.22M (Peak 634.23M) | Time:00:02.82 | Mem:13.00M, Peak:13.00M | Scene, ViewLayer | Updating Images | Loading Image_3.002
+Fra:1 Mem:626.21M (Peak 634.23M) | Time:00:02.82 | Mem:17.00M, Peak:17.00M | Scene, ViewLayer | Updating Images | Loading Image_1.004
+Fra:1 Mem:634.21M (Peak 650.23M) | Time:00:02.83 | Mem:21.00M, Peak:21.00M | Scene, ViewLayer | Updating Images | Loading Image_2.003
+Fra:1 Mem:634.21M (Peak 650.23M) | Time:00:02.83 | Mem:25.00M, Peak:25.00M | Scene, ViewLayer | Updating Images | Loading Image_0.004
+Fra:1 Mem:670.21M (Peak 686.23M) | Time:00:03.04 | Mem:69.00M, Peak:69.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:670.21M (Peak 686.23M) | Time:00:03.04 | Mem:69.00M, Peak:69.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:670.21M (Peak 698.59M) | Time:00:03.21 | Mem:69.02M, Peak:69.02M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:670.21M (Peak 698.59M) | Time:00:03.21 | Mem:69.02M, Peak:69.02M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:670.32M (Peak 698.59M) | Time:00:03.21 | Mem:69.05M, Peak:69.05M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:670.32M (Peak 698.59M) | Time:00:03.21 | Mem:69.05M, Peak:69.05M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:670.32M (Peak 698.59M) | Time:00:03.21 | Mem:69.05M, Peak:69.05M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:670.32M (Peak 698.59M) | Time:00:03.21 | Mem:69.05M, Peak:69.05M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:670.32M (Peak 698.59M) | Time:00:03.21 | Mem:69.05M, Peak:69.05M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:670.32M (Peak 698.59M) | Time:00:03.21 | Mem:69.05M, Peak:69.05M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:670.39M (Peak 698.59M) | Time:00:03.21 | Mem:69.11M, Peak:69.11M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:670.39M (Peak 698.59M) | Time:00:03.21 | Mem:69.11M, Peak:69.11M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:670.39M (Peak 698.59M) | Time:00:03.21 | Mem:69.11M, Peak:69.11M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:670.39M (Peak 698.59M) | Time:00:03.21 | Mem:69.11M, Peak:69.11M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:710.03M (Peak 710.03M) | Time:00:03.30 | Mem:69.11M, Peak:69.11M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:730.83M (Peak 730.83M) | Time:00:03.32 | Mem:69.13M, Peak:69.13M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:730.79M (Peak 730.83M) | Time:00:03.32 | Mem:89.87M, Peak:89.87M | Scene, ViewLayer | Updating Geometry BVH L0_Walls 2/264 | Building BVH
+Fra:1 Mem:730.79M (Peak 730.83M) | Time:00:03.32 | Mem:89.87M, Peak:89.87M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__leg_0 15/264 | Building BVH
+Fra:1 Mem:730.79M (Peak 730.83M) | Time:00:03.32 | Mem:89.87M, Peak:89.87M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r0_toilet_01__base 8/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.80M (Peak 730.83M) | Time:00:03.32 | Mem:89.87M, Peak:89.87M | Scene, ViewLayer | Updating Geometry BVH Cube.005 264/264 | Building BVH
+Fra:1 Mem:730.80M (Peak 730.83M) | Time:00:03.32 | Mem:89.87M, Peak:89.87M | Scene, ViewLayer | Updating Geometry BVH Cube.005 264/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.45M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:90.55M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__leg_1 16/264 | Building BVH
+Fra:1 Mem:731.45M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:90.55M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__leg_1 16/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.45M (Peak 731.45M) | Time:00:03.33 | Mem:90.57M, Peak:90.57M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__leg_2 17/264 | Building BVH
+Fra:1 Mem:731.45M (Peak 731.45M) | Time:00:03.33 | Mem:90.57M, Peak:90.57M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__leg_2 17/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.45M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:90.57M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__leg_3 18/264 | Building BVH
+Fra:1 Mem:731.45M (Peak 731.45M) | Time:00:03.33 | Mem:90.58M, Peak:90.58M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__leg_3 18/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.43M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:90.59M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__apron 19/264 | Building BVH
+Fra:1 Mem:731.43M (Peak 731.45M) | Time:00:03.33 | Mem:90.57M, Peak:90.59M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_table_6_01__apron 19/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.43M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:90.59M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_pendant_02__cord 20/264 | Building BVH
+Fra:1 Mem:731.43M (Peak 731.45M) | Time:00:03.33 | Mem:90.59M, Peak:90.59M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_pendant_02__cord 20/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.39M (Peak 731.45M) | Time:00:03.33 | Mem:90.73M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_pendant_02__shade 21/264 | Building BVH
+Fra:1 Mem:731.39M (Peak 731.45M) | Time:00:03.33 | Mem:90.73M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_pendant_02__shade 21/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.31M (Peak 731.45M) | Time:00:03.33 | Mem:90.51M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_pendant_02__bulb 22/264 | Building BVH
+Fra:1 Mem:731.31M (Peak 731.45M) | Time:00:03.33 | Mem:90.53M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_pendant_02__bulb 22/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.31M (Peak 731.45M) | Time:00:03.33 | Mem:90.52M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_0 23/264 | Building BVH
+Fra:1 Mem:731.31M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_0 23/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.30M (Peak 731.45M) | Time:00:03.33 | Mem:90.52M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_1 24/264 | Building BVH
+Fra:1 Mem:731.30M (Peak 731.45M) | Time:00:03.33 | Mem:90.65M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_1 24/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.28M (Peak 731.45M) | Time:00:03.33 | Mem:90.53M, Peak:90.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_2 25/264 | Building BVH
+Fra:1 Mem:731.28M (Peak 731.45M) | Time:00:03.33 | Mem:91.35M, Peak:91.35M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_2 25/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.92M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH Cube.004 263/264 | Building BVH
+Fra:1 Mem:730.92M (Peak 731.45M) | Time:00:03.33 | Mem:90.54M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH Cube.004 263/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.28M (Peak 731.45M) | Time:00:03.34 | Mem:91.11M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_3 26/264 | Building BVH
+Fra:1 Mem:731.28M (Peak 731.45M) | Time:00:03.34 | Mem:91.11M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__leg_3 26/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.20M (Peak 731.45M) | Time:00:03.34 | Mem:90.87M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__seat 27/264 | Building BVH
+Fra:1 Mem:731.20M (Peak 731.45M) | Time:00:03.34 | Mem:90.90M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__seat 27/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.20M (Peak 731.45M) | Time:00:03.34 | Mem:90.91M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__cushion 28/264 | Building BVH
+Fra:1 Mem:731.20M (Peak 731.45M) | Time:00:03.34 | Mem:90.91M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__cushion 28/264 | Building OptiX acceleration structure
+Fra:1 Mem:733.39M (Peak 733.40M) | Time:00:03.34 | Mem:90.88M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__back 29/264 | Building BVH
+Fra:1 Mem:733.39M (Peak 733.40M) | Time:00:03.34 | Mem:90.89M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_03__back 29/264 | Building OptiX acceleration structure
+Fra:1 Mem:733.40M (Peak 733.40M) | Time:00:03.34 | Mem:90.89M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_0 30/264 | Building BVH
+Fra:1 Mem:733.40M (Peak 733.40M) | Time:00:03.34 | Mem:90.91M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_0 30/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:90.89M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_1 31/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:90.91M, Peak:92.38M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_1 31/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.56M, Peak:94.57M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_2 32/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.56M, Peak:94.57M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_2 32/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.56M, Peak:94.58M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_3 33/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.59M, Peak:94.59M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__leg_3 33/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.56M, Peak:94.59M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__seat 34/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.56M, Peak:94.59M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__seat 34/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.60M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__cushion 35/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 734.86M) | Time:00:03.34 | Mem:94.60M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__cushion 35/264 | Building OptiX acceleration structure
+Fra:1 Mem:737.05M (Peak 737.06M) | Time:00:03.34 | Mem:94.57M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__back 36/264 | Building BVH
+Fra:1 Mem:737.05M (Peak 737.06M) | Time:00:03.34 | Mem:94.57M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_04__back 36/264 | Building OptiX acceleration structure
+Fra:1 Mem:737.05M (Peak 737.06M) | Time:00:03.34 | Mem:94.58M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_0 37/264 | Building BVH
+Fra:1 Mem:737.05M (Peak 737.06M) | Time:00:03.34 | Mem:94.59M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_0 37/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.34 | Mem:94.58M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_1 38/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.34 | Mem:94.59M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_1 38/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.34 | Mem:94.58M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_2 39/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.34 | Mem:94.60M, Peak:94.60M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_2 39/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.35 | Mem:98.25M, Peak:98.26M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_3 40/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.35 | Mem:99.07M, Peak:99.07M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__leg_3 40/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.15M (Peak 738.52M) | Time:00:03.35 | Mem:98.26M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH Cube.003 262/264 | Building BVH
+Fra:1 Mem:738.15M (Peak 738.52M) | Time:00:03.35 | Mem:98.27M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH Cube.003 262/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.35 | Mem:98.62M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__seat 41/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.35 | Mem:98.64M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__seat 41/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.35 | Mem:98.66M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__cushion 42/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 738.52M) | Time:00:03.35 | Mem:98.66M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__cushion 42/264 | Building OptiX acceleration structure
+Fra:1 Mem:740.71M (Peak 740.72M) | Time:00:03.35 | Mem:98.63M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__back 43/264 | Building BVH
+Fra:1 Mem:740.71M (Peak 740.72M) | Time:00:03.35 | Mem:98.63M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_05__back 43/264 | Building OptiX acceleration structure
+Fra:1 Mem:742.18M (Peak 742.18M) | Time:00:03.35 | Mem:98.63M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_0 44/264 | Building BVH
+Fra:1 Mem:742.18M (Peak 742.18M) | Time:00:03.35 | Mem:98.65M, Peak:100.10M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_0 44/264 | Building OptiX acceleration structure
+Fra:1 Mem:742.18M (Peak 742.18M) | Time:00:03.35 | Mem:102.30M, Peak:102.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_1 45/264 | Building BVH
+Fra:1 Mem:742.18M (Peak 742.18M) | Time:00:03.35 | Mem:102.30M, Peak:102.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_1 45/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.39M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_2 46/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.39M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_2 46/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.39M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_3 47/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.40M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__leg_3 47/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.42M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__seat 48/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.42M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__seat 48/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.42M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__cushion 49/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:102.42M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__cushion 49/264 | Building OptiX acceleration structure
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.36 | Mem:102.40M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__back 50/264 | Building BVH
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.36 | Mem:102.40M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_06__back 50/264 | Building OptiX acceleration structure
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.36 | Mem:102.40M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_0 51/264 | Building BVH
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.36 | Mem:102.40M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_0 51/264 | Building OptiX acceleration structure
+Fra:1 Mem:742.18M (Peak 742.18M) | Time:00:03.36 | Mem:102.40M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_1 52/264 | Building BVH
+Fra:1 Mem:742.18M (Peak 742.18M) | Time:00:03.36 | Mem:102.40M, Peak:120.73M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_1 52/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:106.20M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_2 53/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:106.21M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_2 53/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:106.21M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_3 54/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.36 | Mem:106.22M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__leg_3 54/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:106.20M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__seat 55/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:106.20M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__seat 55/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.16M (Peak 742.18M) | Time:00:03.37 | Mem:106.21M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH Cube.002 261/264 | Building BVH
+Fra:1 Mem:738.16M (Peak 742.18M) | Time:00:03.37 | Mem:106.22M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH Cube.002 261/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:106.60M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__cushion 56/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:106.58M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__cushion 56/264 | Building OptiX acceleration structure
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.37 | Mem:106.59M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__back 57/264 | Building BVH
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.37 | Mem:106.59M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_dining_chair_07__back 57/264 | Building OptiX acceleration structure
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.37 | Mem:106.58M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_0 58/264 | Building BVH
+Fra:1 Mem:740.71M (Peak 742.18M) | Time:00:03.37 | Mem:106.58M, Peak:124.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_0 58/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.36M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_1 59/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.37M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_1 59/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.37M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_2 60/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.37M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_2 60/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.36M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_3 61/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.37M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__leg_3 61/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.36M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__body 62/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.37 | Mem:110.36M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__body 62/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.36M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__top 63/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.36M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__top 63/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.37M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__door_0 64/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.37M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__door_0 64/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.39M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__handle_0 65/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.39M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__handle_0 65/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.38M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__door_1 66/264 | Building BVH
+Fra:1 Mem:738.52M (Peak 742.18M) | Time:00:03.38 | Mem:110.38M, Peak:128.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__door_1 66/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:110.49M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__handle_1 67/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:110.50M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__handle_1 67/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:110.50M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__vase 68/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:110.50M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r1_sideboard_08__vase 68/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:110.49M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_0 69/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:110.49M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_0 69/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:110.49M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_1 70/264 | Building BVH
+Fra:1 Mem:734.86M (Peak 742.18M) | Time:00:03.38 | Mem:112.35M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_1 70/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.49M (Peak 742.18M) | Time:00:03.39 | Mem:110.51M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH Cube.001 260/264 | Building BVH
+Fra:1 Mem:734.49M (Peak 742.18M) | Time:00:03.39 | Mem:110.52M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH Cube.001 260/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.85M (Peak 742.18M) | Time:00:03.39 | Mem:110.87M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_2 71/264 | Building BVH
+Fra:1 Mem:734.85M (Peak 742.18M) | Time:00:03.39 | Mem:110.89M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_2 71/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.85M (Peak 742.18M) | Time:00:03.39 | Mem:110.88M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_3 72/264 | Building BVH
+Fra:1 Mem:734.85M (Peak 742.18M) | Time:00:03.39 | Mem:110.88M, Peak:128.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__leg_3 72/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.19M (Peak 742.18M) | Time:00:03.39 | Mem:110.97M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__frame 73/264 | Building BVH
+Fra:1 Mem:731.19M (Peak 742.18M) | Time:00:03.39 | Mem:110.97M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__frame 73/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.20M (Peak 742.18M) | Time:00:03.39 | Mem:110.96M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__mattress 74/264 | Building BVH
+Fra:1 Mem:731.20M (Peak 742.18M) | Time:00:03.39 | Mem:110.98M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__mattress 74/264 | Building OptiX acceleration structure
+Fra:1 Mem:732.68M (Peak 742.18M) | Time:00:03.39 | Mem:110.98M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__duvet 75/264 | Building BVH
+Fra:1 Mem:732.68M (Peak 742.18M) | Time:00:03.39 | Mem:110.98M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__duvet 75/264 | Building OptiX acceleration structure
+Fra:1 Mem:735.15M (Peak 742.18M) | Time:00:03.39 | Mem:111.00M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__pillow_0 76/264 | Building BVH
+Fra:1 Mem:735.15M (Peak 742.18M) | Time:00:03.39 | Mem:111.00M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__pillow_0 76/264 | Building OptiX acceleration structure
+Fra:1 Mem:737.62M (Peak 742.18M) | Time:00:03.39 | Mem:112.46M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__pillow_1 77/264 | Building BVH
+Fra:1 Mem:737.62M (Peak 742.18M) | Time:00:03.39 | Mem:112.46M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__pillow_1 77/264 | Building OptiX acceleration structure
+Fra:1 Mem:741.07M (Peak 742.18M) | Time:00:03.40 | Mem:120.87M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__headboard 78/264 | Building BVH
+Fra:1 Mem:741.07M (Peak 742.18M) | Time:00:03.40 | Mem:120.87M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__headboard 78/264 | Building OptiX acceleration structure
+Fra:1 Mem:741.94M (Peak 742.18M) | Time:00:03.40 | Mem:120.88M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__throw 79/264 | Building BVH
+Fra:1 Mem:741.94M (Peak 742.18M) | Time:00:03.40 | Mem:120.88M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_king_01__throw 79/264 | Building OptiX acceleration structure
+Fra:1 Mem:743.42M (Peak 743.42M) | Time:00:03.40 | Mem:121.38M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_0 80/264 | Building BVH
+Fra:1 Mem:743.42M (Peak 743.42M) | Time:00:03.40 | Mem:121.38M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_0 80/264 | Building OptiX acceleration structure
+Fra:1 Mem:743.42M (Peak 743.42M) | Time:00:03.40 | Mem:121.73M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_1 81/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:121.75M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_1 81/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:121.74M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_2 82/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:121.76M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_2 82/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.22M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_3 83/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.23M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__leg_3 83/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.21M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__body 84/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.23M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__body 84/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.22M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__top 85/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.22M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__top 85/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.05M (Peak 744.41M) | Time:00:03.40 | Mem:124.25M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH Cube 259/264 | Building BVH
+Fra:1 Mem:744.05M (Peak 744.41M) | Time:00:03.40 | Mem:124.26M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH Cube 259/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.61M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__drawer 86/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.62M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__drawer 86/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.61M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__handle 87/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.62M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_02__handle 87/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.61M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_03__base 88/264 | Building BVH
+Fra:1 Mem:744.41M (Peak 744.41M) | Time:00:03.40 | Mem:124.61M, Peak:129.31M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_03__base 88/264 | Building OptiX acceleration structure
+Fra:1 Mem:741.94M (Peak 744.41M) | Time:00:03.41 | Mem:137.26M, Peak:137.26M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_03__stem 89/264 | Building BVH
+Fra:1 Mem:741.94M (Peak 744.41M) | Time:00:03.41 | Mem:137.26M, Peak:137.26M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_03__stem 89/264 | Building OptiX acceleration structure
+Fra:1 Mem:739.47M (Peak 744.41M) | Time:00:03.41 | Mem:130.57M, Peak:137.26M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_03__shade 90/264 | Building BVH
+Fra:1 Mem:739.47M (Peak 744.41M) | Time:00:03.41 | Mem:130.57M, Peak:137.26M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_03__shade 90/264 | Building OptiX acceleration structure
+Fra:1 Mem:737.01M (Peak 744.41M) | Time:00:03.42 | Mem:130.69M, Peak:137.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_0 91/264 | Building BVH
+Fra:1 Mem:737.01M (Peak 744.41M) | Time:00:03.42 | Mem:130.69M, Peak:137.50M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_0 91/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.54M (Peak 744.41M) | Time:00:03.42 | Mem:127.24M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_1 92/264 | Building BVH
+Fra:1 Mem:734.54M (Peak 744.41M) | Time:00:03.42 | Mem:129.69M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_1 92/264 | Building OptiX acceleration structure
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.35M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_2 93/264 | Building BVH
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.37M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_2 93/264 | Building OptiX acceleration structure
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.35M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_3 94/264 | Building BVH
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.37M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__leg_3 94/264 | Building OptiX acceleration structure
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.36M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__body 95/264 | Building BVH
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.37M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__body 95/264 | Building OptiX acceleration structure
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.36M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__top 96/264 | Building BVH
+Fra:1 Mem:733.67M (Peak 744.41M) | Time:00:03.42 | Mem:125.36M, Peak:137.62M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__top 96/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:125.52M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__drawer 97/264 | Building BVH
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:125.52M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__drawer 97/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:125.51M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__handle 98/264 | Building BVH
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:125.51M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_nightstand_04__handle 98/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:125.51M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_05__base 99/264 | Building BVH
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:125.54M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_05__base 99/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:126.34M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_05__stem 100/264 | Building BVH
+Fra:1 Mem:731.20M (Peak 744.41M) | Time:00:03.43 | Mem:127.37M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_05__stem 100/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.43 | Mem:125.53M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassTransmission.001 258/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.43 | Mem:125.53M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassTransmission.001 258/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.59M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_05__shade 101/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.61M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_bed_lamp_05__shade 101/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.60M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__body 102/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.62M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__body 102/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.60M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__plinth 103/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.63M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__plinth 103/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.61M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__top 104/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.61M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__top 104/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.61M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__door_0 105/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.63M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__door_0 105/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.62M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__handle_0 106/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.63M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__handle_0 106/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.64M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__door_1 107/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.64M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__door_1 107/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.62M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__handle_1 108/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.62M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__handle_1 108/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.63M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__door_2 109/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.66M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__door_2 109/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.63M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__handle_2 110/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.43 | Mem:125.63M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_wardrobe_wide_06__handle_2 110/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.63M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__top 111/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.65M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__top 111/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.64M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_0 112/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.66M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_0 112/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.64M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_1 113/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.65M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_1 113/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.65M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_2 114/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.66M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_2 114/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.65M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_3 115/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.79M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__leg_3 115/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.44 | Mem:125.67M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassAlpha.001 257/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.44 | Mem:125.68M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassAlpha.001 257/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.72M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_unit 116/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.72M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_unit 116/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.73M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_0 117/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_0 117/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.73M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_1 118/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_1 118/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.73M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_2 119/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.75M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__drawer_2 119/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.74M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__monitor 120/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.75M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__monitor 120/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.74M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__monitor_stand 121/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.44 | Mem:125.74M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__monitor_stand 121/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__monitor_base 122/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__monitor_base 122/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.75M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__keyboard 123/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_desk_07__keyboard 123/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.75M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__rug 124/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.44 | Mem:125.75M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__rug 124/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.45 | Mem:125.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_x_-1 125/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.45 | Mem:125.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_x_-1 125/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_z_-1 126/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.78M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_z_-1 126/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_x_1 127/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.78M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_x_1 127/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_z_1 128/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_rug_08__border_z_1 128/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_art_frame_09__frame 129/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_art_frame_09__frame 129/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:125.78M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_art_frame_09__mat 130/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.45 | Mem:126.09M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_art_frame_09__mat 130/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.45 | Mem:125.78M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH Flowers.001 256/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.45 | Mem:125.81M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH Flowers.001 256/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.87M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_art_frame_09__canvas 131/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.88M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r2_art_frame_09__canvas 131/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.87M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_0 132/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.89M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_0 132/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.87M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_1 133/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.88M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_1 133/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.88M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_2 134/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.89M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_2 134/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.88M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_3 135/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.91M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__leg_3 135/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.88M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__body 136/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.89M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__body 136/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.89M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__top 137/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.91M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__top 137/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.90M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__door_0 138/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.90M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__door_0 138/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.90M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__handle_0 139/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.92M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__handle_0 139/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.45 | Mem:125.90M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__door_1 140/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.92M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__door_1 140/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.91M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__handle_1 141/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.92M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__handle_1 141/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.91M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__vent 142/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.93M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_tv_stand_01__vent 142/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.91M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__base 143/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.94M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__base 143/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.93M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__neck 144/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.93M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__neck 144/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:125.92M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__panel 145/264 | Building BVH
+Fra:1 Mem:730.91M (Peak 744.41M) | Time:00:03.46 | Mem:126.30M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__panel 145/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.46 | Mem:125.94M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassTransmission 255/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.46 | Mem:125.94M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassTransmission 255/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.00M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__frame 146/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__frame 146/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__screen_glow 147/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_television_02__screen_glow 147/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.01M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__top 148/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.03M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__top 148/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__shelf 149/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.03M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__shelf 149/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_0 150/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_0 150/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_1 151/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.02M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_1 151/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.03M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_2 152/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_2 152/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.03M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_3 153/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_coffee_table_04__leg_3 153/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.04M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__rug 154/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.46 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__rug 154/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.04M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_x_-1 155/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_x_-1 155/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.04M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_z_-1 156/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.06M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_z_-1 156/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_x_1 157/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_x_1 157/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_z_1 158/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.06M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_rug_05__border_z_1 158/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_floor_lamp_06__base 159/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.05M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_floor_lamp_06__base 159/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.06M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_floor_lamp_06__pole 160/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.20M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_floor_lamp_06__pole 160/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.47 | Mem:126.07M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassAlpha 254/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.47 | Mem:126.08M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH GlassAlpha 254/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.13M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_floor_lamp_06__shade 161/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.15M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_floor_lamp_06__shade 161/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.17M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_art_frame_08__frame 162/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.17M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_art_frame_08__frame 162/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.14M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_art_frame_08__mat 163/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.17M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_art_frame_08__mat 163/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.15M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_art_frame_08__canvas 164/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.16M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r3_art_frame_08__canvas 164/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.15M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__base 165/264 | Building BVH
+Fra:1 Mem:730.89M (Peak 744.41M) | Time:00:03.47 | Mem:126.16M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__base 165/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.16M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__pedestal 166/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.16M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__pedestal 166/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.16M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__bowl 167/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.47 | Mem:126.16M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__bowl 167/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.47 | Mem:126.19M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__tank 168/264 | Building BVH
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.47 | Mem:126.19M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__tank 168/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.48 | Mem:126.19M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__lid 169/264 | Building BVH
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.48 | Mem:126.21M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__lid 169/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.20M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__button 170/264 | Building BVH
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.21M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r5_toilet_01__button 170/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.22M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_0 171/264 | Building BVH
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.22M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_0 171/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.22M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_1 172/264 | Building BVH
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.22M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_1 172/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.21M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_2 173/264 | Building BVH
+Fra:1 Mem:730.93M (Peak 744.41M) | Time:00:03.48 | Mem:126.22M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_2 173/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.48 | Mem:126.21M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_3 174/264 | Building BVH
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.48 | Mem:126.22M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__leg_3 174/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.48 | Mem:126.53M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__frame 175/264 | Building BVH
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.48 | Mem:126.53M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__frame 175/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.48 | Mem:126.23M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH Flowers 253/264 | Building BVH
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.48 | Mem:126.24M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH Flowers 253/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.94M (Peak 744.41M) | Time:00:03.48 | Mem:126.34M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__mattress 176/264 | Building BVH
+Fra:1 Mem:730.94M (Peak 744.41M) | Time:00:03.48 | Mem:126.34M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__mattress 176/264 | Building OptiX acceleration structure
+Fra:1 Mem:732.42M (Peak 744.41M) | Time:00:03.48 | Mem:126.33M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__duvet 177/264 | Building BVH
+Fra:1 Mem:732.42M (Peak 744.41M) | Time:00:03.48 | Mem:126.33M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__duvet 177/264 | Building OptiX acceleration structure
+Fra:1 Mem:734.89M (Peak 744.41M) | Time:00:03.48 | Mem:127.80M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__pillow_0 178/264 | Building BVH
+Fra:1 Mem:734.89M (Peak 744.41M) | Time:00:03.48 | Mem:127.80M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__pillow_0 178/264 | Building OptiX acceleration structure
+Fra:1 Mem:738.35M (Peak 744.41M) | Time:00:03.48 | Mem:133.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__pillow_1 179/264 | Building BVH
+Fra:1 Mem:738.35M (Peak 744.41M) | Time:00:03.48 | Mem:133.76M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__pillow_1 179/264 | Building OptiX acceleration structure
+Fra:1 Mem:739.83M (Peak 744.41M) | Time:00:03.48 | Mem:133.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__headboard 180/264 | Building BVH
+Fra:1 Mem:739.83M (Peak 744.41M) | Time:00:03.48 | Mem:133.77M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__headboard 180/264 | Building OptiX acceleration structure
+Fra:1 Mem:741.68M (Peak 744.41M) | Time:00:03.48 | Mem:134.67M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__throw 181/264 | Building BVH
+Fra:1 Mem:741.68M (Peak 744.41M) | Time:00:03.48 | Mem:134.67M, Peak:137.81M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_king_01__throw 181/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.56M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_0 182/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.59M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_0 182/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.56M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_1 183/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.56M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_1 183/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.56M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_2 184/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.58M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_2 184/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.57M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_3 185/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.59M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__leg_3 185/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.57M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__body 186/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.59M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__body 186/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.58M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__top 187/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.59M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__top 187/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.58M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__drawer 188/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.58M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__drawer 188/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.60M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__handle 189/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.61M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_02__handle 189/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.59M, Peak:139.68M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_03__base 190/264 | Building BVH
+Fra:1 Mem:744.13M (Peak 744.41M) | Time:00:03.49 | Mem:139.75M, Peak:139.75M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_03__base 190/264 | Building OptiX acceleration structure
+Fra:1 Mem:744.05M (Peak 744.41M) | Time:00:03.49 | Mem:139.60M, Peak:139.96M | Scene, ViewLayer | Updating Geometry BVH firefly2_wing_right 252/264 | Building BVH
+Fra:1 Mem:744.05M (Peak 744.41M) | Time:00:03.49 | Mem:139.60M, Peak:139.96M | Scene, ViewLayer | Updating Geometry BVH firefly2_wing_right 252/264 | Building OptiX acceleration structure
+Fra:1 Mem:741.58M (Peak 744.41M) | Time:00:03.50 | Mem:145.28M, Peak:152.05M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_03__stem 191/264 | Building BVH
+Fra:1 Mem:741.58M (Peak 744.41M) | Time:00:03.50 | Mem:145.28M, Peak:152.05M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_03__stem 191/264 | Building OptiX acceleration structure
+Fra:1 Mem:739.11M (Peak 744.41M) | Time:00:03.50 | Mem:145.44M, Peak:152.22M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_03__shade 192/264 | Building BVH
+Fra:1 Mem:739.11M (Peak 744.41M) | Time:00:03.50 | Mem:145.44M, Peak:152.22M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_03__shade 192/264 | Building OptiX acceleration structure
+Fra:1 Mem:736.64M (Peak 744.41M) | Time:00:03.50 | Mem:141.92M, Peak:152.37M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_0 193/264 | Building BVH
+Fra:1 Mem:736.64M (Peak 744.41M) | Time:00:03.50 | Mem:141.92M, Peak:152.37M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_0 193/264 | Building OptiX acceleration structure
+Fra:1 Mem:735.77M (Peak 744.41M) | Time:00:03.51 | Mem:140.01M, Peak:152.37M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_1 194/264 | Building BVH
+Fra:1 Mem:735.77M (Peak 744.41M) | Time:00:03.51 | Mem:140.01M, Peak:152.37M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_1 194/264 | Building OptiX acceleration structure
+Fra:1 Mem:733.30M (Peak 744.41M) | Time:00:03.51 | Mem:145.59M, Peak:152.45M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_2 195/264 | Building BVH
+Fra:1 Mem:733.30M (Peak 744.41M) | Time:00:03.51 | Mem:145.59M, Peak:152.45M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_2 195/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.51 | Mem:140.19M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_3 196/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.51 | Mem:140.19M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__leg_3 196/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.51 | Mem:140.17M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__body 197/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.51 | Mem:140.19M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__body 197/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.51 | Mem:140.18M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__top 198/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.51 | Mem:140.20M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__top 198/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.18M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__drawer 199/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.18M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__drawer 199/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.19M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__handle 200/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_nightstand_04__handle 200/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.19M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_05__base 201/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_05__base 201/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.20M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_05__stem 202/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.20M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_05__stem 202/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.21M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_05__shade 203/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_bed_lamp_05__shade 203/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__body 204/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.23M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__body 204/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.21M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__plinth 205/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__plinth 205/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly2_wing_left 251/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly2_wing_left 251/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__top 206/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__top 206/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.22M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__door_0 207/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.23M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__door_0 207/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.24M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__handle_0 208/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.24M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__handle_0 208/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.23M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__door_1 209/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.24M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__door_1 209/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.23M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__handle_1 210/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__handle_1 210/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__door_2 211/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.27M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__door_2 211/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__handle_2 212/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.27M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_wardrobe_wide_06__handle_2 212/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__rug 213/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.26M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__rug 213/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_x_-1 214/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.52 | Mem:140.26M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_x_-1 214/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.53 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_z_-1 215/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.53 | Mem:140.26M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_z_-1 215/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.25M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_x_1 216/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.28M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_x_1 216/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.26M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_z_1 217/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.28M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_rug_07__border_z_1 217/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.26M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_art_frame_08__frame 218/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.29M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_art_frame_08__frame 218/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.27M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_art_frame_08__mat 219/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.27M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_art_frame_08__mat 219/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.27M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_art_frame_08__canvas 220/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.28M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r6_art_frame_08__canvas 220/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.27M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly2 250/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.30M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly2 250/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.27M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__base 221/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.29M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__base 221/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.29M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__pedestal 222/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.30M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__pedestal 222/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.29M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__bowl 223/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.53 | Mem:140.30M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__bowl 223/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.85M (Peak 744.41M) | Time:00:03.53 | Mem:140.31M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__tank 224/264 | Building BVH
+Fra:1 Mem:730.85M (Peak 744.41M) | Time:00:03.53 | Mem:140.31M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__tank 224/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.32M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__lid 225/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.32M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__lid 225/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.32M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__button 226/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.33M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_toilet_01__button 226/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.33M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__cabinet 227/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.33M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__cabinet 227/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.33M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__counter 228/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.33M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__counter 228/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.34M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__basin 229/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.53 | Mem:140.35M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__basin 229/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.53 | Mem:140.35M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__faucet 230/264 | Building BVH
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.53 | Mem:140.36M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__faucet 230/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.53 | Mem:140.35M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__spout 231/264 | Building BVH
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.53 | Mem:140.35M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__spout 231/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.53 | Mem:140.38M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__door_0 232/264 | Building BVH
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.53 | Mem:140.38M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__door_0 232/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.35M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__handle_0 233/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.36M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__handle_0 233/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.36M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__door_1 234/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.36M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__door_1 234/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.36M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__handle_1 235/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.36M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_vanity_02__handle_1 235/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.54 | Mem:140.36M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly1_wing_left 249/264 | Building BVH
+Fra:1 Mem:730.87M (Peak 744.41M) | Time:00:03.54 | Mem:140.38M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly1_wing_left 249/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.40M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_wall_mirror_03__frame 236/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.40M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_wall_mirror_03__frame 236/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.50M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_wall_mirror_03__glass 237/264 | Building BVH
+Fra:1 Mem:730.86M (Peak 744.41M) | Time:00:03.54 | Mem:140.50M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_wall_mirror_03__glass 237/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.38M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_towel_rail_04__rail 238/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.41M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_towel_rail_04__rail 238/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.40M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_towel_rail_04__towel 239/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.41M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH L0_Furniture_r9_towel_rail_04__towel 239/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.40M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH Plane 240/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.40M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH Plane 240/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.54 | Mem:140.40M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH GlamVelvetSofa_legs 241/264 | Building BVH
+Fra:1 Mem:730.83M (Peak 744.41M) | Time:00:03.54 | Mem:140.42M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH GlamVelvetSofa_legs 241/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.43M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH GlamVelvetSofa_fabric 242/264 | Building BVH
+Fra:1 Mem:730.84M (Peak 744.41M) | Time:00:03.54 | Mem:140.43M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH GlamVelvetSofa_fabric 242/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.54 | Mem:140.47M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH GlamVelvetSofa_feet 243/264 | Building BVH
+Fra:1 Mem:730.90M (Peak 744.41M) | Time:00:03.54 | Mem:140.47M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH GlamVelvetSofa_feet 243/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.54 | Mem:140.49M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH pot 244/264 | Building BVH
+Fra:1 Mem:730.92M (Peak 744.41M) | Time:00:03.54 | Mem:140.49M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH pot 244/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.99M (Peak 744.41M) | Time:00:03.54 | Mem:140.57M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH leaves 245/264 | Building BVH
+Fra:1 Mem:730.99M (Peak 744.41M) | Time:00:03.54 | Mem:140.58M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH leaves 245/264 | Building OptiX acceleration structure
+Fra:1 Mem:731.22M (Peak 744.41M) | Time:00:03.54 | Mem:140.81M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH dirt 246/264 | Building BVH
+Fra:1 Mem:731.22M (Peak 744.41M) | Time:00:03.54 | Mem:140.81M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH dirt 246/264 | Building OptiX acceleration structure
+Fra:1 Mem:732.46M (Peak 744.41M) | Time:00:03.54 | Mem:140.80M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly1 247/264 | Building BVH
+Fra:1 Mem:732.46M (Peak 744.41M) | Time:00:03.54 | Mem:140.81M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly1 247/264 | Building OptiX acceleration structure
+Fra:1 Mem:732.46M (Peak 744.41M) | Time:00:03.55 | Mem:142.04M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly1_wing_right 248/264 | Building BVH
+Fra:1 Mem:732.46M (Peak 744.41M) | Time:00:03.55 | Mem:142.06M, Peak:152.52M | Scene, ViewLayer | Updating Geometry BVH firefly1_wing_right 248/264 | Building OptiX acceleration structure
+Fra:1 Mem:730.79M (Peak 744.41M) | Time:00:03.56 | Mem:142.10M, Peak:152.52M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:730.80M (Peak 744.41M) | Time:00:03.56 | Mem:142.10M, Peak:152.52M | Scene, ViewLayer | Updating Scene BVH | Building OptiX acceleration structure
+Fra:1 Mem:730.80M (Peak 744.41M) | Time:00:03.56 | Mem:142.14M, Peak:152.52M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:730.80M (Peak 744.41M) | Time:00:03.56 | Mem:142.14M, Peak:152.52M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:820.87M (Peak 820.87M) | Time:00:03.64 | Mem:142.14M, Peak:152.52M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:820.87M (Peak 820.87M) | Time:00:03.66 | Mem:232.21M, Peak:232.21M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:820.87M (Peak 820.87M) | Time:00:03.67 | Mem:232.21M, Peak:232.21M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:820.87M (Peak 820.87M) | Time:00:03.67 | Mem:232.22M, Peak:232.22M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:804.87M (Peak 820.87M) | Time:00:03.67 | Mem:216.22M, Peak:232.22M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:804.87M (Peak 820.87M) | Time:00:03.67 | Mem:216.22M, Peak:232.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:804.87M (Peak 820.87M) | Time:00:03.67 | Mem:216.30M, Peak:232.22M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:804.87M (Peak 820.87M) | Time:00:03.67 | Mem:216.30M, Peak:232.22M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:868.90M (Peak 1156.87M) | Time:00:04.03 | Mem:280.33M, Peak:440.30M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:879.92M (Peak 1156.87M) | Time:00:04.21 | Mem:291.35M, Peak:440.30M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:879.92M (Peak 1156.87M) | Time:00:04.21 | Mem:291.35M, Peak:440.30M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:879.92M (Peak 1156.87M) | Time:00:04.21 | Mem:291.27M, Peak:440.30M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:879.92M (Peak 1156.87M) | Time:00:04.21 | Mem:291.35M, Peak:440.30M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:879.92M (Peak 1156.87M) | Time:00:04.21 | Mem:291.35M, Peak:440.30M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:879.93M (Peak 1156.87M) | Time:00:04.21 | Mem:291.35M, Peak:440.30M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:883.93M (Peak 1156.87M) | Time:00:04.23 | Mem:683.36M, Peak:683.36M | Scene, ViewLayer | Sample 0/32
+Fra:1 Mem:1034.23M (Peak 1156.87M) | Time:00:04.40 | Remaining:00:05.11 | Mem:833.65M, Peak:833.65M | Scene, ViewLayer | Sample 1/32
+Fra:1 Mem:1097.52M (Peak 1192.44M) | Time:00:15.13 | Mem:833.65M, Peak:833.65M | Scene, ViewLayer | Sample 32/32
+Fra:1 Mem:1097.52M (Peak 1192.44M) | Time:00:15.13 | Mem:833.65M, Peak:833.65M | Scene, ViewLayer | Finished
+Saved: 'C:\frames\orbit_0000.jpg'
+Time: 00:15.81 (Saving: 00:00.68)
+
+FRAME orbit 0/130 15.8s

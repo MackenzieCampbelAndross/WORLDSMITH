@@ -1,0 +1,279 @@
+=== START orbit 2026-12-04T12:11:00 spp=24
+DEVICES [('NVIDIA GeForce RTX 4050 Laptop GPU', 'CUDA', False), ('AMD Ryzen 7 7435HS', 'CPU', False), ('NVIDIA GeForce RTX 4050 Laptop GPU', 'OPTIX', True)]
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0000.jpg'
+FRAME orbit 0/65 9.2s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0001.jpg'
+FRAME orbit 1/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0002.jpg'
+FRAME orbit 2/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0003.jpg'
+FRAME orbit 3/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0004.jpg'
+FRAME orbit 4/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0005.jpg'
+FRAME orbit 5/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0006.jpg'
+FRAME orbit 6/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0007.jpg'
+FRAME orbit 7/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0008.jpg'
+FRAME orbit 8/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0009.jpg'
+FRAME orbit 9/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0010.jpg'
+FRAME orbit 10/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0011.jpg'
+FRAME orbit 11/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0012.jpg'
+FRAME orbit 12/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0013.jpg'
+FRAME orbit 13/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0014.jpg'
+FRAME orbit 14/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0015.jpg'
+FRAME orbit 15/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0016.jpg'
+FRAME orbit 16/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0017.jpg'
+FRAME orbit 17/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0018.jpg'
+FRAME orbit 18/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0019.jpg'
+FRAME orbit 19/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0020.jpg'
+FRAME orbit 20/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0021.jpg'
+FRAME orbit 21/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0022.jpg'
+FRAME orbit 22/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0023.jpg'
+FRAME orbit 23/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0024.jpg'
+FRAME orbit 24/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0025.jpg'
+FRAME orbit 25/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0026.jpg'
+FRAME orbit 26/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0027.jpg'
+FRAME orbit 27/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0028.jpg'
+FRAME orbit 28/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0029.jpg'
+FRAME orbit 29/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0030.jpg'
+FRAME orbit 30/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0031.jpg'
+FRAME orbit 31/65 2.8s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0032.jpg'
+FRAME orbit 32/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0033.jpg'
+FRAME orbit 33/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0034.jpg'
+FRAME orbit 34/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0035.jpg'
+FRAME orbit 35/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0036.jpg'
+FRAME orbit 36/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0037.jpg'
+FRAME orbit 37/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0038.jpg'
+FRAME orbit 38/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0039.jpg'
+FRAME orbit 39/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0040.jpg'
+FRAME orbit 40/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0041.jpg'
+FRAME orbit 41/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0042.jpg'
+FRAME orbit 42/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0043.jpg'
+FRAME orbit 43/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0044.jpg'
+FRAME orbit 44/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0045.jpg'
+FRAME orbit 45/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0046.jpg'
+FRAME orbit 46/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0047.jpg'
+FRAME orbit 47/65 3.2s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0048.jpg'
+FRAME orbit 48/65 3.2s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0049.jpg'
+FRAME orbit 49/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0050.jpg'
+FRAME orbit 50/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0051.jpg'
+FRAME orbit 51/65 3.1s
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0052.jpg'
+FRAME orbit 52/65 10.7s
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0053.jpg'
+FRAME orbit 53/65 11.5s
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0054.jpg'
+FRAME orbit 54/65 10.8s
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0055.jpg'
+FRAME orbit 55/65 10.0s
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0056.jpg'
+FRAME orbit 56/65 10.4s
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0057.jpg'
+FRAME orbit 57/65 10.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0058.jpg'
+FRAME orbit 58/65 3.3s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0059.jpg'
+FRAME orbit 59/65 3.2s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0060.jpg'
+FRAME orbit 60/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0061.jpg'
+FRAME orbit 61/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0062.jpg'
+FRAME orbit 62/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0063.jpg'
+FRAME orbit 63/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0064.jpg'
+FRAME orbit 64/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\orbit_0065.jpg'
+FRAME orbit 65/65 3.0s
+=== END orbit exit=0 frames=66 2026-12-04T12:15:15
+=== ZIPPED frames_orbit.zip
+=== START crane 2026-12-04T12:15:20 spp=24
+DEVICES [('NVIDIA GeForce RTX 4050 Laptop GPU', 'CUDA', False), ('AMD Ryzen 7 7435HS', 'CPU', False), ('NVIDIA GeForce RTX 4050 Laptop GPU', 'OPTIX', True)]
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0000.jpg'
+FRAME crane 0/65 7.5s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0001.jpg'
+FRAME crane 1/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0002.jpg'
+FRAME crane 2/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0003.jpg'
+FRAME crane 3/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0004.jpg'
+FRAME crane 4/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0005.jpg'
+FRAME crane 5/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0006.jpg'
+FRAME crane 6/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0007.jpg'
+FRAME crane 7/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0008.jpg'
+FRAME crane 8/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0009.jpg'
+FRAME crane 9/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0010.jpg'
+FRAME crane 10/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0011.jpg'
+FRAME crane 11/65 3.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0012.jpg'
+FRAME crane 12/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0013.jpg'
+FRAME crane 13/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0014.jpg'
+FRAME crane 14/65 3.0s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0015.jpg'
+FRAME crane 15/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0016.jpg'
+FRAME crane 16/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0017.jpg'
+FRAME crane 17/65 2.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0018.jpg'
+FRAME crane 18/65 2.9s
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0019.jpg'
+FRAME crane 19/65 11.1s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0020.jpg'
+FRAME crane 20/65 3.3s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0021.jpg'
+FRAME crane 21/65 3.5s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0022.jpg'
+FRAME crane 22/65 3.9s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0023.jpg'
+FRAME crane 23/65 4.2s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0024.jpg'
+FRAME crane 24/65 3.4s
+OpenImageDenoise error: out of memory
+Saved: 'D:\Mac\project\WorldSmith\.video-render\frames\crane_0025.jpg'
+FRAME crane 25/65 3.2s
+OpenImageDenoise error: out of memory
+=== END crane exit=-1073740791 frames=26 2026-12-04T12:17:08
+=== INCOMPLETE crane, stopping
+=== ALL DONE 2026-12-04T12:17:08

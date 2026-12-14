@@ -1,0 +1,43 @@
+# Reconstruction engine (Python 3.11+)
+# Runs on CPU. Dense multi-view stereo additionally needs a CUDA-enabled
+# COLMAP build; sparse structure-from-motion works without a GPU.
+
+# API
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-multipart>=0.0.20
+pydantic>=2.10.0
+
+# Image and floor-plan processing
+opencv-python-headless>=4.8.0
+pillow>=10.0.0
+numpy>=1.24.0
+scipy>=1.11.0
+
+# Drawing text and dimension extraction
+paddleocr==3.7.0
+paddlepaddle==3.3.1
+
+# Geometry
+trimesh>=4.0.0
+shapely>=2.0.0
+mapbox-earcut>=1.0.1
+
+# Photogrammetry (structure-from-motion). Dense MVS requires CUDA.
+pycolmap>=4.2.0
+
+# Real room-type classification. The CLIP weights are downloaded and cached on
+# first use (openai/clip-vit-base-patch32 by default). CPU inference is used.
+torch>=2.2.0
+transformers>=4.40.0
+
+# Optional: PDF floor plans. Also requires the poppler utilities
+# (pdftoppm) on PATH, e.g. `brew install poppler` or `apt-get install poppler-utils`.
+pdf2image>=1.16.0
+
+# Tests
+pytest>=8.0.0
+httpx>=0.27.0
+
+# Contract validation (engine/contracts.py, Phase 3)
+jsonschema>=4.20.0

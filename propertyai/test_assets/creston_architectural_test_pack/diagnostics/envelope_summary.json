@@ -1,0 +1,135 @@
+[
+  {
+    "sheet": "01_ground_floor_plan",
+    "kind": "floor_plan",
+    "applied": true,
+    "reason": null,
+    "regions_total": 8,
+    "building_regions": 5,
+    "rejected_regions": 2,
+    "reference_thickness_px": 19.0,
+    "threshold_px": 9.5,
+    "detected_envelope_px": {
+      "x": 172,
+      "y": 162,
+      "width": 1179,
+      "height": 879
+    },
+    "detected_envelope_m_assumed": {
+      "width": 13.055,
+      "height": 9.733
+    },
+    "detected_rooms": 6,
+    "diagnostic_image": "diagnostics/01_ground_floor_plan_envelope.png",
+    "truth_envelope_px": {
+      "width": 1200.0,
+      "height": 900.0
+    },
+    "truth_rooms": 7,
+    "width_error_percent": -1.75,
+    "height_error_percent": -2.33,
+    "aspect_error_percent": 0.6,
+    "false_regions": 2
+  },
+  {
+    "sheet": "02_first_floor_plan",
+    "kind": "floor_plan",
+    "applied": true,
+    "reason": null,
+    "regions_total": 10,
+    "building_regions": 5,
+    "rejected_regions": 2,
+    "reference_thickness_px": 19.0,
+    "threshold_px": 9.5,
+    "detected_envelope_px": {
+      "x": 172,
+      "y": 162,
+      "width": 1179,
+      "height": 879
+    },
+    "detected_envelope_m_assumed": {
+      "width": 18.864,
+      "height": 14.064
+    },
+    "detected_rooms": 7,
+    "diagnostic_image": "diagnostics/02_first_floor_plan_envelope.png",
+    "truth_envelope_px": {
+      "width": 1200.0,
+      "height": 900.0
+    },
+    "truth_rooms": 7,
+    "width_error_percent": -1.75,
+    "height_error_percent": -2.33,
+    "aspect_error_percent": 0.6,
+    "false_regions": 2
+  },
+  {
+    "sheet": "03_front_elevation",
+    "kind": "elevation",
+    "applied": true,
+    "reason": null,
+    "regions_total": 20,
+    "building_regions": 14,
+    "rejected_regions": 0,
+    "reference_thickness_px": 6.0,
+    "threshold_px": 3.0,
+    "detected_envelope_px": {
+      "x": 221,
+      "y": 452,
+      "width": 1259,
+      "height": 938
+    },
+    "detected_envelope_m_assumed": {
+      "width": 47.398,
+      "height": 35.313
+    },
+    "detected_rooms": 20,
+    "diagnostic_image": "diagnostics/03_front_elevation_envelope.png"
+  },
+  {
+    "sheet": "04_building_section",
+    "kind": "section",
+    "applied": false,
+    "reason": "no_wall_bands_detected",
+    "regions_total": 3,
+    "building_regions": 0,
+    "rejected_regions": 0,
+    "reference_thickness_px": 3.0,
+    "threshold_px": 3.0,
+    "detected_envelope_px": {
+      "x": 159,
+      "y": 45,
+      "width": 1323,
+      "height": 1386
+    },
+    "detected_envelope_m_assumed": {
+      "width": 14.4,
+      "height": 15.086
+    },
+    "detected_rooms": 3,
+    "diagnostic_image": "diagnostics/04_building_section_envelope.png"
+  },
+  {
+    "sheet": "05_uncalibrated_cottage_plan",
+    "kind": "floor_plan_uncalibrated",
+    "applied": true,
+    "reason": null,
+    "regions_total": 5,
+    "building_regions": 4,
+    "rejected_regions": 0,
+    "reference_thickness_px": 19.0,
+    "threshold_px": 9.5,
+    "detected_envelope_px": {
+      "x": 172,
+      "y": 162,
+      "width": 979,
+      "height": 779
+    },
+    "detected_envelope_m_assumed": {
+      "width": 9.639,
+      "height": 7.67
+    },
+    "detected_rooms": 5,
+    "diagnostic_image": "diagnostics/05_uncalibrated_cottage_plan_envelope.png"
+  }
+]

@@ -4,13 +4,17 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth-provider";
 import { EmptyState, LoadingBlock } from "@/components/portal/EmptyState";
-import { ProjectCard } from "@/components/portal/ProjectCard";
 import { fetchProjects, type Project } from "@/lib/portal";
-import { isDeliveredStatus } from "@/lib/productionStatus";
-import { useSignedUrls } from "@/lib/use-signed-urls";
+import {
+  SUBMISSION_STAGES,
+  isDeliveredStatus,
+  submissionStageIndex,
+} from "@/lib/productionStatus";
+
+type ScopeFilter = "all" | "active" | "completed" | "draft";
 
 export default function ProjectsPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -18,7 +22,7 @@ export default function ProjectsPage() {
     if (typeof window === "undefined") return "";
     return new URLSearchParams(window.location.search).get("q") ?? "";
   });
-  const [scopeFilter, setScopeFilter] = useState<"all" | "completed" | "active">("all");
+  const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("all");
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -30,7 +34,11 @@ export default function ProjectsPage() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (authLoading) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     void fetchProjects(user.id)
       .then((next) => {
@@ -46,187 +54,210 @@ export default function ProjectsPage() {
     return () => {
       active = false;
     };
-  }, [user, refreshKey]);
+  }, [authLoading, user, refreshKey]);
+
+  const counts = useMemo(() => {
+    let active = 0;
+    let completed = 0;
+    let draft = 0;
+    for (const p of projects) {
+      if (isDeliveredStatus(p.status)) completed += 1;
+      else if (p.status === "DRAFT") draft += 1;
+      else active += 1;
+    }
+    return { all: projects.length, active, completed, draft };
+  }, [projects]);
 
   const visibleProjects = useMemo(() => {
     const sorted = [...projects].sort(
       (a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0),
     );
     if (scopeFilter === "completed") return sorted.filter((p) => isDeliveredStatus(p.status));
-    if (scopeFilter === "active") return sorted.filter((p) => !isDeliveredStatus(p.status));
+    if (scopeFilter === "draft") return sorted.filter((p) => p.status === "DRAFT");
+    if (scopeFilter === "active") return sorted.filter((p) => !isDeliveredStatus(p.status) && p.status !== "DRAFT");
     return sorted;
   }, [projects, scopeFilter]);
-
-  const covers = useSignedUrls(visibleProjects.map((project) => project.coverPath));
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return visibleProjects;
     return visibleProjects.filter((project) =>
-      `${project.name} ${project.location} ${project.type} ${project.developer}`
-        .toLowerCase()
-        .includes(q),
+      `${project.name} ${project.location} ${project.type} ${project.developer}`.toLowerCase().includes(q),
     );
   }, [visibleProjects, search]);
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
-      {/* Top Header Row matching Dashboard size and alignment */}
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-1">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-body text-[32px] font-bold leading-[1.06] tracking-[-0.035em] text-[#17201b] sm:text-[40px] lg:text-[46px]">
+          <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#5e6b62]">
+            Projects
+          </p>
+          <h1 className="mt-1 font-cormorant text-[34px] font-semibold leading-[1.06] tracking-[-0.02em] text-[#142019] sm:text-[42px]">
             Projects
           </h1>
-
-          <p className="mt-2 font-body text-[13px] text-neutral-600 sm:text-[14px]">
-            Explore, presentation-share, and embed all delivered 3D digital twins.
+          <p className="mt-1.5 font-body text-[13px] text-[#5c665f]">
+            Manage, track and access all your architectural projects.
           </p>
         </div>
 
-        {/* Right side "+ New Project" Button */}
-        <div className="flex items-center gap-3">
-          <Link
-            href="/projects/new"
-            className="inline-flex shrink-0 items-center gap-2 rounded-[12px] bg-[#143f2d] px-4 py-2.5 font-body text-[12px] font-semibold text-white shadow-sm transition-all hover:bg-[#0d2f21] hover:shadow-md"
-          >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M8 3v10M3 8h10" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            New project
-          </Link>
-        </div>
+        <Link
+          href="/projects/new"
+          className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-[#194732] px-4 py-2.5 font-body text-[12.5px] font-medium text-white shadow-sm transition-colors hover:bg-[#133827]"
+        >
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" strokeLinecap="round" />
+          </svg>
+          New project
+        </Link>
       </div>
 
-      {/* Search & Quick Controls Bar */}
+      {/* Filter Pills + Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex h-10 w-full max-w-[340px] items-center gap-2.5 rounded-full border border-black/[0.08] bg-white px-4 text-neutral-500 shadow-2xs transition-colors focus-within:border-black/30">
-          <svg viewBox="0 0 18 18" className="h-4 w-4 shrink-0 text-neutral-400" fill="none" aria-hidden="true">
-            <circle cx="8" cy="8" r="4.6" stroke="currentColor" strokeWidth="1.3" />
-            <path d="m11.4 11.4 3 3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-          </svg>
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search completed projects..."
-            aria-label="Search completed projects"
-            className="min-w-0 flex-1 bg-transparent font-body text-[12px] text-[#171713] outline-none placeholder:text-neutral-400"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: "all", label: "All", count: counts.all },
+              { key: "active", label: "Active", count: counts.active },
+              { key: "completed", label: "Delivered", count: counts.completed },
+              { key: "draft", label: "Draft", count: counts.draft },
+            ] as const
+          ).map((pill) => {
+            const active = scopeFilter === pill.key;
+            return (
+              <button
+                key={pill.key}
+                type="button"
+                onClick={() => setScopeFilter(pill.key)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-body text-[12px] font-medium transition-colors ${
+                  active
+                    ? "bg-[#194732] text-white"
+                    : "border border-black/[0.08] bg-white text-[#142019] hover:bg-[#f4f2ea]"
+                }`}
+              >
+                <span>{pill.label}</span>
+                <span className={active ? "text-white/75 tabular-nums" : "text-[#7a847d] tabular-nums"}>
+                  {pill.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="flex h-9 w-full min-w-[220px] items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3.5 text-neutral-500 transition-colors focus-within:border-black/25 sm:w-[260px]">
+            <svg viewBox="0 0 18 18" className="h-3.5 w-3.5 shrink-0 text-neutral-400" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="4.6" stroke="currentColor" strokeWidth="1.3" />
+              <path d="m11.4 11.4 3 3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            </svg>
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search projects..."
+              aria-label="Search projects"
+              className="min-w-0 flex-1 bg-transparent font-body text-[12px] text-[#142019] outline-none placeholder:text-neutral-400"
+            />
+          </label>
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="text-neutral-400 hover:text-neutral-600 font-mono text-[10px]"
+              className="rounded-full border border-black/[0.08] bg-white px-3 py-1.5 font-body text-[11.5px] font-medium text-[#142019] hover:bg-[#f4f2ea]"
             >
               Clear
             </button>
           )}
-        </label>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              ["all", "All"],
-              ["active", "In Progress"],
-              ["completed", "Published"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setScopeFilter(key)}
-              className={`rounded-full px-3 py-1.5 font-body text-[11px] font-medium transition-colors ${
-                scopeFilter === key
-                  ? "bg-[#143f2d] text-white"
-                  : "border border-black/[0.08] bg-white text-neutral-600 hover:bg-neutral-50"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-          <span className="ml-2 font-mono text-[11px] text-neutral-400">
-            Showing {filtered.length} of {projects.length} projects
-          </span>
         </div>
       </div>
 
-      {/* Main Single Tab Content */}
+      {/* Content */}
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2, 3, 4, 5].map((item) => (
-            <LoadingBlock key={item} className="h-[290px] rounded-[16px]" />
-          ))}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <LoadingBlock className="h-72 w-full" />
+          <LoadingBlock className="h-72 w-full" />
+          <LoadingBlock className="h-72 w-full" />
         </div>
       ) : error ? (
-        <div className="rounded-[20px] border border-black/[0.08] bg-white p-8 text-center shadow-sm">
-          <EmptyState
-            title="We couldn't load your projects."
-            body="The project list did not come through. Check your connection and try again."
-          />
-          <button
-            type="button"
-            onClick={() => {
-              setError(false);
-              setLoading(true);
-              setRefreshKey((key) => key + 1);
-            }}
-            className="mt-4 inline-flex rounded-[10px] bg-[#143f2d] px-5 py-2.5 font-body text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#0d2f21]"
-          >
-            Try again
-          </button>
-        </div>
-      ) : projects.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[20px] border border-black/[0.08] bg-white px-6 py-16 text-center shadow-sm">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#eef5f1] text-[#1f5e44]">
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M12 3 2 9l10 6 10-6-10-6ZM2 15l10 6 10-6M2 9.5l10 6 10-6" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <h2 className="mt-4 font-body text-[16px] font-bold text-[#171713]">
-            No completed worlds yet
-          </h2>
-          <p className="mx-auto mt-2 max-w-[420px] font-body text-[12.5px] leading-relaxed text-neutral-600">
-            Once Creston completes 3D reconstruction and quality review for an architectural plan, your interactive twin will be cataloged here.
-          </p>
-          <div className="mt-6 flex items-center gap-3">
-            <Link
-              href="/projects/new"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#143f2d] px-4 py-2.5 font-body text-[11.5px] font-semibold text-white shadow-sm transition-all hover:bg-[#0d2f21]"
-            >
-              Submit a floor plan
-            </Link>
-            <Link
-              href="/dashboard"
-              className="font-body text-[11.5px] font-medium text-neutral-600 hover:text-black"
-            >
-              Check pipeline status →
-            </Link>
-          </div>
-        </div>
+        <EmptyState
+          title="Unable to load projects"
+          body="We couldn't reach your project list. Try refreshing."
+          actionLabel="Go to dashboard"
+          actionHref="/dashboard"
+        />
       ) : filtered.length === 0 ? (
-        <div className="rounded-[20px] border border-black/[0.08] bg-white px-6 py-12 text-center shadow-sm">
-          <p className="font-body text-[15px] font-semibold text-[#171713]">
-            No completed projects match &ldquo;{search.trim()}&rdquo;
-          </p>
-          <p className="mx-auto mt-2 max-w-[360px] font-body text-[12px] text-neutral-600">
-            Try searching with a different property name, developer, or location.
-          </p>
-          <button
-            type="button"
-            onClick={() => setSearch("")}
-            className="mt-4 rounded-[8px] border border-black/[0.08] bg-white px-3.5 py-1.5 font-body text-[11px] font-medium text-neutral-700 hover:bg-neutral-50"
-          >
-            Clear search
-          </button>
-        </div>
+        <EmptyState
+          title={search ? "No matching projects" : "No projects in this view"}
+          body={search ? "Try clearing your search or switching filters." : "Create a new project to get started."}
+          actionLabel="New project"
+          actionHref="/projects/new"
+        />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              coverUrl={project.coverPath ? covers[project.coverPath] : null}
-            />
-          ))}
+        <div className="flex flex-col gap-3">
+          {filtered.map((project) => {
+            const delivered = isDeliveredStatus(project.status);
+            const stageIdx = Math.max(0, submissionStageIndex(project.status));
+            const pct = delivered
+              ? 100
+              : project.status === "DRAFT"
+                ? 10
+                : Math.min(92, Math.max(18, Math.round(((stageIdx + 1) / Math.max(1, SUBMISSION_STAGES.length)) * 100)));
+
+            return (
+              <div
+                key={project.id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-black/[0.06] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] transition-colors hover:border-black/[0.12]"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-body text-[11px] font-medium ${
+                        delivered
+                          ? "bg-[#e6efe9] text-[#194732]"
+                          : project.status === "DRAFT"
+                            ? "bg-neutral-100 text-neutral-600"
+                            : "bg-[#f4f2ea] text-[#142019]"
+                      }`}
+                    >
+                      {delivered ? "Completed" : project.status === "DRAFT" ? "Draft" : "Active"}
+                    </span>
+                    <h2 className="truncate font-body text-[15px] font-semibold tracking-[-0.01em] text-[#142019]">
+                      {project.name}
+                    </h2>
+                  </div>
+                  <p className="mt-1 font-body text-[12px] text-[#5c665f]">
+                    {[
+                      project.type || "Residential",
+                      project.planWidthMeters && project.planLengthMeters
+                        ? `${Math.round(project.planWidthMeters * project.planLengthMeters)} m²`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <div className="hidden w-32 items-center gap-2.5 sm:flex">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e8e5dc]">
+                      <div className="h-full rounded-full bg-[#194732]" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="font-body text-[11.5px] font-semibold text-[#142019] tabular-nums">
+                      {pct}%
+                    </span>
+                  </div>
+
+                  <Link
+                    href={`/projects/${project.id}`}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] bg-[#194732] px-3.5 py-2 font-body text-[12px] font-medium text-white transition-colors hover:bg-[#133827]"
+                  >
+                    <span>Open</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

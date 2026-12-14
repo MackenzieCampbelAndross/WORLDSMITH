@@ -1,0 +1,354 @@
+[
+  {
+    "drawing": "01_ground_floor_plan",
+    "kind": "storey",
+    "status": "completed",
+    "detected_envelope_px": {
+      "x": 172,
+      "y": 162,
+      "width": 1179,
+      "height": 879
+    },
+    "truth_envelope_px": {
+      "width": 1200.0,
+      "height": 900.0
+    },
+    "width_error_percent": -1.75,
+    "height_error_percent": -2.33,
+    "aspect_error_percent": 0.6,
+    "detected_rooms": 6,
+    "truth_rooms": 7,
+    "mean_room_iou": 0.5729,
+    "min_room_iou": 0.4239,
+    "false_positive_regions": 1,
+    "missed_rooms": [
+      "living",
+      "bath1"
+    ],
+    "scale_resolved_without_dimensions": false,
+    "calibration_with_overall_dimensions": "resolved=True scale=98.0 err -2.0%",
+    "envelope_analysis": {
+      "applied": true,
+      "regions_total": 8,
+      "building_regions": 5,
+      "rejected_regions": 2,
+      "reference_thickness_px": 19.0,
+      "threshold_px": 9.5,
+      "original_bbox": {
+        "x": 160,
+        "y": 47,
+        "width": 1202,
+        "height": 1284
+      },
+      "building_bbox": {
+        "x": 172,
+        "y": 162,
+        "width": 1179,
+        "height": 879
+      },
+      "area_kept_ratio": 0.6715,
+      "rejected_bboxes": [
+        {
+          "x": 778,
+          "y": 1052,
+          "width": 580,
+          "height": 88
+        },
+        {
+          "x": 723,
+          "y": 1143,
+          "width": 635,
+          "height": 185
+        }
+      ],
+      "regions_inside_envelope": 6,
+      "thin_bounded_regions_inside_envelope": 1
+    }
+  },
+  {
+    "drawing": "02_first_floor_plan",
+    "kind": "storey",
+    "status": "completed",
+    "detected_envelope_px": {
+      "x": 172,
+      "y": 162,
+      "width": 1179,
+      "height": 879
+    },
+    "truth_envelope_px": {
+      "width": 1200.0,
+      "height": 900.0
+    },
+    "width_error_percent": -1.75,
+    "height_error_percent": -2.33,
+    "aspect_error_percent": 0.6,
+    "detected_rooms": 7,
+    "truth_rooms": 7,
+    "mean_room_iou": 0.1075,
+    "min_room_iou": 0.0717,
+    "false_positive_regions": 5,
+    "missed_rooms": [
+      "lounge",
+      "bed3",
+      "balcony",
+      "ensuite",
+      "bath2"
+    ],
+    "scale_resolved_without_dimensions": false,
+    "calibration_with_overall_dimensions": "resolved=True scale=98.0 err -2.0%",
+    "envelope_analysis": {
+      "applied": true,
+      "regions_total": 10,
+      "building_regions": 5,
+      "rejected_regions": 2,
+      "reference_thickness_px": 19.0,
+      "threshold_px": 9.5,
+      "original_bbox": {
+        "x": 160,
+        "y": 45,
+        "width": 1202,
+        "height": 1286
+      },
+      "building_bbox": {
+        "x": 172,
+        "y": 162,
+        "width": 1179,
+        "height": 879
+      },
+      "area_kept_ratio": 0.6704,
+      "rejected_bboxes": [
+        {
+          "x": 778,
+          "y": 1052,
+          "width": 580,
+          "height": 88
+        },
+        {
+          "x": 723,
+          "y": 1143,
+          "width": 635,
+          "height": 185
+        }
+      ],
+      "regions_inside_envelope": 8,
+      "thin_bounded_regions_inside_envelope": 3
+    }
+  },
+  {
+    "drawing": "05_uncalibrated_cottage_plan",
+    "kind": "uncalibrated",
+    "status": "completed",
+    "detected_envelope_px": {
+      "x": 172,
+      "y": 162,
+      "width": 979,
+      "height": 779
+    },
+    "truth_envelope_px": {
+      "width": 1000.0,
+      "height": 800.0
+    },
+    "width_error_percent": -2.1,
+    "height_error_percent": -2.62,
+    "aspect_error_percent": 0.54,
+    "detected_rooms": 5,
+    "truth_rooms": 5,
+    "mean_room_iou": 0.7552,
+    "min_room_iou": 0.6028,
+    "false_positive_regions": 0,
+    "missed_rooms": [],
+    "scale_resolved_without_dimensions": false,
+    "calibration_with_overall_dimensions": "resolved=True scale=97.7 err -2.3%",
+    "envelope_analysis": {
+      "applied": true,
+      "regions_total": 5,
+      "building_regions": 4,
+      "rejected_regions": 0,
+      "reference_thickness_px": 19.0,
+      "threshold_px": 9.5,
+      "original_bbox": {
+        "x": 160,
+        "y": 150,
+        "width": 1001,
+        "height": 801
+      },
+      "building_bbox": {
+        "x": 172,
+        "y": 162,
+        "width": 979,
+        "height": 779
+      },
+      "area_kept_ratio": 0.9512,
+      "rejected_bboxes": [],
+      "regions_inside_envelope": 5,
+      "thin_bounded_regions_inside_envelope": 1
+    }
+  },
+  {
+    "drawing": "06_l_shaped_residence",
+    "kind": "irregular",
+    "status": "completed",
+    "detected_envelope_px": {
+      "x": 165,
+      "y": 50,
+      "width": 1375,
+      "height": 1411
+    },
+    "truth_envelope_px": {
+      "width": 1200.0,
+      "height": 1000.0
+    },
+    "width_error_percent": 14.58,
+    "height_error_percent": 41.1,
+    "aspect_error_percent": -18.79,
+    "detected_rooms": 7,
+    "truth_rooms": 6,
+    "mean_room_iou": 0.4388,
+    "min_room_iou": 0.2546,
+    "false_positive_regions": 1,
+    "missed_rooms": [],
+    "scale_resolved_without_dimensions": false,
+    "calibration_with_overall_dimensions": "REJECTED: The provided dimensions (12.00 m x 10.00 m) have an aspect r",
+    "envelope_analysis": {
+      "applied": false,
+      "regions_total": 7,
+      "building_regions": 0,
+      "rejected_regions": 7,
+      "reference_thickness_px": 23.0,
+      "threshold_px": 11.5,
+      "original_bbox": {
+        "x": 165,
+        "y": 50,
+        "width": 1375,
+        "height": 1411
+      },
+      "reason": "insufficient_building_regions"
+    }
+  },
+  {
+    "drawing": "07_u_courtyard_residence",
+    "kind": "irregular",
+    "status": "completed",
+    "detected_envelope_px": {
+      "x": 164,
+      "y": 156,
+      "width": 1576,
+      "height": 1405
+    },
+    "truth_envelope_px": {
+      "width": 1400.0,
+      "height": 1100.0
+    },
+    "width_error_percent": 12.57,
+    "height_error_percent": 27.73,
+    "aspect_error_percent": -11.87,
+    "detected_rooms": 8,
+    "truth_rooms": 7,
+    "mean_room_iou": 0.7555,
+    "min_room_iou": 0.6847,
+    "false_positive_regions": 1,
+    "missed_rooms": [],
+    "scale_resolved_without_dimensions": false,
+    "calibration_with_overall_dimensions": "resolved=True scale=119.2 err +19.2%",
+    "envelope_analysis": {
+      "applied": false,
+      "regions_total": 8,
+      "building_regions": 0,
+      "rejected_regions": 8,
+      "reference_thickness_px": 18.9,
+      "threshold_px": 9.45,
+      "original_bbox": {
+        "x": 164,
+        "y": 156,
+        "width": 1576,
+        "height": 1405
+      },
+      "reason": "insufficient_building_regions"
+    }
+  },
+  {
+    "drawing": "08_irregular_residence",
+    "kind": "irregular",
+    "status": "completed",
+    "detected_envelope_px": {
+      "x": 164,
+      "y": 156,
+      "width": 1376,
+      "height": 1305
+    },
+    "truth_envelope_px": {
+      "width": 1200.0,
+      "height": 1000.0
+    },
+    "width_error_percent": 14.67,
+    "height_error_percent": 30.5,
+    "aspect_error_percent": -12.13,
+    "detected_rooms": 4,
+    "truth_rooms": 5,
+    "mean_room_iou": 0.7706,
+    "min_room_iou": 0.6745,
+    "false_positive_regions": 1,
+    "missed_rooms": [
+      "study",
+      "bath1"
+    ],
+    "scale_resolved_without_dimensions": false,
+    "calibration_with_overall_dimensions": "resolved=True scale=121.9 err +21.9%",
+    "envelope_analysis": {
+      "applied": false,
+      "regions_total": 4,
+      "building_regions": 0,
+      "rejected_regions": 4,
+      "reference_thickness_px": 19.0,
+      "threshold_px": 9.5,
+      "original_bbox": {
+        "x": 164,
+        "y": 156,
+        "width": 1376,
+        "height": 1305
+      },
+      "reason": "insufficient_building_regions"
+    }
+  },
+  {
+    "drawing": "09_irregular_commercial",
+    "kind": "irregular",
+    "status": "completed",
+    "detected_envelope_px": {
+      "x": 164,
+      "y": 156,
+      "width": 1976,
+      "height": 1505
+    },
+    "truth_envelope_px": {
+      "width": 1800.0,
+      "height": 1200.0
+    },
+    "width_error_percent": 9.78,
+    "height_error_percent": 25.42,
+    "aspect_error_percent": -12.47,
+    "detected_rooms": 8,
+    "truth_rooms": 8,
+    "mean_room_iou": 0.3696,
+    "min_room_iou": 0.1526,
+    "false_positive_regions": 0,
+    "missed_rooms": [],
+    "scale_resolved_without_dimensions": false,
+    "calibration_with_overall_dimensions": "REJECTED: The provided dimensions (18.00 m x 12.00 m) have an aspect r",
+    "envelope_analysis": {
+      "applied": false,
+      "regions_total": 8,
+      "building_regions": 1,
+      "rejected_regions": 7,
+      "reference_thickness_px": 19.0,
+      "threshold_px": 9.5,
+      "original_bbox": {
+        "x": 164,
+        "y": 156,
+        "width": 1976,
+        "height": 1505
+      },
+      "reason": "insufficient_building_regions"
+    }
+  }
+]

@@ -1,0 +1,1655 @@
+
+> creston-admin-desktop@0.1.0 dev
+> npm run build:main && concurrently -k "vite" "wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron ."
+
+
+> creston-admin-desktop@0.1.0 build:main
+> tsc -p tsconfig.main.json
+
+[0] 
+[0]   [32m[1mVITE[22m v6.0.5[39m  [2mready in [0m[1m394[22m[2m[0m ms[22m
+[0] 
+[0]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[0] [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[1] 
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3145s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3145s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3145s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=2
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3137s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [decisions:queue] OK count=3
+[1] [decisions:queue] OK count=3
+[1] [decisions:queue] OK count=3
+[1] [decisions:queue] OK count=3
+[1] [decisions:queue] OK count=3
+[1] [jobs:list] OK count=2
+[1] [decisions:queue] OK count=3
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [decisions:queue] OK count=3
+[1] [decisions:queue] OK count=3
+[1] [decisions:queue] OK count=3
+[1] [decisions:queue] OK count=4
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3046s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [decisions:queue] OK count=4
+[1] [decisions:queue] OK count=4
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3014s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2982s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2975s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2974s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=2
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2970s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [jobs:list] OK count=2
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2279s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=2
+[1] [decisions:queue] OK count=4
+[1] [decisions:queue] OK count=4
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2248s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [decisions:queue] OK count=4
+[1] [jobs:list] OK count=2
+[1] [decisions:queue] OK count=4
+[1] [decisions:queue] OK count=4
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2216s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [decisions:queue] OK count=5
+[1] [decisions:queue] OK count=5
+[1] [decisions:queue] OK count=5
+[1] [decisions:queue] OK count=5
+[1] [jobs:list] OK count=3
+[1] [scenes:list] OK project=5f01edc7-0423-4767-93df-e71c2cc46981 count=0
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1878s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1872s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1866s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1855s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1843s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1841s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1837s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1657s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [scenes:list] OK project=b2ef675a-e2fd-4bc9-a24d-a5809278673e count=0
+[1] [scenes:list] OK project=5f01edc7-0423-4767-93df-e71c2cc46981 count=1
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1648s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1294s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [api] NETWORK ERROR GET https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100 {
+[1]   message: 'fetch failed',
+[1]   name: 'TypeError',
+[1]   stack: 'TypeError: fetch failed\n' +
+[1]     '    at node:internal/deps/undici/undici:13392:13\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:65:19)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] [jobs:list] FAILED {
+[1]   message: 'Network error: fetch failed (url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100)',
+[1]   status: 0,
+[1]   code: null,
+[1]   stack: 'Error: Network error: fetch failed (url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100)\n' +
+[1]     '    at AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:70:19)\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] Error occurred in handler for 'jobs:list': ApiError: Network error: fetch failed (url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100)
+[1]     at AdminApi.call (D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\api.js:70:19)
+[1]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[1]     at async D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\main.js:135:26
+[1]     at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021) {
+[1]   status: 0,
+[1]   code: null
+[1] }
+[1] [api] NETWORK ERROR GET https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100 {
+[1]   message: 'fetch failed',
+[1]   name: 'TypeError',
+[1]   stack: 'TypeError: fetch failed\n' +
+[1]     '    at node:internal/deps/undici/undici:13392:13\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:65:19)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] [jobs:list] FAILED {
+[1]   message: 'Network error: fetch failed (url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100)',
+[1]   status: 0,
+[1]   code: null,
+[1]   stack: 'Error: Network error: fetch failed (url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100)\n' +
+[1]     '    at AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:70:19)\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] Error occurred in handler for 'jobs:list': ApiError: Network error: fetch failed (url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100)
+[1]     at AdminApi.call (D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\api.js:70:19)
+[1]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[1]     at async D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\main.js:135:26
+[1]     at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021) {
+[1]   status: 0,
+[1]   code: null
+[1] }
+[1] [api] HTTP 401 GET https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100 {
+[1]   status: 401,
+[1]   code: null,
+[1]   message: 'JWT expired',
+[1]   body: {
+[1]     code: 'PGRST303',
+[1]     details: null,
+[1]     hint: null,
+[1]     message: 'JWT expired'
+[1]   },
+[1]   token: 'EXPIRED 70939s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)'
+[1] }
+[1] [jobs:list] FAILED {
+[1]   message: 'JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 70939s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))',
+[1]   status: 401,
+[1]   code: null,
+[1]   stack: 'Error: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 70939s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))\n' +
+[1]     '    at AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:93:19)\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] Error occurred in handler for 'jobs:list': ApiError: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 70939s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))
+[1]     at AdminApi.call (D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\api.js:93:19)
+[1]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[1]     at async D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\main.js:135:26
+[1]     at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021) {
+[1]   status: 401,
+[1]   code: null
+[1] }
+[1] [api] HTTP 401 GET https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100 {
+[1]   status: 401,
+[1]   code: null,
+[1]   message: 'JWT expired',
+[1]   body: {
+[1]     code: 'PGRST303',
+[1]     details: null,
+[1]     hint: null,
+[1]     message: 'JWT expired'
+[1]   },
+[1]   token: 'EXPIRED 70998s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)'
+[1] }
+[1] [jobs:list] FAILED {
+[1]   message: 'JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 70998s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))',
+[1]   status: 401,
+[1]   code: null,
+[1]   stack: 'Error: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 70998s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))\n' +
+[1]     '    at AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:93:19)\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] Error occurred in handler for 'jobs:list': ApiError: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 70998s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))
+[1]     at AdminApi.call (D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\api.js:93:19)
+[1]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[1]     at async D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\main.js:135:26
+[1]     at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021) {
+[1]   status: 401,
+[1]   code: null
+[1] }
+[1] [api] HTTP 401 GET https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100 {
+[1]   status: 401,
+[1]   code: null,
+[1]   message: 'JWT expired',
+[1]   body: {
+[1]     code: 'PGRST303',
+[1]     details: null,
+[1]     hint: null,
+[1]     message: 'JWT expired'
+[1]   },
+[1]   token: 'EXPIRED 71058s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)'
+[1] }
+[1] [jobs:list] FAILED {
+[1]   message: 'JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 71058s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))',
+[1]   status: 401,
+[1]   code: null,
+[1]   stack: 'Error: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 71058s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))\n' +
+[1]     '    at AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:93:19)\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] Error occurred in handler for 'jobs:list': ApiError: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 71058s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))
+[1]     at AdminApi.call (D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\api.js:93:19)
+[1]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[1]     at async D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\main.js:135:26
+[1]     at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021) {
+[1]   status: 401,
+[1]   code: null
+[1] }
+[1] [api] HTTP 401 GET https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100 {
+[1]   status: 401,
+[1]   code: null,
+[1]   message: 'JWT expired',
+[1]   body: {
+[1]     code: 'PGRST303',
+[1]     details: null,
+[1]     hint: null,
+[1]     message: 'JWT expired'
+[1]   },
+[1]   token: 'EXPIRED 71118s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)'
+[1] }
+[1] [jobs:list] FAILED {
+[1]   message: 'JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 71118s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))',
+[1]   status: 401,
+[1]   code: null,
+[1]   stack: 'Error: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 71118s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))\n' +
+[1]     '    at AdminApi.call (D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\api.js:93:19)\n' +
+[1]     '    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n' +
+[1]     '    at async D:\\Mac\\project\\WorldSmith\\propertyai\\desktop\\dist\\main\\main\\main.js:135:26\n' +
+[1]     '    at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021)'
+[1] }
+[1] Error occurred in handler for 'jobs:list': ApiError: JWT expired (HTTP 401, url=https://gifmcybfktzetsnjblpt.supabase.co/rest/v1/build_jobs?select=*,project:projects(id,name,status)&order=created_at.desc&limit=100, token=EXPIRED 71118s ago (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed))
+[1]     at AdminApi.call (D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\api.js:93:19)
+[1]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[1]     at async D:\Mac\project\WorldSmith\propertyai\desktop\dist\main\main\main.js:135:26
+[1]     at async WebContents.<anonymous> (node:electron/js2c/browser_init:2:87021) {
+[1]   status: 401,
+[1]   code: null
+[1] }
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2708s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 2705s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3597s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3600s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron . exited with code 0
+--> Sending SIGTERM to other processes..
+[0] vite exited with code 1
