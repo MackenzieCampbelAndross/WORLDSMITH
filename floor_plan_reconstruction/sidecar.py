@@ -93,11 +93,24 @@ async def method_build_scene(params: Dict[str, Any], req: str) -> Dict[str, Any]
     # app sees no output at all until parsing begins.
     emit_sync({"id": req, "event": "progress", "stage": "engine", "label": "Loading the engine",
                "progress": 0.0, "message": "Starting the reconstruction engine"})
-    from engine.pipeline import run_pipeline
+    stop_heartbeat = threading.Event()
 
-    def progress(stage: str, label: str, pct: float, msg: str) -> None:
-        emit_sync({"id": req, "event": "progress", "stage": stage, "label": label, "progress": pct, "message": msg})
-    result = await run_pipeline(
+    def heartbeat() -> None:
+        # Importing torch, loading the OCR models and reading a large drawing can run
+        # for minutes with no progress line. A beat keeps the app's idle timer alive.
+        while not stop_heartbeat.wait(10.0):
+            emit_sync({"id": req, "event": "progress", "stage": "engine",
+                       "label": "Loading the engine", "progress": 0.0,
+                       "message": "Engine still working"})
+
+    beat = threading.Thread(target=heartbeat, daemon=True)
+    beat.start()
+    try:
+        from engine.pipeline import run_pipeline
+
+        def progress(stage: str, label: str, pct: float, msg: str) -> None:
+            emit_sync({"id": req, "event": "progress", "stage": stage, "label": label, "progress": pct, "message": msg})
+        result = await run_pipeline(
         project_id=str(params["project_id"]),
         run_id=str(params["run_id"]),
         document_paths=docs,
@@ -111,7 +124,9 @@ async def method_build_scene(params: Dict[str, Any], req: str) -> Dict[str, Any]
         material_pack=str(params.get("material_pack") or "creston-pbr-v1"),
         quality_tier=str(params.get("quality_tier") or "standard"),
         interior_overrides=params.get("interior_overrides"),
-    )
+        )
+    finally:
+        stop_heartbeat.set()
     return {
         "output_dir": str(result.output_dir),
         "assets": {k: str(v) for k, v in result.assets.items()},

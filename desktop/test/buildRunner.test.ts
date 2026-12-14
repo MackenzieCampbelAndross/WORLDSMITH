@@ -139,10 +139,16 @@ describe("build runner", () => {
     expect(h.enqueued).toEqual([]);
   });
 
-  it("fails with VALIDATION_MISMATCH when Blender's scene does not match the plan", async () => {
+  it("keeps a Blender conformance failure as a candidate build", async () => {
     const h = harness({ blenderPasses: false });
-    await expect(h.runner.buildNext()).rejects.toMatchObject({ code: "VALIDATION_MISMATCH" });
-    expect(h.calls).toContain("fail:VALIDATION_MISMATCH");
+    const outcome = await h.runner.buildNext();
+    // A scene that does not match the plan is uploaded as a candidate with a
+    // failed quality gate, so staff can inspect it; it is never published
+    // without an override.
+    expect(outcome?.quality.passed).toBe(false);
+    expect(outcome?.quality.failed_checks).toContain("bake_present");
+    expect(h.calls).not.toContain("fail:VALIDATION_MISMATCH");
+    expect(h.enqueued).toHaveLength(1);
   });
 
   it("premium jobs build the same scene_spec in external UE5 and upload a ue5 scene version", async () => {

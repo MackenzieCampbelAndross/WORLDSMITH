@@ -47,6 +47,9 @@ function getSidecar(): Sidecar {
       python: settings.pythonExecutable,
       engineDir: settings.engineDir,
       onLog: (l) => log(null, `[engine] ${l}`),
+      // The engine imports torch and the OCR models on a cold start, so allow five
+      // minutes of silence before the app treats the worker as dead.
+      requestIdleTimeoutMs: 300_000,
     });
   }
   return sidecar;

@@ -415,6 +415,20 @@ def patch_glb(path: str, pages: list[tuple[bytes, float]], render_extras: dict) 
     bstart = 20 + jlen
     blen = struct.unpack("<I", blob[bstart:bstart + 4])[0]
     binary = bytearray(blob[bstart + 8:bstart + 8 + blen])
+    # Repair any empty Blender texture slot (missing both `source` and `extensions`)
+    # so gltf-transform and Three.js GLTFLoader never hit null/undefined `.uri`.
+    bad_tex = [t for t in doc.get("textures", []) if t.get("source") is None and not t.get("extensions")]
+    if bad_tex:
+        fallback_png = bake.png_bytes(np.full((1, 1, 3), 128, dtype=np.uint8), "fallback_1x1")
+        while len(binary) % 4:
+            binary.append(0)
+        off = len(binary)
+        binary.extend(fallback_png)
+        doc.setdefault("bufferViews", []).append({"buffer": 0, "byteOffset": off, "byteLength": len(fallback_png)})
+        doc.setdefault("images", []).append({"bufferView": len(doc["bufferViews"]) - 1, "mimeType": "image/png", "name": "crestion_fallback_1x1"})
+        fb_idx = len(doc["images"]) - 1
+        for t in bad_tex:
+            t["source"] = fb_idx
     lightmaps = []
     for i, (png, scale) in enumerate(pages):
         while len(binary) % 4:

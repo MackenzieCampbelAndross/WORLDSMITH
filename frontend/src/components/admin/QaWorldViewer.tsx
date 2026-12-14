@@ -8,7 +8,7 @@ import dynamic from 'next/dynamic'
  * WebGL). Founders get the same walkthrough, dollhouse, storey and exterior
  * controls the client will see once the model is published.
  */
-const DeliveredWorld = dynamic(() => import('@website/components/portal/DeliveredWorld'), {
+const DeliveredWorld = dynamic(() => import('@website/components/portal/delivered-world'), {
   ssr: false,
   loading: () => (
     <div className="flex h-full items-center justify-center text-[12px] text-white/60">Loading the 3D viewer…</div>
