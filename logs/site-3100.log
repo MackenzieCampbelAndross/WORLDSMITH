@@ -1,0 +1,878 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://127.0.0.1:3100
+- Network:       http://127.0.0.1:3100
+- Environments: .env.local
+✓ Ready in 680ms
+✓ Running next.config.ts took 49ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+[browser] ./src/app/ops/page.tsx:5:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+  3 | // The queue reads the staff session in the browser, so it cannot render into
+  4 | // the static app shell. Opt out of instant-navigation validation for it.
+> 5 | export const instant = false;
+    |              ^^^^^^^^^^^^^^^
+  6 |
+  7 | import React, { useCallback, useEffect, useMemo, useState } from "react";
+  8 | import Link from "next/link";
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+[browser] ./src/app/ops/page.tsx:11:14
+Error: Next.js can't recognize the exported `instant` field in route. "instant" is a route segment config and can only be used when the segment is a Server Component module. Remove the "use client" directive to use this API.
+   9 | // The queue reads the staff session in the browser, so it cannot render into
+  10 | // the static app shell. Opt out of instant-navigation validation for it.
+> 11 | export const instant = false;
+     |              ^^^^^^^^^^^^^^^
+  12 |
+  13 | interface OpsQueueProject {
+  14 |   id: string;
+
+The exported configuration object in a source file needs to have a very specific format from which some properties can be statically parsed at compiled-time.
+
+Import traces:
+  Client Component Browser:
+    ./src/app/ops/page.tsx [Client Component Browser]
+    ./src/app/ops/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/ops/page.tsx [Client Component SSR]
+    ./src/app/ops/page.tsx [Server Component]
+
+https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config 
+ GET / 200 in 1245ms (next.js: 400ms, application-code: 845ms)
+ GET / 200 in 164ms (next.js: 4ms, application-code: 160ms)
+ GET /ops 200 in 162ms (next.js: 25ms, application-code: 137ms)
+ GET /api/admin/jobs 401 in 270ms (next.js: 189ms, application-code: 81ms)
+ GET /api/admin/jobs 200 in 1955ms (next.js: 3ms, application-code: 1952ms)
+ GET /api/admin/jobs 200 in 626ms (next.js: 4ms, application-code: 622ms)
+ GET /api/admin/jobs 200 in 945ms (next.js: 3ms, application-code: 942ms)
+ GET /api/admin/jobs 200 in 1162ms (next.js: 3ms, application-code: 1159ms)
+ GET /api/admin/jobs 200 in 1427ms (next.js: 3ms, application-code: 1423ms)
+ GET /api/admin/jobs 200 in 644ms (next.js: 3ms, application-code: 641ms)
+ GET /api/admin/jobs 200 in 1136ms (next.js: 3ms, application-code: 1133ms)
+ GET /api/ops/session 200 in 96ms (next.js: 59ms, application-code: 37ms)
+ GET /api/admin/desktop-version 200 in 81ms (next.js: 61ms, application-code: 20ms)
+ GET /api/ops/session 200 in 14ms (next.js: 2ms, application-code: 12ms)
+ GET /api/admin/desktop-version 200 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/admin/jobs 200 in 615ms (next.js: 3ms, application-code: 612ms)
+ GET /api/admin/jobs 200 in 635ms (next.js: 2ms, application-code: 633ms)
+ GET /api/admin/jobs 200 in 592ms (next.js: 2ms, application-code: 589ms)
+ GET /api/admin/jobs 200 in 1123ms (next.js: 2.0ms, application-code: 1121ms)
+ GET /api/admin/jobs 200 in 916ms (next.js: 2ms, application-code: 914ms)
+ GET /api/admin/jobs 200 in 950ms (next.js: 2ms, application-code: 947ms)
+ GET /api/admin/jobs 200 in 820ms (next.js: 1.9ms, application-code: 818ms)
+ GET /api/admin/jobs 200 in 1686ms (next.js: 3ms, application-code: 1683ms)
+ GET /api/admin/jobs 200 in 613ms (next.js: 1.9ms, application-code: 611ms)
+ GET /api/admin/jobs 200 in 1097ms (next.js: 3ms, application-code: 1094ms)
+ GET /api/admin/jobs 200 in 655ms (next.js: 3ms, application-code: 652ms)
+ GET /api/admin/jobs 200 in 1061ms (next.js: 3ms, application-code: 1058ms)
+ GET /api/admin/jobs 200 in 1150ms (next.js: 3ms, application-code: 1147ms)
+ GET /api/admin/jobs 200 in 1653ms (next.js: 2ms, application-code: 1651ms)
+ GET /api/admin/jobs 200 in 624ms (next.js: 2ms, application-code: 621ms)
+ GET /api/admin/jobs 200 in 988ms (next.js: 2ms, application-code: 986ms)
+ GET /api/admin/jobs 200 in 763ms (next.js: 2ms, application-code: 761ms)
+ GET /api/admin/jobs 200 in 1003ms (next.js: 3ms, application-code: 1000ms)
+ GET /api/admin/jobs 200 in 618ms (next.js: 3ms, application-code: 615ms)
+ GET /api/admin/jobs 200 in 1840ms (next.js: 1.8ms, application-code: 1838ms)
+ GET /api/admin/jobs 200 in 677ms (next.js: 2ms, application-code: 675ms)
+ GET /api/admin/jobs 200 in 934ms (next.js: 3ms, application-code: 931ms)
+ GET /api/admin/jobs 200 in 666ms (next.js: 3ms, application-code: 663ms)
+ GET /api/admin/jobs 200 in 937ms (next.js: 2ms, application-code: 935ms)
+ GET /api/admin/jobs 200 in 646ms (next.js: 2.0ms, application-code: 644ms)
+ GET /api/admin/jobs 200 in 1311ms (next.js: 2ms, application-code: 1309ms)
+ GET /api/admin/jobs 200 in 1122ms (next.js: 2ms, application-code: 1120ms)
+ GET /api/admin/jobs 401 in 844ms (next.js: 2.0ms, application-code: 843ms)
+ GET /api/admin/jobs 401 in 340ms (next.js: 2ms, application-code: 337ms)
+ GET /api/admin/jobs 401 in 912ms (next.js: 2ms, application-code: 910ms)
+ GET /api/admin/jobs 401 in 370ms (next.js: 2ms, application-code: 367ms)
+ GET /api/admin/jobs 401 in 315ms (next.js: 2ms, application-code: 313ms)
+ GET /api/admin/jobs 401 in 823ms (next.js: 2ms, application-code: 821ms)
+ GET /api/admin/jobs 401 in 350ms (next.js: 2ms, application-code: 348ms)
+ GET /api/admin/jobs 401 in 319ms (next.js: 3ms, application-code: 317ms)
+ GET /api/admin/jobs 401 in 354ms (next.js: 2ms, application-code: 352ms)
+ GET /api/admin/jobs 401 in 348ms (next.js: 2ms, application-code: 345ms)
+ GET /api/admin/jobs 401 in 610ms (next.js: 3ms, application-code: 607ms)
+ GET /api/admin/jobs 401 in 343ms (next.js: 3ms, application-code: 340ms)
+ GET /api/admin/jobs 401 in 333ms (next.js: 3ms, application-code: 330ms)
+ GET /api/admin/jobs 401 in 991ms (next.js: 2ms, application-code: 989ms)
+ GET /api/admin/jobs 500 in 10.0s (next.js: 2ms, application-code: 10.0s)
+⨯ unhandledRejection: TypeError: Cannot set property message of  which has only a getter
+    at ignore-listed frames
+ GET /api/admin/jobs 401 in 696ms (next.js: 3ms, application-code: 693ms)
+ GET /api/admin/jobs 401 in 842ms (next.js: 2ms, application-code: 840ms)
+ GET /api/admin/jobs 401 in 966ms (next.js: 3ms, application-code: 963ms)
+ GET /api/admin/jobs 401 in 907ms (next.js: 2ms, application-code: 904ms)
+ GET /api/admin/jobs 401 in 1263ms (next.js: 3ms, application-code: 1260ms)
+ GET /api/admin/jobs 401 in 331ms (next.js: 3ms, application-code: 327ms)
+ GET /api/admin/jobs 401 in 885ms (next.js: 3ms, application-code: 882ms)
+ GET /api/admin/jobs 401 in 309ms (next.js: 3ms, application-code: 306ms)
+ GET /api/admin/jobs 401 in 366ms (next.js: 2ms, application-code: 364ms)
+ GET /api/admin/jobs 401 in 949ms (next.js: 2ms, application-code: 947ms)
+ GET /api/admin/jobs 401 in 944ms (next.js: 2ms, application-code: 941ms)
+ GET /api/admin/jobs 401 in 698ms (next.js: 3ms, application-code: 695ms)
+ GET /api/admin/jobs 401 in 582ms (next.js: 2ms, application-code: 580ms)
+ GET /api/admin/jobs 500 in 10.0s (next.js: 2ms, application-code: 10.0s)
+⨯ unhandledRejection: TypeError: Cannot set property message of  which has only a getter
+    at ignore-listed frames
+ GET /api/admin/jobs 401 in 1009ms (next.js: 3ms, application-code: 1007ms)
+ GET /api/admin/jobs 401 in 395ms (next.js: 2ms, application-code: 392ms)
+ GET /api/admin/jobs 401 in 315ms (next.js: 3ms, application-code: 312ms)
+ GET /api/admin/jobs 401 in 378ms (next.js: 3ms, application-code: 376ms)
+ GET /api/admin/jobs 401 in 844ms (next.js: 3ms, application-code: 841ms)
+ GET /api/admin/jobs 500 in 10.0s (next.js: 2ms, application-code: 10.0s)
+⨯ unhandledRejection: TypeError: Cannot set property message of  which has only a getter
+    at ignore-listed frames
+ GET /api/admin/jobs 401 in 523ms (next.js: 3ms, application-code: 520ms)
+ GET /api/admin/jobs 401 in 320ms (next.js: 2ms, application-code: 318ms)
+ GET /api/admin/jobs 401 in 378ms (next.js: 2ms, application-code: 376ms)
+ GET /api/admin/jobs 401 in 409ms (next.js: 3ms, application-code: 406ms)
+ GET /api/admin/jobs 401 in 338ms (next.js: 3ms, application-code: 335ms)
+ GET /api/admin/jobs 401 in 312ms (next.js: 3ms, application-code: 309ms)
+ GET /api/admin/jobs 401 in 876ms (next.js: 3ms, application-code: 873ms)
+ GET /api/ops/session 200 in 308ms (next.js: 3ms, application-code: 305ms)
+ GET /api/admin/desktop-version 200 in 14ms (next.js: 3ms, application-code: 12ms)
+ GET /api/ops/session 200 in 15ms (next.js: 3ms, application-code: 12ms)
+ GET /api/admin/desktop-version 200 in 13ms (next.js: 3ms, application-code: 10ms)
+ GET /api/ops/session 200 in 14ms (next.js: 3ms, application-code: 11ms)
+ GET /api/admin/desktop-version 200 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/admin/jobs 200 in 1058ms (next.js: 1.5ms, application-code: 1057ms)
+ GET /api/admin/jobs 200 in 1088ms (next.js: 1.4ms, application-code: 1086ms)
+ GET /api/admin/jobs 200 in 590ms (next.js: 1.2ms, application-code: 589ms)
+ GET /api/admin/jobs 200 in 632ms (next.js: 1.5ms, application-code: 631ms)
+ GET /api/admin/jobs 200 in 939ms (next.js: 2ms, application-code: 936ms)
+ GET /api/admin/jobs 200 in 953ms (next.js: 1.9ms, application-code: 951ms)
+ GET /api/admin/jobs 200 in 1507ms (next.js: 2ms, application-code: 1505ms)
+ GET /api/admin/jobs 200 in 1142ms (next.js: 2ms, application-code: 1139ms)
+ GET /api/admin/jobs 200 in 1715ms (next.js: 2ms, application-code: 1712ms)
+ GET /api/admin/jobs 200 in 945ms (next.js: 3ms, application-code: 943ms)
+ GET /api/admin/jobs 200 in 931ms (next.js: 3ms, application-code: 928ms)
+ GET /api/admin/jobs 200 in 607ms (next.js: 2ms, application-code: 605ms)
+ GET /api/admin/jobs 200 in 1198ms (next.js: 3ms, application-code: 1195ms)
+ GET /api/admin/jobs 200 in 629ms (next.js: 2ms, application-code: 627ms)
+ GET /api/admin/jobs 200 in 1448ms (next.js: 3ms, application-code: 1445ms)
+ GET /api/admin/jobs 200 in 614ms (next.js: 2ms, application-code: 612ms)
+ GET /api/admin/jobs 200 in 910ms (next.js: 4ms, application-code: 906ms)
+ GET /api/admin/jobs 200 in 646ms (next.js: 3ms, application-code: 643ms)
+ GET /api/admin/jobs 200 in 1118ms (next.js: 3ms, application-code: 1116ms)
+ GET /api/admin/jobs 200 in 1160ms (next.js: 3ms, application-code: 1158ms)
+ GET /api/admin/jobs 200 in 1622ms (next.js: 3ms, application-code: 1619ms)
+ GET /api/admin/jobs 200 in 938ms (next.js: 1.8ms, application-code: 936ms)
+ GET /api/admin/jobs 200 in 1679ms (next.js: 3ms, application-code: 1676ms)
+ GET /api/admin/jobs 200 in 621ms (next.js: 3ms, application-code: 619ms)
+ GET /api/admin/jobs 200 in 1032ms (next.js: 1.8ms, application-code: 1030ms)
+ GET / 200 in 229ms (next.js: 2ms, application-code: 226ms)
+ GET /api/admin/jobs 200 in 1334ms (next.js: 3ms, application-code: 1331ms)
+ GET /api/production/queue 403 in 59ms (next.js: 43ms, application-code: 16ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 632ms (next.js: 3ms, application-code: 630ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/production/queue 403 in 7ms (next.js: 1.6ms, application-code: 6ms)
+ GET /api/admin/jobs 200 in 1436ms (next.js: 3ms, application-code: 1433ms)
+ GET /api/production/queue 403 in 11ms (next.js: 3ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 15ms (next.js: 3ms, application-code: 12ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/admin/jobs 200 in 650ms (next.js: 3ms, application-code: 647ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.9ms, application-code: 7ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 933ms (next.js: 2ms, application-code: 931ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2.0ms, application-code: 7ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2.0ms, application-code: 7ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 702ms (next.js: 2ms, application-code: 699ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 11ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2.0ms, application-code: 10ms)
+ GET /api/admin/jobs 200 in 1503ms (next.js: 2ms, application-code: 1500ms)
+ GET /api/production/queue 403 in 16ms (next.js: 3ms, application-code: 13ms)
+ GET /api/production/queue 403 in 14ms (next.js: 3ms, application-code: 11ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 13ms (next.js: 1.9ms, application-code: 11ms)
+ GET /api/admin/jobs 200 in 799ms (next.js: 2ms, application-code: 796ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2.0ms, application-code: 8ms)
+ GET /api/production/queue 403 in 8ms (next.js: 2ms, application-code: 6ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 6ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 1184ms (next.js: 3ms, application-code: 1182ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 654ms (next.js: 2ms, application-code: 652ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 983ms (next.js: 3ms, application-code: 980ms)
+ GET /api/production/queue 403 in 14ms (next.js: 3ms, application-code: 12ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 15ms (next.js: 2ms, application-code: 13ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 614ms (next.js: 3ms, application-code: 612ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.9ms, application-code: 6ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 14ms (next.js: 2ms, application-code: 12ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 3ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 1862ms (next.js: 3ms, application-code: 1860ms)
+ GET /api/production/queue 403 in 15ms (next.js: 2ms, application-code: 12ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 663ms (next.js: 1.9ms, application-code: 661ms)
+ GET /api/production/queue 403 in 13ms (next.js: 1.8ms, application-code: 11ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2.0ms, application-code: 10ms)
+ GET /api/production/queue 403 in 14ms (next.js: 2ms, application-code: 12ms)
+ GET /api/production/queue 403 in 13ms (next.js: 3ms, application-code: 11ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.3ms, application-code: 6ms)
+ GET /api/admin/jobs 200 in 915ms (next.js: 2ms, application-code: 913ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.4ms, application-code: 7ms)
+ GET /api/production/queue 403 in 8ms (next.js: 2ms, application-code: 6ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/admin/jobs 200 in 679ms (next.js: 1.9ms, application-code: 677ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 8ms (next.js: 2ms, application-code: 6ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 961ms (next.js: 3ms, application-code: 958ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.6ms, application-code: 11ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.6ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 650ms (next.js: 3ms, application-code: 647ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 7ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2.0ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 1084ms (next.js: 2ms, application-code: 1081ms)
+ GET /api/production/queue 403 in 13ms (next.js: 3ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2.0ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2.0ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/admin/jobs 200 in 888ms (next.js: 2ms, application-code: 886ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.5ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 1053ms (next.js: 2ms, application-code: 1050ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.5ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 13ms (next.js: 1.8ms, application-code: 11ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 639ms (next.js: 2ms, application-code: 637ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 3ms, application-code: 8ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/admin/jobs 200 in 1206ms (next.js: 2ms, application-code: 1204ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/admin/jobs 200 in 1137ms (next.js: 3ms, application-code: 1134ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2.0ms, application-code: 11ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.6ms, application-code: 7ms)
+ GET /api/admin/jobs 200 in 1125ms (next.js: 1.8ms, application-code: 1123ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2.0ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 7ms (next.js: 1.6ms, application-code: 5ms)
+ GET /api/production/queue 403 in 11ms (next.js: 3ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 810ms (next.js: 2.0ms, application-code: 808ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.6ms, application-code: 9ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/admin/jobs 200 in 975ms (next.js: 3ms, application-code: 973ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 1180ms (next.js: 3ms, application-code: 1177ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 889ms (next.js: 1.9ms, application-code: 887ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2.0ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 650ms (next.js: 2ms, application-code: 647ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 8ms (next.js: 2.0ms, application-code: 6ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 7ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 1146ms (next.js: 3ms, application-code: 1143ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.6ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.6ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 10ms)
+ GET /api/admin/jobs 200 in 639ms (next.js: 2ms, application-code: 637ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 1664ms (next.js: 3ms, application-code: 1661ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/admin/jobs 200 in 648ms (next.js: 2ms, application-code: 646ms)
+ GET /api/production/queue 403 in 15ms (next.js: 2ms, application-code: 13ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 11ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 8ms (next.js: 2ms, application-code: 6ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.8ms, application-code: 6ms)
+ GET /api/admin/jobs 200 in 1078ms (next.js: 2ms, application-code: 1075ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 642ms (next.js: 3ms, application-code: 639ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.9ms, application-code: 7ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 200 in 1670ms (next.js: 3ms, application-code: 1667ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 7ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 15ms (next.js: 3ms, application-code: 12ms)
+ GET /api/admin/jobs 200 in 876ms (next.js: 1.7ms, application-code: 874ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/admin/jobs 401 in 898ms (next.js: 3ms, application-code: 896ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.8ms, application-code: 7ms)
+ GET /api/admin/jobs 401 in 364ms (next.js: 3ms, application-code: 361ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 7ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.9ms, application-code: 7ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 319ms (next.js: 2ms, application-code: 317ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/w/53192c94ca464a70 200 in 2.5s (next.js: 996ms, application-code: 1465ms)
+○ Compiling /share/[slug] ...
+ GET /share/53192c94ca464a70 200 in 966ms (next.js: 37ms, generate-params: 622ms, application-code: 307ms)
+ GET /embed/53192c94ca464a70 200 in 710ms (next.js: 29ms, generate-params: 608ms, application-code: 73ms)
+ GET /api/production/queue 403 in 14ms (next.js: 4ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2.0ms, application-code: 10ms)
+ GET /share/53192c94ca464a70 200 in 117ms (next.js: 3ms, generate-params: 11ms, application-code: 102ms)
+ GET /api/w/53192c94ca464a70 200 in 3.1s (next.js: 13ms, application-code: 3.1s)
+[browser] THREE.WebGLProgram: Program Info Log: (210,86-138): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+(209,39-65): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(210,87-113): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+(209,39-65): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+(210,87-113): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision (src/components/portal/delivered-world.tsx:217:31)
+[browser] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. (src/components/portal/delivered-world.tsx:283:19)
+[browser] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. (src/components/portal/delivered-world.tsx:283:19)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 324ms (next.js: 2ms, application-code: 321ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.6ms, application-code: 10ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.9ms, application-code: 7ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 7ms)
+ GET /api/admin/jobs 401 in 532ms (next.js: 1.7ms, application-code: 530ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.9ms, application-code: 6ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 370ms (next.js: 3ms, application-code: 367ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 13ms (next.js: 1.9ms, application-code: 11ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 37ms (next.js: 5ms, application-code: 31ms)
+ GET /api/production/queue 403 in 16ms (next.js: 3ms, application-code: 13ms)
+ GET /api/admin/jobs 401 in 1692ms (next.js: 4ms, application-code: 1688ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/admin/jobs 401 in 807ms (next.js: 1.9ms, application-code: 805ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.9ms, application-code: 7ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.7ms, application-code: 6ms)
+ GET /share/53192c94ca464a70 200 in 104ms (next.js: 2ms, generate-params: 11ms, application-code: 91ms)
+ GET /api/w/53192c94ca464a70 200 in 1241ms (next.js: 13ms, application-code: 1228ms)
+ GET /share/53192c94ca464a70 200 in 138ms (next.js: 2ms, generate-params: 10ms, application-code: 126ms)
+ GET /api/w/53192c94ca464a70 200 in 1065ms (next.js: 13ms, application-code: 1052ms)
+[browser] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. (src/components/portal/delivered-world.tsx:283:19)
+[browser] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. (src/components/portal/delivered-world.tsx:283:19)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 311ms (next.js: 3ms, application-code: 308ms)
+ GET /api/production/queue 403 in 14ms (next.js: 2ms, application-code: 12ms)
+ GET /api/production/queue 403 in 14ms (next.js: 2ms, application-code: 12ms)
+ GET /api/production/queue 403 in 13ms (next.js: 1.7ms, application-code: 11ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/admin/jobs 401 in 826ms (next.js: 2ms, application-code: 824ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 8ms (next.js: 2.0ms, application-code: 7ms)
+ GET /api/production/queue 403 in 6ms (next.js: 1.2ms, application-code: 5ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.5ms, application-code: 7ms)
+ GET /api/production/queue 403 in 14ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/admin/jobs 401 in 843ms (next.js: 2ms, application-code: 841ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.5ms, application-code: 9ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 315ms (next.js: 3ms, application-code: 312ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.6ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 18ms (next.js: 4ms, application-code: 14ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 9.1s (next.js: 2ms, application-code: 9.1s)
+ GET /api/production/queue 403 in 15ms (next.js: 3ms, application-code: 12ms)
+ GET /api/production/queue 403 in 11ms (next.js: 3ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 3ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 364ms (next.js: 3ms, application-code: 361ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 14ms (next.js: 2ms, application-code: 11ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/admin/jobs 401 in 464ms (next.js: 3ms, application-code: 461ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.5ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 328ms (next.js: 2ms, application-code: 326ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.8ms, application-code: 7ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.6ms, application-code: 7ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.6ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.8ms, application-code: 6ms)
+ GET /api/admin/jobs 401 in 879ms (next.js: 2ms, application-code: 876ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.9ms, application-code: 7ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.7ms, application-code: 7ms)
+ GET /api/admin/jobs 401 in 328ms (next.js: 2ms, application-code: 326ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 2.0ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/admin/jobs 500 in 10.0s (next.js: 3ms, application-code: 10.0s)
+⨯ unhandledRejection: TypeError: Cannot set property message of  which has only a getter
+    at ignore-listed frames
+ GET /api/production/queue 403 in 12ms (next.js: 1.9ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2.0ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 1026ms (next.js: 3ms, application-code: 1023ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/admin/jobs 401 in 320ms (next.js: 1.8ms, application-code: 318ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/admin/jobs 401 in 819ms (next.js: 2ms, application-code: 817ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 9ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.8ms, application-code: 7ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/admin/jobs 401 in 335ms (next.js: 3ms, application-code: 332ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/production/queue 403 in 12ms (next.js: 2ms, application-code: 10ms)
+ GET /api/production/queue 403 in 12ms (next.js: 1.8ms, application-code: 10ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.8ms, application-code: 8ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.9ms, application-code: 8ms)
+ GET /api/admin/jobs 401 in 347ms (next.js: 1.9ms, application-code: 345ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 9ms)
+ GET /api/production/queue 403 in 11ms (next.js: 1.9ms, application-code: 9ms)
+ GET /api/production/queue 403 in 10ms (next.js: 1.7ms, application-code: 8ms)
+ GET /api/admin/jobs 401 in 387ms (next.js: 3ms, application-code: 384ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 10ms (next.js: 2ms, application-code: 8ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2.0ms, application-code: 7ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.4ms, application-code: 6ms)
+ GET /api/production/queue 403 in 7ms (next.js: 1.4ms, application-code: 6ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.3ms, application-code: 6ms)
+ GET /api/admin/jobs 401 in 342ms (next.js: 2ms, application-code: 340ms)
+ GET /api/production/queue 403 in 9ms (next.js: 1.4ms, application-code: 7ms)
+ GET /api/production/queue 403 in 6ms (next.js: 1.3ms, application-code: 5ms)
+ GET /api/production/queue 403 in 8ms (next.js: 2ms, application-code: 6ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.3ms, application-code: 6ms)
+ GET /api/production/queue 403 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.4ms, application-code: 6ms)
+ GET /api/admin/jobs 401 in 307ms (next.js: 2ms, application-code: 305ms)
+ GET /api/production/queue 403 in 8ms (next.js: 1.3ms, application-code: 7ms)
+ GET /api/production/queue 403 in 6ms (next.js: 1.3ms, application-code: 5ms)
+ GET /api/production/queue 403 in 70ms (next.js: 23ms, application-code: 46ms)
+ GET /api/production/queue 403 in 83ms (next.js: 20ms, application-code: 63ms)
+⨯ TypeError: fetch failed
+    at async authenticateRequest (src\lib\server-auth.ts:102:19)
+    at async requireStaff (src\lib\server-auth.ts:180:16)
+    at async GET (src\app\api\admin\jobs\route.ts:11:16)
+  100 |   }
+  101 |
+> 102 |   const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      |                   ^
+  103 |     headers: {
+  104 |       apikey: SUPABASE_PUBLISHABLE_KEY,
+  105 |       Authorization: `Bearer ${token}`, {
+  [cause]: Error: getaddrinfo ENOTFOUND gifmcybfktzetsnjblpt.supabase.co
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'gifmcybfktzetsnjblpt.supabase.co'
+  }
+}
+ GET /api/admin/jobs 500 in 708ms (next.js: 7ms, application-code: 701ms)
+ GET /api/production/queue 403 in 34ms (next.js: 6ms, application-code: 28ms)
+ GET /api/production/queue 403 in 53ms (next.js: 4ms, application-code: 49ms)
+⨯ TypeError: fetch failed
+    at async authenticateRequest (src\lib\server-auth.ts:102:19)
+    at async requireStaff (src\lib\server-auth.ts:180:16)
+    at async GET (src\app\api\admin\jobs\route.ts:11:16)
+  100 |   }
+  101 |
+> 102 |   const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      |                   ^
+  103 |     headers: {
+  104 |       apikey: SUPABASE_PUBLISHABLE_KEY,
+  105 |       Authorization: `Bearer ${token}`, {
+  [cause]: Error: getaddrinfo ENOTFOUND gifmcybfktzetsnjblpt.supabase.co
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'gifmcybfktzetsnjblpt.supabase.co'
+  }
+}
+ GET /api/admin/jobs 500 in 207ms (next.js: 6ms, application-code: 202ms)
+ GET /api/production/queue 403 in 477ms (next.js: 62ms, application-code: 415ms)
+⨯ TypeError: fetch failed
+    at async authenticateRequest (src\lib\server-auth.ts:102:19)
+    at async requireStaff (src\lib\server-auth.ts:180:16)
+    at async GET (src\app\api\admin\jobs\route.ts:11:16)
+  100 |   }
+  101 |
+> 102 |   const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      |                   ^
+  103 |     headers: {
+  104 |       apikey: SUPABASE_PUBLISHABLE_KEY,
+  105 |       Authorization: `Bearer ${token}`, {
+  [cause]: Error: getaddrinfo ENOTFOUND gifmcybfktzetsnjblpt.supabase.co
+      at ignore-listed frames {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'gifmcybfktzetsnjblpt.supabase.co'
+  }
+}
+ GET /api/admin/jobs 500 in 233ms (next.js: 46ms, application-code: 187ms)

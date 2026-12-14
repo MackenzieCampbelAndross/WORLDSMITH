@@ -1,0 +1,753 @@
+INFO:     Started server process [37912]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52665 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63730 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63731 - "GET /health HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63739 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63921 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63706 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64502 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64503 - "GET /health HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52763 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52764 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52769 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52770 - "GET /health HTTP/1.1" 200 OK
+[de25cbc4] Job created for '591 sqft Apartment' (floor-plan-only, style modern)
+INFO:     127.0.0.1:49384 - "POST /reconstructions HTTP/1.1" 201 Created
+[de25cbc4] Parsing floor plan
+[de25cbc4] Failed during Parsing floor plan: Floor plan is too small (337x248px). Minimum side is 250px.
+INFO:     127.0.0.1:55574 - "GET /reconstructions/de25cbc4-2101-47bc-b65d-1503c4fade49 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[53192c94] Job created for '591 sqft Apartment' (floor-plan-only, style modern)
+INFO:     127.0.0.1:55581 - "POST /reconstructions HTTP/1.1" 201 Created
+[53192c94] Parsing floor plan
+[53192c94] Detecting rooms and openings
+[53192c94] Parsing floor plan
+[53192c94] Detecting rooms and openings
+[53192c94] Checking room layout
+[53192c94] Floor plan parsed: 5 rooms, 15 walls, 5 doorway(s), 4 window(s)
+[53192c94] Awaiting scale confirmation: the plan carries no usable dimension and the engine assumed estimated_from_rooms; room typing and geometry extrusion are deferred
+INFO:     127.0.0.1:55584 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:55587 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50632 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50633 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:50638 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50639 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58302 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:58309 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58310 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63705 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53928 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:64063 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56173 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56174 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56179 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56180 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56181 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56192 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56200 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56206 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56212 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58837 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63710 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55583 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:61035 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61038 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61041 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:61046 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63716 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61442 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:61445 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61452 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61455 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:61462 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61465 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61467 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:55727 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55728 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55735 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55736 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:49749 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49752 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49753 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63691 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60316 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52037 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:61567 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61577 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:58299 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/scale HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58300 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[53192c94] Client confirmed scale: 123.27 px/m via overall_dimensions (8.315 m x 6.685 m); resuming reconstruction
+INFO:     127.0.0.1:56420 - "POST /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/scale HTTP/1.1" 200 OK
+[53192c94] Parsing floor plan
+[53192c94] Detecting rooms and openings
+[53192c94] Parsing floor plan
+[53192c94] Detecting rooms and openings
+[53192c94] Failed during Detecting rooms and openings: Only wall cavities or slivers were detected; no usable room remains. Upload a clearer plan with visible room outlines.
+INFO:     127.0.0.1:56424 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[4970c5d4] Job created for '591 sqft Apartment' (floor-plan-only, style modern)
+INFO:     127.0.0.1:59730 - "POST /reconstructions HTTP/1.1" 201 Created
+[4970c5d4] Parsing floor plan
+[4970c5d4] Detecting rooms and openings
+[4970c5d4] Parsing floor plan
+[4970c5d4] Detecting rooms and openings
+[4970c5d4] Failed during Detecting rooms and openings: Only wall cavities or slivers were detected; no usable room remains. Upload a clearer plan with visible room outlines.
+INFO:     127.0.0.1:56232 - "GET /reconstructions/4970c5d4-63a7-4a0c-a131-c6c906dedcd9 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[0db0f1d0] Job created for '591 sqft Apartment' (floor-plan-only, style modern)
+INFO:     127.0.0.1:59638 - "POST /reconstructions HTTP/1.1" 201 Created
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[0db0f1d0] Parsing floor plan
+[0db0f1d0] Detecting rooms and openings
+[0db0f1d0] Parsing floor plan
+[0db0f1d0] Detecting rooms and openings
+[0db0f1d0] Checking room layout
+[0db0f1d0] Floor plan parsed: 24 rooms, 69 walls, 7 doorway(s), 53 window(s)
+[0db0f1d0] Awaiting room-type confirmation: 24 room(s) detected; no furniture is placed before the user confirms the proposal
+INFO:     127.0.0.1:59650 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59651 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59653 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63692 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63699 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63706 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63710 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63717 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59649 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59655 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:59658 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55089 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55095 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:60990 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50324 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63695 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52613 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52620 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52250 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50803 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:57050 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52092 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52099 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49671 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52794 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52799 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52803 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52806 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52807 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:61429 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50338 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56104 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56108 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56110 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56115 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:55723 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55726 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56920 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56925 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56926 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56927 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56930 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56933 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56938 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:60771 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63702 - "GET /reconstructions/0db0f1d0-6e84-4faa-8203-c741c5a4b953/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[2a23becc] Job created for '591 sqft Apartment' (floor-plan-only, style modern)
+INFO:     127.0.0.1:52652 - "POST /reconstructions HTTP/1.1" 201 Created
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[2a23becc] Parsing floor plan
+[2a23becc] Detecting rooms and openings
+[2a23becc] Parsing floor plan
+[2a23becc] Detecting rooms and openings
+[2a23becc] Checking room layout
+[2a23becc] Floor plan parsed: 4 rooms, 13 walls, 1 doorway(s), 9 window(s)
+[2a23becc] Awaiting room-type confirmation: 4 room(s) detected; no furniture is placed before the user confirms the proposal
+INFO:     127.0.0.1:50281 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50288 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56953 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63707 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56373 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56377 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56382 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56383 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56386 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56393 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:56395 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49673 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49675 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:49678 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49679 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49680 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:49686 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49687 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63770 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:49674 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49694 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52583 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52590 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52593 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52428 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:58429 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60606 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63698 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63701 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63702 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63708 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63713 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63716 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52544 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61490 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:58831 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58832 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58835 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:58838 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52243 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52247 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52251 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63709 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:51104 - "GET /reconstructions/2a23becc-d4f7-478b-a209-927869fb9261/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[3f228cf0] Job created for '591 sqft Apartment' (floor-plan-only, style modern)
+INFO:     127.0.0.1:57103 - "POST /reconstructions HTTP/1.1" 201 Created
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[3f228cf0] Parsing floor plan
+[3f228cf0] Detecting rooms and openings
+[3f228cf0] Parsing floor plan
+[3f228cf0] Detecting rooms and openings
+[3f228cf0] Checking room layout
+[3f228cf0] Floor plan parsed: 8 rooms, 19 walls, 8 doorway(s), 11 window(s)
+[3f228cf0] Awaiting room-type confirmation: 8 room(s) detected; no furniture is placed before the user confirms the proposal
+INFO:     127.0.0.1:63700 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63702 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63707 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63711 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63713 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63716 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63721 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63724 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63727 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63730 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63731 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63737 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63698 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63699 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63714 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52403 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63768 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53057 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:53062 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53065 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53066 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:53074 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53076 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49245 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:49248 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49253 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49256 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:49259 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49260 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52558 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:64780 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[3f228cf0] Room types confirmed for 8 room(s); style modern, variant 0
+INFO:     127.0.0.1:57499 - "POST /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[3f228cf0] Optimizing doors and walkways
+[3f228cf0] House model normalized: 9 structural repair(s), 4 ambiguity record(s)
+[3f228cf0] Building the 3D house
+[3f228cf0] Arranging furniture
+[3f228cf0] Finishing materials and lighting
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Optimizing doors and walkways
+[3f228cf0] Automatic repair attempt 1: structure, replan
+[3f228cf0] Building the 3D house
+[3f228cf0] Arranging furniture
+[3f228cf0] Finishing materials and lighting
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Repair attempt 1: 5 change(s); scene valid=False
+[3f228cf0] Optimizing doors and walkways
+[3f228cf0] Automatic repair attempt 2: structure, replan
+[3f228cf0] Building the 3D house
+[3f228cf0] Arranging furniture
+[3f228cf0] Finishing materials and lighting
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Repair attempt 2: 5 change(s); scene valid=False
+[3f228cf0] Optimizing doors and walkways
+[3f228cf0] Automatic repair attempt 3: structure, replan
+[3f228cf0] Building the 3D house
+[3f228cf0] Arranging furniture
+[3f228cf0] Finishing materials and lighting
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Repair attempt 3: 5 change(s); scene valid=False
+[3f228cf0] Building the 3D house
+[3f228cf0] Arranging furniture
+[3f228cf0] Finishing materials and lighting
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Testing navigation
+[3f228cf0] Preparing walkthrough
+[3f228cf0] Furnishing planned: 2 item(s), style Modern Contemporary, variant 2
+[3f228cf0] Geometry built: 3992 vertices, 3456 faces, 2 furniture item(s)
+[3f228cf0] Reconstruction failed after 5 automatic repair attempt(s): Scene validation failed after automatic repair: Doorway 2 has only 0.38 m of collision-free width (minimum 0.50 m).
+INFO:     127.0.0.1:57511 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[3f228cf0] Retry requested (re-parse floor plan)
+INFO:     127.0.0.1:59254 - "POST /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b/retry HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[3f228cf0] Parsing floor plan
+[3f228cf0] Detecting rooms and openings
+[3f228cf0] Parsing floor plan
+[3f228cf0] Detecting rooms and openings
+[3f228cf0] Checking room layout
+[3f228cf0] Floor plan parsed: 10 rooms, 18 walls, 9 doorway(s), 12 window(s)
+[3f228cf0] Awaiting room-type confirmation: 10 room(s) detected; no furniture is placed before the user confirms the proposal
+INFO:     127.0.0.1:64667 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:64675 - "GET /reconstructions/3f228cf0-87e1-40cb-a23b-1556ca353a5b/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[53192c94] Manual room-outline correction submitted
+INFO:     127.0.0.1:53915 - "POST /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/manual-plan HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[53192c94] Parsing floor plan
+[53192c94] Detecting rooms and openings
+[53192c94] Parsing user-supplied manual room outlines
+[53192c94] Parsing floor plan
+[53192c94] Detecting rooms and openings
+[53192c94] Checking room layout
+[53192c94] Floor plan parsed: 5 rooms, 8 walls, 6 doorway(s), 0 window(s)
+[53192c94] Awaiting room-type confirmation: 5 room(s) detected; no furniture is placed before the user confirms the proposal
+INFO:     127.0.0.1:53918 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53919 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53924 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:53927 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53928 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53932 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53933 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:53942 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63693 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63698 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65016 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:65019 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65020 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65023 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65024 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:65030 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65032 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65035 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65036 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:65043 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63705 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[53192c94] Room types confirmed for 5 room(s); style modern, variant 0
+INFO:     127.0.0.1:63713 - "POST /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/room-types HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+[53192c94] Optimizing doors and walkways
+[53192c94] House model normalized: 2 structural repair(s), 0 ambiguity record(s)
+[53192c94] Building the 3D house
+[53192c94] Arranging furniture
+[53192c94] Finishing materials and lighting
+[53192c94] Testing navigation
+[53192c94] Preparing walkthrough
+[53192c94] Testing navigation
+[53192c94] Preparing walkthrough
+[53192c94] Testing navigation
+[53192c94] Furnishing planned: 26 item(s), style Modern Contemporary, variant 0
+[53192c94] Geometry built: 1810 vertices, 1556 faces, 26 furniture item(s)
+[53192c94] Preparing walkthrough
+[53192c94] Reconstruction completed: scene.glb validated (1556 faces, 26 furniture item(s), navigation available)
+INFO:     127.0.0.1:64700 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52957 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52958 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/assets/scene.glb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52961 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52962 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/assets/scene.glb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52961 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/assets/collision.json HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:63706 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63707 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/assets/scene.glb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63706 - "GET /reconstructions/53192c94-ca46-4a70-b67c-ff90c47275c4/assets/collision.json HTTP/1.1" 200 OK
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+INFO:     127.0.0.1:52600 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52600 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.
+intake auto-sync failed: The portal at 127.0.0.1:3100 refused the queue request (403): Queue signature is not valid. Check that PRODUCTION_BACKEND_SECRET is identical on the engine and the portal, and that both clocks are correct.

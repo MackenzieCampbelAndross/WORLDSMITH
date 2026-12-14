@@ -1,0 +1,18 @@
+{
+  "wall_thickness_px": 14,
+  "rooms": [
+    { "polygon_px": [[180, 120], [770, 120], [770, 450], [180, 450]] },
+    { "polygon_px": [[770, 120], [1215, 120], [1215, 450], [770, 450]] },
+    { "polygon_px": [[180, 450], [690, 450], [690, 905], [180, 905]] },
+    { "polygon_px": [[690, 450], [890, 450], [890, 905], [690, 905]] },
+    { "polygon_px": [[890, 450], [1215, 450], [1215, 905], [890, 905]] }
+  ],
+  "doorways": [
+    { "orientation": "vertical", "center_px": [770, 300], "width_px": 110 },
+    { "orientation": "horizontal", "center_px": [400, 450], "width_px": 110 },
+    { "orientation": "horizontal", "center_px": [790, 450], "width_px": 110 },
+    { "orientation": "horizontal", "center_px": [1050, 450], "width_px": 110 },
+    { "orientation": "vertical", "center_px": [690, 650], "width_px": 100 },
+    { "orientation": "vertical", "center_px": [890, 650], "width_px": 100 }
+  ]
+}

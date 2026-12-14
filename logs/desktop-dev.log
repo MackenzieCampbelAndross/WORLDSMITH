@@ -1,0 +1,141 @@
+
+> creston-admin-desktop@0.1.0 dev
+> npm run build:main && concurrently -k "vite" "wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron ."
+
+
+> creston-admin-desktop@0.1.0 build:main
+> tsc -p tsconfig.main.json
+
+[0] 
+[0]   [32m[1mVITE[22m v6.0.5[39m  [2mready in [0m[1m1223[22m[2m[0m ms[22m
+[0] 
+[0]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[0] [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[1] 
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3600s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3599s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3599s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3599s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [jobs:list] OK count=3
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 3395s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [decisions:queue] OK count=6
+[1] [decisions:queue] OK count=6
+[1] [jobs:list] OK count=4
+[1] [scenes:list] OK project=5f01edc7-0423-4767-93df-e71c2cc46981 count=1
+[1] [scenes:list] OK project=f08cb278-80e1-4b03-bb5e-170fa88a1db2 count=0
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [auth:session] incoming session: userId=c328f75c-c88a-4ed8-af97-799b0ed828ed
+[1] [api] setAccessToken: valid for 1060s (sub=c328f75c-c88a-4ed8-af97-799b0ed828ed)
+[1] [auth:session] myRole returned role=founder
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] [jobs:list] OK count=4
+[1] wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron . exited with code 0
+--> Sending SIGTERM to other processes..
+[0] vite exited with code 1

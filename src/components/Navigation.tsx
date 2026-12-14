@@ -5,6 +5,7 @@ import React from "react";
 interface NavigationProps {
   onContactClick?: () => void;
   onLoginClick?: () => void;
+  onHomeClick?: () => void;
   onLogoutClick?: () => void;
   signedIn?: boolean;
   theme?: "dark" | "light";
@@ -12,9 +13,22 @@ interface NavigationProps {
   wordmarkSplit?: number | null;
 }
 
+const HomeIcon = () => (
+  <svg viewBox="0 0 16 16" className="h-3 w-3 shrink-0" fill="none" aria-hidden="true">
+    <path
+      d="M2.5 7.2 8 2.5l5.5 4.7v6a.8.8 0 0 1-.8.8H3.3a.8.8 0 0 1-.8-.8v-6Z"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path d="M6.2 14V9.6h3.6V14" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+  </svg>
+);
+
 export const Navigation: React.FC<NavigationProps> = ({
   onContactClick,
   onLoginClick,
+  onHomeClick,
   onLogoutClick,
   signedIn = false,
   theme = "dark",
@@ -74,11 +88,19 @@ export const Navigation: React.FC<NavigationProps> = ({
         <div className="pointer-events-auto flex flex-col items-end gap-2 sm:flex-row sm:items-center">
           <button
             type="button"
-            onClick={signedIn ? onLogoutClick : onLoginClick}
-            aria-label={signedIn ? "Log out of Crestion Labs" : "Log in to Crestion Labs"}
-            className={`inline-flex cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white px-3 py-1.5 font-display text-[9px] font-semibold uppercase tracking-[0.16em] text-[#0b0b0a] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(0,0,0,0.10),0_1px_1px_rgba(0,0,0,0.12)] transition-all duration-300 hover:border-black/25 hover:bg-[#f3f1ea] active:translate-y-px active:duration-75 active:shadow-[inset_0_2px_3px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.55),0_1px_0_rgba(255,255,255,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6651] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ecece2] sm:px-4 sm:py-2 sm:text-[10px]`}
+            suppressHydrationWarning
+            onClick={signedIn ? (onHomeClick ?? onLogoutClick) : onLoginClick}
+            aria-label={signedIn ? "Go to Dashboard" : "Log in to Crestion Labs"}
+            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1.5 font-display text-[9px] font-semibold uppercase tracking-[0.16em] text-[#0b0b0a] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(0,0,0,0.10),0_1px_1px_rgba(0,0,0,0.12)] transition-all duration-300 hover:border-black/25 hover:bg-[#f3f1ea] active:translate-y-px active:duration-75 active:shadow-[inset_0_2px_3px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.55),0_1px_0_rgba(255,255,255,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6651] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ecece2] sm:px-4 sm:py-2 sm:text-[10px]`}
           >
-            {signedIn ? "Log out" : "Login"}
+            {signedIn ? (
+              <>
+                <HomeIcon />
+                <span>Home</span>
+              </>
+            ) : (
+              "Login"
+            )}
           </button>
           <button
             type="button"

@@ -5,17 +5,19 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
+import CodeSlots, { type CodeSlotsStatus } from "@/components/ui/CodeSlots";
+import { SquishToggle } from "@/components/ui/SquishToggle";
+import TextType from "@/components/ui/TextType";
 import { ensureProfile } from "@/lib/portal";
 import { getSupabaseClient } from "@/lib/supabase";
 import { isTimeout, withTimeout } from "@/lib/timeout";
 
 type AuthMode = "login" | "signup" | "otp";
+type LoginMethod = "password" | "otp";
 type OtpFlow = "login" | "signup";
-type BusyState = "send" | "verify" | null;
+type BusyState = "send" | "verify" | "submit" | null;
 
-const EMPTY_OTP = ["", "", "", "", "", ""];
-
-function otpErrorMessage(error: unknown): string {
+function authErrorMessage(error: unknown): string {
   const code =
     typeof error === "object" && error !== null && "code" in error
       ? String((error as { code?: unknown }).code)
@@ -25,11 +27,23 @@ function otpErrorMessage(error: unknown): string {
       ? String((error as { message?: unknown }).message)
       : "";
 
+  if (/invalid login credentials/i.test(message) || code === "invalid_credentials") {
+    return "Incorrect email or password.";
+  }
+  if (/email not confirmed/i.test(message) || code === "email_not_confirmed") {
+    return "Your email is not verified yet. Sign in with a one-time code to verify it.";
+  }
+  if (/already registered|already exists/i.test(message) || code === "user_already_exists") {
+    return "An account with this email already exists. Try signing in instead.";
+  }
+  if (/password.*6|weak_password/i.test(`${code} ${message}`)) {
+    return "Password must be at least 6 characters.";
+  }
   if (/expired|invalid|incorrect/i.test(message) || code === "otp_expired") {
     return "That verification code is incorrect or has expired. Please request a new code.";
   }
   if (/rate limit|once every|too many/i.test(message) || code.includes("rate_limit")) {
-    return "Too many attempts. Please wait a moment before requesting another code.";
+    return "Too many attempts. Please wait a moment before trying again.";
   }
   if (/invalid email|email address/i.test(message) || code === "email_address_invalid") {
     return "Enter a valid email address.";
@@ -55,27 +69,70 @@ const labelClass = "block font-body text-[11px] font-medium text-black";
 const primaryClass =
   "mt-5 flex w-full items-center justify-center rounded-[7px] bg-[#171713] px-5 py-3 font-body text-[13px] font-semibold text-[#f0f1e6] transition-colors duration-200 hover:bg-[#1f5e44] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f5e44] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ecece2]";
 
-const otpBoxClass =
-  "h-12 w-full rounded-[7px] border border-black bg-black text-center font-body text-[17px] tracking-[0.05em] text-[#f0f1e6] caret-[#f0f1e6] outline-none transition-colors focus:border-[#9fc4b2]";
-
 const CloseIcon = () => (
   <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden="true">
     <path d="M2.5 2.5 13.5 13.5M13.5 2.5 2.5 13.5" stroke="currentColor" strokeWidth="1.2" />
   </svg>
 );
 
+interface TypedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "placeholder"> {
+  placeholders: string[];
+}
+
+const TypedInput: React.FC<TypedInputProps> = ({ placeholders, value, className = "", onFocus, onBlur, ...rest }) => {
+  const [focused, setFocused] = useState(false);
+  const showTyped = !focused && !String(value ?? "");
+  return (
+    <div className="relative mt-1.5">
+      <input
+        {...rest}
+        value={value}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        className={`${inputClass} !mt-0 ${className}`}
+      />
+      {showTyped && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-3.5 right-3.5 flex items-center overflow-hidden font-body text-[13px] text-[#f0f1e6]/40"
+        >
+          <TextType
+            text={placeholders}
+            typingSpeed={65}
+            pauseDuration={1600}
+            deletingSpeed={35}
+            typeEffect="fade"
+            cursorStyle="bar"
+            cursorColor="rgba(240, 241, 230, 0.5)"
+            showCursor
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const AuthExperience: React.FC = () => {
   const { authOpen, closeAuth } = useAuth();
   const isClient = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("login");
+  const [loginMethod, setLoginMethod] = useState<LoginMethod>("password");
   const [otpFlow, setOtpFlow] = useState<OtpFlow>("login");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [companyName, setCompanyName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState<string[]>(EMPTY_OTP);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpStatus, setOtpStatus] = useState<CodeSlotsStatus>("idle");
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<BusyState>(null);
@@ -83,7 +140,6 @@ export const AuthExperience: React.FC = () => {
   const [exiting, setExiting] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
   const timersRef = useRef<number[]>([]);
 
   const clearTimers = useCallback(() => {
@@ -96,7 +152,10 @@ export const AuthExperience: React.FC = () => {
   const reset = useCallback((nextMode: AuthMode = "login", nextFlow: OtpFlow = "login") => {
     setMode(nextMode);
     setOtpFlow(nextFlow);
-    setOtp(EMPTY_OTP);
+    setPassword("");
+    setConfirmPassword("");
+    setOtpCode("");
+    setOtpStatus("idle");
     setCooldown(0);
     setError(null);
   }, []);
@@ -186,21 +245,15 @@ export const AuthExperience: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  useEffect(() => {
-    if (mode !== "otp") return;
-    const timer = window.setTimeout(() => otpRefs.current[0]?.focus(), 350);
-    return () => window.clearTimeout(timer);
-  }, [mode]);
-
   const beginExitToDashboard = () => {
     setExiting(true);
-    const navigateTimer = window.setTimeout(() => router.push("/dashboard"), 80);
+    router.replace("/dashboard");
     const closeTimer = window.setTimeout(() => {
       setExiting(false);
       reset();
       closeAuth();
-    }, 940);
-    timersRef.current.push(navigateTimer, closeTimer);
+    }, 450);
+    timersRef.current.push(closeTimer);
   };
 
   const validateEmail = () => {
@@ -216,21 +269,117 @@ export const AuthExperience: React.FC = () => {
     return normalized;
   };
 
-  const sendOtp = async (flow: OtpFlow) => {
+  const loginWithPassword = async () => {
+    if (busy) return;
+    const normalized = validateEmail();
+    if (!normalized) return;
+    if (!password) {
+      setError("Enter your password.");
+      return;
+    }
+
+    setError(null);
+    setBusy("submit");
+    setEmail(normalized);
+    try {
+      const supabase = getSupabaseClient();
+      const { data, error: signInError } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: normalized,
+          password,
+        }),
+        20000,
+        "Sign in timed out.",
+      );
+
+      if (signInError || !data.user) {
+        setError(authErrorMessage(signInError));
+        return;
+      }
+
+      const metadata = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+      await ensureProfile(data.user.id, data.user.email ?? normalized, metadata).catch(() => {});
+      beginExitToDashboard();
+    } catch (caught) {
+      setError(
+        isTimeout(caught)
+          ? "Sign in timed out. Check your connection and try again."
+          : authErrorMessage(caught),
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const signupWithPassword = async () => {
     if (busy) return;
     const normalized = validateEmail();
     if (!normalized) return;
 
-    if (flow === "signup") {
-      if (!firstName.trim() || !lastName.trim() || !companyName.trim() || !phone.trim()) {
-        setError("Complete every field to create your account.");
-        return;
-      }
-      if (!/^[+()\d][\d\s()-]{6,19}$/.test(phone.trim())) {
-        setError("Enter a valid phone number.");
-        return;
-      }
+    if (!firstName.trim() || !lastName.trim() || !companyName.trim()) {
+      setError("Complete every field to create your account.");
+      return;
     }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setError(null);
+    setBusy("submit");
+    setEmail(normalized);
+    try {
+      const supabase = getSupabaseClient();
+      const metadata = {
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        company_name: companyName.trim(),
+      };
+      const { data, error: signUpError } = await withTimeout(
+        supabase.auth.signUp({
+          email: normalized,
+          password,
+          options: { data: metadata },
+        }),
+        20000,
+        "Account creation timed out.",
+      );
+
+      if (signUpError || !data.user) {
+        setError(authErrorMessage(signUpError));
+        return;
+      }
+
+      if (data.session) {
+        await ensureProfile(data.user.id, data.user.email ?? normalized, metadata).catch(() => {});
+        beginExitToDashboard();
+        return;
+      }
+
+      setOtpFlow("signup");
+      setOtpCode("");
+      setOtpStatus("idle");
+      setCooldown(60);
+      setMode("otp");
+    } catch (caught) {
+      setError(
+        isTimeout(caught)
+          ? "Account creation timed out. Check your connection and try again."
+          : authErrorMessage(caught),
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const sendOtp = async (flow: OtpFlow) => {
+    if (busy) return;
+    const normalized = validateEmail();
+    if (!normalized) return;
 
     setError(null);
     setBusy("send");
@@ -238,56 +387,47 @@ export const AuthExperience: React.FC = () => {
     try {
       const supabase = getSupabaseClient();
       const { error: sendError } = await withTimeout(
-        supabase.auth.signInWithOtp({
-          email: normalized,
-          options: {
-            shouldCreateUser: flow === "signup",
-            data:
-              flow === "signup"
-                ? {
-                    first_name: firstName.trim(),
-                    last_name: lastName.trim(),
-                    company_name: companyName.trim(),
-                    phone: phone.trim(),
-                  }
-                : undefined,
-          },
-        }),
+        flow === "signup"
+          ? supabase.auth.resend({
+              type: "signup",
+              email: normalized,
+            })
+          : supabase.auth.signInWithOtp({
+              email: normalized,
+              options: {
+                shouldCreateUser: false,
+              },
+            }),
         20000,
         "Sending the code timed out.",
       );
 
       if (sendError) {
-        setError(otpErrorMessage(sendError));
+        setError(authErrorMessage(sendError));
         return;
       }
 
       setOtpFlow(flow);
-      setOtp(EMPTY_OTP);
+      setOtpCode("");
+      setOtpStatus("idle");
       setCooldown(60);
       setMode("otp");
     } catch (caught) {
       setError(
         isTimeout(caught)
           ? "Sending the code timed out. Check your connection and try again."
-          : otpErrorMessage(caught),
+          : authErrorMessage(caught),
       );
     } finally {
       setBusy(null);
     }
   };
 
-  const setOtpRefFocus = (index: number) => {
-    window.setTimeout(() => otpRefs.current[index]?.focus(), 0);
-  };
-
-  const verifyOtp = async (event?: React.FormEvent) => {
-    event?.preventDefault();
+  const verifyOtp = async (codeOverride?: string) => {
     if (busy) return;
-    const token = otp.join("");
+    const token = (codeOverride ?? otpCode).replace(/\D/g, "");
     if (!/^\d{6}$/.test(token)) {
       setError("Enter the 6-digit code.");
-      setOtpRefFocus(0);
       return;
     }
 
@@ -299,16 +439,15 @@ export const AuthExperience: React.FC = () => {
         supabase.auth.verifyOtp({
           email: email.trim().toLowerCase(),
           token,
-          type: "email",
+          type: otpFlow === "signup" ? "signup" : "email",
         }),
         20000,
         "Verification timed out.",
       );
 
       if (verifyError || !data.user) {
-        setError(otpErrorMessage(verifyError));
-        setOtp(EMPTY_OTP);
-        setOtpRefFocus(0);
+        setError(authErrorMessage(verifyError));
+        setOtpStatus("error");
         return;
       }
 
@@ -318,56 +457,23 @@ export const AuthExperience: React.FC = () => {
               first_name: firstName.trim(),
               last_name: lastName.trim(),
               company_name: companyName.trim(),
-              phone: phone.trim(),
             }
           : ((data.user.user_metadata ?? {}) as Record<string, unknown>);
 
+      setOtpStatus("success");
       await ensureProfile(data.user.id, data.user.email ?? email, metadata).catch(() => {});
-      beginExitToDashboard();
+      const exitTimer = window.setTimeout(() => beginExitToDashboard(), 450);
+      timersRef.current.push(exitTimer);
     } catch (caught) {
       setError(
         isTimeout(caught)
           ? "Verification timed out. Check your connection and try again."
-          : otpErrorMessage(caught),
+          : authErrorMessage(caught),
       );
-      setOtp(EMPTY_OTP);
-      setOtpRefFocus(0);
+      setOtpStatus("error");
     } finally {
       setBusy(null);
     }
-  };
-
-  const changeOtpDigit = (index: number, raw: string) => {
-    const digits = raw.replace(/\D/g, "");
-    if (!digits) {
-      setOtp((current) => current.map((digit, position) => (position === index ? "" : digit)));
-      return;
-    }
-    const chars = digits.slice(0, 6 - index).split("");
-    setOtp((current) => {
-      const next = [...current];
-      chars.forEach((char, offset) => {
-        next[index + offset] = char;
-      });
-      return next;
-    });
-    setOtpRefFocus(Math.min(5, index + chars.length));
-  };
-
-  const handleOtpKeyDown = (index: number, event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Backspace" && !otp[index] && index > 0) {
-      setOtp((current) => current.map((digit, position) => (position === index - 1 ? "" : digit)));
-      setOtpRefFocus(index - 1);
-    }
-  };
-
-  const handleOtpPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
-    const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!pasted) return;
-    event.preventDefault();
-    const next = pasted.split("");
-    setOtp([...next, ...Array(6 - next.length).fill("")]);
-    setOtpRefFocus(Math.min(5, next.length));
   };
 
   if (!isClient) return null;
@@ -385,7 +491,9 @@ export const AuthExperience: React.FC = () => {
       : "Verify your email";
 
   const subtitle = isLogin
-    ? "Enter your email and we'll send you a one-time code."
+    ? loginMethod === "password"
+      ? "Sign in with your email and password."
+      : "Enter your email and we'll send you a one-time code."
     : isSignup
       ? "Set up access to your Crestion Labs workspace."
       : `We've sent a verification code to ${email}.`;
@@ -437,31 +545,70 @@ export const AuthExperience: React.FC = () => {
               </div>
 
               {isLogin && (
-                <form
-                  noValidate
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void sendOtp("login");
-                  }}
-                  className="mt-7"
-                >
-                  <label htmlFor="auth-email" className={labelClass}>
-                    Email
-                  </label>
-                  <input
-                    id="auth-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@studio.com"
-                    className={inputClass}
+                <div className="mt-6">
+                  <SquishToggle
+                    ariaLabel="Sign-in method"
+                    disabled={busy !== null}
+                    value={loginMethod}
+                    onChange={(next) => {
+                      setLoginMethod(next);
+                      setError(null);
+                    }}
+                    options={[
+                      { value: "password", label: "Password" },
+                      { value: "otp", label: "One-time code" },
+                    ]}
                   />
-                  <button type="submit" disabled={busy !== null} className={primaryClass}>
-                    {busy === "send" ? "Sending code…" : "Send code"}
-                  </button>
-                </form>
+
+                  <form
+                    noValidate
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (loginMethod === "password") void loginWithPassword();
+                      else void sendOtp("login");
+                    }}
+                    className="mt-5"
+                  >
+                    <label htmlFor="auth-email" className={labelClass}>
+                      Email
+                    </label>
+                    <TypedInput
+                      id="auth-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      placeholders={["you@studio.com", "alex@crestion.in"]}
+                    />
+                    {loginMethod === "password" && (
+                      <div className="mt-3">
+                        <label htmlFor="auth-login-password" className={labelClass}>
+                          Password
+                        </label>
+                        <input
+                          id="auth-login-password"
+                          name="password"
+                          type="password"
+                          autoComplete="current-password"
+                          value={password}
+                          onChange={(event) => setPassword(event.target.value)}
+                          placeholder="••••••••"
+                          className={inputClass}
+                        />
+                      </div>
+                    )}
+                    <button type="submit" disabled={busy !== null} className={primaryClass}>
+                      {loginMethod === "password"
+                        ? busy === "submit"
+                          ? "Signing in…"
+                          : "Sign in"
+                        : busy === "send"
+                          ? "Sending code…"
+                          : "Send code"}
+                    </button>
+                  </form>
+                </div>
               )}
 
               {isSignup && (
@@ -469,7 +616,7 @@ export const AuthExperience: React.FC = () => {
                   noValidate
                   onSubmit={(event) => {
                     event.preventDefault();
-                    void sendOtp("signup");
+                    void signupWithPassword();
                   }}
                   className="mt-6"
                 >
@@ -478,107 +625,135 @@ export const AuthExperience: React.FC = () => {
                       <label htmlFor="auth-first-name" className={labelClass}>
                         First name
                       </label>
-                      <input
+                      <TypedInput
                         id="auth-first-name"
                         name="given-name"
                         autoComplete="given-name"
                         value={firstName}
                         onChange={(event) => setFirstName(event.target.value)}
-                        placeholder="First name"
-                        className={inputClass}
+                        placeholders={["First name", "Aarav"]}
                       />
                     </div>
                     <div>
                       <label htmlFor="auth-last-name" className={labelClass}>
                         Last name
                       </label>
-                      <input
+                      <TypedInput
                         id="auth-last-name"
                         name="family-name"
                         autoComplete="family-name"
                         value={lastName}
                         onChange={(event) => setLastName(event.target.value)}
-                        placeholder="Last name"
-                        className={inputClass}
+                        placeholders={["Last name", "Mehta"]}
                       />
                     </div>
                   </div>
-                  <div className="mt-3">
-                    <label htmlFor="auth-signup-email" className={labelClass}>
-                      Email
-                    </label>
-                    <input
-                      id="auth-signup-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      placeholder="you@studio.com"
-                      className={inputClass}
-                    />
-                  </div>
                   <div className="mt-3 grid grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="auth-signup-email" className={labelClass}>
+                        Email
+                      </label>
+                      <TypedInput
+                        id="auth-signup-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        placeholders={["you@studio.com", "team@firm.in"]}
+                      />
+                    </div>
                     <div>
                       <label htmlFor="auth-company" className={labelClass}>
                         Company name
                       </label>
-                      <input
+                      <TypedInput
                         id="auth-company"
                         name="organization"
                         autoComplete="organization"
                         value={companyName}
                         onChange={(event) => setCompanyName(event.target.value)}
-                        placeholder="Studio or firm"
+                        placeholders={["Studio or firm", "Atelier North"]}
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="auth-signup-password" className={labelClass}>
+                        Password
+                      </label>
+                      <input
+                        id="auth-signup-password"
+                        name="new-password"
+                        type="password"
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        placeholder="Min 6 chars"
                         className={inputClass}
                       />
                     </div>
                     <div>
-                      <label htmlFor="auth-phone" className={labelClass}>
-                        Phone number
+                      <label htmlFor="auth-signup-confirm-password" className={labelClass}>
+                        Confirm password
                       </label>
                       <input
-                        id="auth-phone"
-                        name="tel"
-                        type="tel"
-                        autoComplete="tel"
-                        value={phone}
-                        onChange={(event) => setPhone(event.target.value)}
-                        placeholder="+91 98765 43210"
+                        id="auth-signup-confirm-password"
+                        name="confirm-password"
+                        type="password"
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        placeholder="Re-enter password"
                         className={inputClass}
                       />
                     </div>
                   </div>
                   <button type="submit" disabled={busy !== null} className={primaryClass}>
-                    {busy === "send" ? "Sending code…" : "Send code"}
+                    {busy === "submit" ? "Creating account…" : "Create account"}
                   </button>
                 </form>
               )}
 
               {isOtp && (
-                <form onSubmit={verifyOtp} className="mt-6">
-                  <div className="grid grid-cols-6 gap-2">
-                    {otp.map((digit, index) => (
-                      <input
-                        key={index}
-                        ref={(element) => {
-                          otpRefs.current[index] = element;
-                        }}
-                        value={digit}
-                        onChange={(event) => changeOtpDigit(index, event.target.value)}
-                        onKeyDown={(event) => handleOtpKeyDown(index, event)}
-                        onPaste={handleOtpPaste}
-                        inputMode="numeric"
-                        autoComplete={index === 0 ? "one-time-code" : "off"}
-                        maxLength={1}
-                        aria-label={`Verification code digit ${index + 1}`}
-                        className={otpBoxClass}
-                      />
-                    ))}
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void verifyOtp();
+                  }}
+                  className="mt-6"
+                >
+                  <div className="flex justify-center">
+                    <CodeSlots
+                      length={6}
+                      value={otpCode}
+                      status={otpStatus}
+                      autoFocus
+                      disabled={busy === "verify"}
+                      onChange={(code) => {
+                        setOtpCode(code);
+                        if (otpStatus === "error") setOtpStatus("idle");
+                      }}
+                      onComplete={(code) => {
+                        void verifyOtp(code);
+                      }}
+                      accentColor="#171713"
+                      inkColor="#171713"
+                      slotColor="#dcdcd0"
+                      digitColor="#f0f1e6"
+                      dangerColor="#b91c1c"
+                      slotSize={46}
+                      gap={8}
+                      radius={8}
+                      bounce={0.2}
+                      settle={0.3}
+                      rise={8}
+                      cascade={20}
+                    />
                   </div>
                   <button
                     type="submit"
-                    disabled={busy !== null || otp.join("").length !== 6}
+                    disabled={busy !== null || otpCode.length !== 6 || otpStatus === "success"}
                     className={primaryClass}
                   >
                     {busy === "verify" ? "Verifying…" : "Verify code"}
